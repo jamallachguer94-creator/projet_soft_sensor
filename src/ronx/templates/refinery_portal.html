@@ -1,0 +1,420 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#e9ebec">
+<title>Refinery Intelligence | Industrial Soft Sensor Platform</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#e9ebec;--panel:#f6f7f7;--panel2:#fff;--line:#cfd3d6;--text:#15191d;--muted:#68727b;--blue:#2a78d6;--soft:#e8f1fb;--orange:#eb6834;--green:#067a62;--grid:#dde0e2;color-scheme:light}
+:root[data-theme=dark]{--bg:#15181b;--panel:#1e2226;--panel2:#24292e;--line:#353b41;--text:#eef0f1;--muted:#939ca4;--blue:#5598e7;--soft:#1d3045;--orange:#ef8354;--green:#4fceaa;--grid:#2b3035;color-scheme:dark}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:14px/1.5 "IBM Plex Sans","Segoe UI",Arial,sans-serif}button{font:inherit;cursor:pointer}
+header{position:sticky;top:0;z-index:20;background:var(--panel);border-bottom:1px solid var(--line)}
+.head{max-width:1480px;margin:auto;padding:10px clamp(14px,3vw,38px);display:flex;align-items:center;gap:22px;min-height:72px}
+.brand{display:flex;align-items:center;gap:11px;min-width:235px}.mark{width:40px;height:40px;background:var(--text);color:var(--panel);display:grid;place-items:center;border-radius:3px;font:600 15px "IBM Plex Mono",monospace}
+.brand strong{font-size:16px;letter-spacing:.12em}.brand small{display:block;color:var(--muted);font:500 9px "IBM Plex Mono",monospace;letter-spacing:.1em;margin-top:4px}
+nav{display:flex;gap:5px;align-items:center;flex:1;overflow:auto}nav button,.tool{white-space:nowrap;border:1px solid var(--line);background:var(--panel);color:var(--text);border-radius:3px;padding:8px 10px;font-size:12px;font-weight:600;transition:.18s}
+nav button:hover,.tool:hover{border-color:var(--muted);transform:translateY(-1px)}nav button.active{background:var(--text);color:var(--panel);border-color:var(--text)}
+.code{font:500 11px "IBM Plex Mono",monospace;color:var(--blue);margin-right:5px}.active .code{color:var(--panel)}
+main{max-width:1480px;margin:auto;padding:20px clamp(14px,3vw,38px) 35px}
+.toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:15px}.crumb{color:var(--muted);font:500 11px "IBM Plex Mono",monospace}.crumb b{color:var(--text)}
+.tool{padding:7px 10px}
+.view{display:none;min-width:0}.view.active{display:block;animation:fade .22s ease}
+@keyframes fade{from{opacity:.4;transform:translateY(5px)}to{opacity:1;transform:none}}
+.hero{display:grid;grid-template-columns:1.02fr .98fr;gap:13px;margin-bottom:14px}
+.card,.panel{background:var(--panel);border:1px solid var(--line);border-radius:4px;min-width:0}
+.hero-copy{padding:clamp(20px,3vw,34px);border-left:4px solid var(--blue);display:flex;flex-direction:column;justify-content:center;min-height:300px}
+.eyebrow{font:600 10px "IBM Plex Mono",monospace;color:var(--blue);letter-spacing:.14em;text-transform:uppercase}
+h1{font-size:clamp(29px,4vw,46px);line-height:1.06;letter-spacing:-.045em;margin:12px 0 10px}
+p{color:var(--muted);margin:0 0 12px}.hero-copy p{max-width:620px;font-size:14px}
+.pills{display:flex;flex-wrap:wrap;gap:7px;margin-top:11px}.pill{border:1px solid var(--line);background:var(--bg);color:var(--muted);padding:5px 8px;font:500 10px "IBM Plex Mono",monospace}
+.hero-visual{padding:13px;min-height:300px}.visual-top{display:flex;justify-content:space-between;align-items:center;padding:3px 3px 10px}.visual-top b{font-size:12px}.visual-top small{font:500 9px "IBM Plex Mono",monospace;color:var(--muted)}
+.plant{display:block;width:100%;height:245px;background:var(--bg);border:1px solid var(--line);border-radius:3px}
+.plant .metal{fill:var(--panel2);stroke:var(--muted);stroke-width:1.5}.plant .pipe{fill:none;stroke:var(--blue);stroke-width:3;stroke-linecap:round}.plant .gas{fill:none;stroke:var(--orange);stroke-width:2.4;stroke-linecap:round}.plant .steam{fill:none;stroke:var(--muted);stroke-width:1.5;stroke-dasharray:4 5}.plant text{fill:var(--text);font:600 10px "IBM Plex Mono",monospace}.plant .subtext{fill:var(--muted);font-size:8px}.plant .hot{cursor:pointer;outline:none}.plant .hot:hover .metal,.plant .hot:focus .metal{stroke:var(--blue);stroke-width:3}
+.section-head{display:flex;justify-content:space-between;align-items:end;gap:12px;margin:23px 0 10px}.section-head h2{font-size:18px;margin:0}.section-head p{font-size:12px;margin:3px 0 0}
+.units{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:11px}.unit{display:flex;flex-direction:column;text-align:left;padding:14px;min-height:190px;color:var(--text);background:var(--panel);border:1px solid var(--line);border-radius:4px;transition:.18s}.unit:hover{transform:translateY(-3px);border-color:var(--blue);box-shadow:0 8px 22px #00000010}
+.unit-top{display:flex;justify-content:space-between;align-items:center;gap:8px}.symbol{width:37px;height:37px;border:1px solid var(--line);display:grid;place-items:center;background:var(--bg);font:600 11px "IBM Plex Mono",monospace;color:var(--blue)}
+.unit-code{font:600 10px "IBM Plex Mono",monospace;color:var(--blue)}.unit h3{font-size:15px;margin:12px 0 4px}.unit p{font-size:11px;line-height:1.45;min-height:48px;margin:0}
+.unit-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:auto;padding-top:11px;border-top:1px solid var(--line)}
+.status{font:500 9px "IBM Plex Mono",monospace;padding:4px 6px;border:1px solid var(--line);color:var(--muted);background:var(--bg)}
+.status.ready{color:var(--green);border-color:var(--green)}.status.pending{color:var(--orange);border-color:var(--orange)}.arrow{color:var(--blue);font:500 15px "IBM Plex Mono",monospace}
+.lower{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}.panel{padding:15px}.panel h2{font-size:15px;margin:0 0 8px}.panel p{font-size:12px}
+.flow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}.step{padding:9px;background:var(--bg);border:1px solid var(--line);min-height:72px}.step b{display:block;font:600 10px "IBM Plex Mono",monospace;color:var(--blue);margin-bottom:4px}.step span{display:block;color:var(--muted);font-size:10px;line-height:1.35}
+.principles{display:grid;gap:7px}.principle{display:flex;align-items:flex-start;gap:9px;padding:8px;background:var(--bg);border:1px solid var(--line)}.principle i{font-style:normal;color:var(--blue);font:600 11px "IBM Plex Mono",monospace}.principle b{font-size:11px;display:block}.principle span{font-size:10px;color:var(--muted)}
+.banner{display:flex;justify-content:space-between;align-items:flex-start;gap:15px;padding:19px;border-left:4px solid var(--blue);margin-bottom:12px}.banner h1{font-size:clamp(24px,3vw,34px);margin:5px 0}.banner p{font-size:12px;max-width:800px;margin:0}.module-code{font:600 23px "IBM Plex Mono",monospace;color:var(--blue);border:1px solid var(--line);background:var(--bg);padding:9px 13px;white-space:nowrap}
+.module-grid{display:grid;grid-template-columns:1.05fr .95fr;gap:12px}.diagram{width:100%;height:235px;display:block;background:var(--bg);border:1px solid var(--line);border-radius:3px}.diagram .equip{fill:var(--panel2);stroke:var(--muted);stroke-width:1.7}.diagram .flowline{fill:none;stroke:var(--blue);stroke-width:3;stroke-linecap:round}.diagram .gasline{fill:none;stroke:var(--orange);stroke-width:2.5;stroke-linecap:round}.diagram text{fill:var(--text);font:500 10px "IBM Plex Mono",monospace}.diagram .muted{fill:var(--muted);font-size:8px}
+.metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}.metric{background:var(--bg);border:1px solid var(--line);padding:11px}.metric label{display:block;color:var(--muted);font-size:10px}.metric strong{display:block;font:500 20px "IBM Plex Mono",monospace;margin:5px 0 2px}.metric small{color:var(--muted);font-size:9px}
+.checks{display:grid;gap:8px}.check{display:flex;gap:9px;padding:9px;background:var(--bg);border:1px solid var(--line)}.check i{font:500 10px "IBM Plex Mono",monospace;color:var(--blue);font-style:normal}.check b{font-size:11px;display:block}.check span{font-size:10px;color:var(--muted)}
+.notice{margin-top:11px;padding:10px 12px;border:1px solid color-mix(in srgb,var(--orange) 50%,var(--line));background:color-mix(in srgb,var(--orange) 7%,var(--panel));color:var(--muted);font-size:11px}.notice b{color:var(--orange)}
+.ron-shell{display:none;border:1px solid var(--line);background:var(--panel);border-radius:4px;overflow:hidden}.ron-shell.active{display:block}.ron-toolbar{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 13px;border-bottom:1px solid var(--line)}.ron-toolbar b{font-size:12px}.ron-toolbar small{display:block;color:var(--muted);font:500 9px "IBM Plex Mono",monospace}.ron-frame{width:100%;height:calc(100vh - 150px);min-height:720px;border:0;background:var(--bg)}.actions{display:flex;gap:6px;align-items:center}.actions a,.actions button{border:1px solid var(--line);background:var(--bg);color:var(--text);border-radius:3px;padding:7px 9px;text-decoration:none;font-size:11px}.missing{padding:40px 18px;text-align:center}.missing h2{font-size:20px}.missing p{max-width:650px;margin:0 auto;font-size:12px}
+footer{max-width:1480px;margin:auto;padding:0 clamp(14px,3vw,38px) 25px;color:var(--muted);font-size:10px;text-align:center}
+@media(max-width:1050px){.head{gap:10px}.brand{min-width:205px}.units{grid-template-columns:repeat(2,minmax(0,1fr))}.hero{grid-template-columns:1fr 1fr}}
+@media(max-width:760px){.head{flex-wrap:wrap;padding:8px 10px}.brand{min-width:0;flex:1}.brand small{font-size:8px}nav{order:3;flex:0 0 100%;padding-bottom:2px}nav button{font-size:10px;padding:7px 8px}.hero,.module-grid,.lower{grid-template-columns:1fr}.hero-copy{min-height:210px}.hero-visual{min-height:245px}.plant{height:210px}.units{grid-template-columns:1fr 1fr}.unit{padding:10px;min-height:175px}.unit h3{font-size:13px}.unit p{font-size:10px}.flow{grid-template-columns:1fr 1fr}.metrics{grid-template-columns:1fr 1fr}.banner{padding:13px}.ron-toolbar{align-items:flex-start;flex-direction:column}.ron-frame{height:calc(100vh - 210px);min-height:620px}}
+@media(max-width:430px){.units{grid-template-columns:1fr}.unit{min-height:145px}.unit p{min-height:0}.metrics{grid-template-columns:1fr 1fr}.module-code{font-size:18px}.toolbar{align-items:flex-start}.tool{font-size:10px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition-duration:.01ms!important}}
+
+/* Unified multi-unit dashboards */
+#portalMain.ron-mode{max-width:none;height:calc(100dvh - var(--head-h,76px));padding:0;overflow:hidden}
+#portalMain.ron-mode .toolbar{display:none}
+#portalMain.ron-mode .view.active{height:100%;overflow:hidden}
+body.ron-mode{overflow:hidden}
+.ron-subnav{height:47px;display:flex;align-items:center;gap:6px;overflow-x:auto;padding:5px clamp(10px,2vw,26px);background:var(--panel);border-bottom:1px solid var(--line)}
+.ron-subnav button{flex:0 0 auto;border:1px solid var(--line);background:var(--bg);color:var(--muted);padding:6px 9px;border-radius:3px;font:500 10px "IBM Plex Sans",sans-serif;white-space:nowrap}
+.ron-subnav button.active{background:var(--text);color:var(--panel);border-color:var(--text)}
+.ron-shell{display:none;border:0;border-radius:0;height:calc(100% - 47px);background:var(--bg);overflow:hidden}
+.ron-shell.active{display:block}
+.ron-frame{display:block;width:100%;height:100%;min-height:0;border:0;background:var(--bg)}
+#ronMissing{margin:18px}
+.unit-dashboard{display:grid;gap:12px}
+.dash-banner{display:flex;align-items:flex-start;justify-content:space-between;gap:18px;padding:19px;border-left:4px solid var(--blue)}
+.dash-banner h1{font-size:clamp(24px,3vw,35px);margin:5px 0 6px}
+.dash-banner p{max-width:850px;margin:0;font-size:12px}
+.dash-state{display:flex;flex-direction:column;align-items:flex-end;gap:7px;flex:0 0 auto}
+.dash-state .status{white-space:nowrap}
+.dash-source{font:500 9px "IBM Plex Mono",monospace;color:var(--muted);letter-spacing:.06em}
+.dash-kpis{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.dash-kpi{background:var(--panel);border:1px solid var(--line);padding:12px;min-width:0}
+.dash-kpi label{display:block;color:var(--muted);font-size:10px;min-height:28px}
+.dash-kpi strong{display:block;font:500 clamp(17px,2vw,23px) "IBM Plex Mono",monospace;margin:3px 0;overflow-wrap:anywhere}
+.dash-kpi small{display:block;color:var(--muted);font-size:9px}
+.dash-tabs{display:flex;gap:5px;overflow-x:auto;border-bottom:1px solid var(--line);padding:0 0 8px}
+.dash-tabs button{border:1px solid var(--line);background:var(--panel);color:var(--muted);padding:8px 11px;border-radius:3px;white-space:nowrap;font-size:11px;font-weight:600}
+.dash-tabs button.active{background:var(--text);color:var(--panel);border-color:var(--text)}
+.dash-panel{display:none;min-width:0}
+.dash-panel.active{display:block;animation:fade .2s ease}
+.dash-grid{display:grid;grid-template-columns:1.08fr .92fr;gap:12px}
+.dash-panel .panel{padding:15px}
+.dash-panel .panel h2{font-size:15px;margin:0 0 8px}
+.dash-panel .panel>p{font-size:11px;margin:0 0 10px}
+.dash-meta{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+.dash-meta>div{background:var(--bg);border:1px solid var(--line);padding:9px;min-width:0}
+.dash-meta label{display:block;font-size:9px;color:var(--muted)}
+.dash-meta b{display:block;font-size:11px;margin-top:3px;overflow-wrap:anywhere}
+.dash-chart{width:100%;display:block;background:var(--bg);border:1px solid var(--line);border-radius:3px}
+.dash-chart text{fill:var(--muted);font:9px "IBM Plex Mono",monospace}
+.dash-chart .gridline{stroke:var(--line);stroke-width:1}
+.dash-chart .truth{fill:none;stroke:var(--text);stroke-width:1.8}
+.dash-chart .analyzer{fill:none;stroke:var(--orange);stroke-width:1.4;opacity:.9}
+.dash-chart .published{fill:none;stroke:var(--blue);stroke-width:2}
+.dash-legend{display:flex;gap:12px;flex-wrap:wrap;margin:8px 0 0;color:var(--muted);font-size:10px}
+.dash-legend span{display:inline-flex;align-items:center;gap:5px}
+.legend-dot{width:8px;height:8px;border-radius:50%;display:inline-block}
+.dash-table-wrap{overflow:auto;border:1px solid var(--line);background:var(--panel)}
+.dash-table{width:100%;border-collapse:collapse;font-size:10px;min-width:600px}
+.dash-table th{position:sticky;top:0;background:var(--panel2);color:var(--muted);font:500 9px "IBM Plex Mono",monospace;text-align:left;padding:9px;border-bottom:1px solid var(--line);white-space:nowrap}
+.dash-table td{padding:9px;border-bottom:1px solid var(--line);vertical-align:middle}
+.dash-table tr:last-child td{border-bottom:0}
+.dash-table td.numeric{text-align:right;font:500 10px "IBM Plex Mono",monospace;white-space:nowrap}
+.dash-table tr.selected{background:var(--soft)}
+.dash-table tr.selected td:first-child{font-weight:700;color:var(--blue)}
+.dash-chart-controls{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:0 0 12px}
+.dash-chart-controls label{font-size:11px;color:var(--muted)}
+.dash-chart-controls select{border:1px solid var(--line);background:var(--bg);color:var(--text);border-radius:3px;padding:6px 8px;font-size:11px}
+.model-bars{display:grid;gap:10px}
+.model-bar{display:grid;grid-template-columns:minmax(110px,200px) 1fr 62px;align-items:center;gap:9px}
+.model-bar-name{font-size:10px;color:var(--muted);overflow-wrap:anywhere}
+.model-bar-track{height:12px;background:var(--bg);border:1px solid var(--line)}
+.model-bar-fill{height:100%;background:#aab2b8}
+.model-bar-fill.selected{background:var(--blue)}
+.model-bar-value{font:500 10px "IBM Plex Mono",monospace;text-align:right}
+.dash-diagnostics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.dash-diag{background:var(--bg);border:1px solid var(--line);padding:11px}
+.dash-diag label{display:block;font-size:9px;color:var(--muted)}
+.dash-diag b{font:500 18px "IBM Plex Mono",monospace;display:block;margin-top:5px}
+.dash-note{padding:11px 13px;margin-top:10px;border:1px solid var(--line);background:var(--bg);font-size:11px;color:var(--muted)}
+.dash-note.warning{border-color:var(--orange);background:color-mix(in srgb,var(--orange) 7%,var(--panel))}
+.dash-note strong{color:var(--orange)}
+.dash-note.good{border-color:var(--green);background:color-mix(in srgb,var(--green) 6%,var(--panel))}
+.dash-status{display:inline-block;padding:4px 7px;border:1px solid var(--line);font:500 9px "IBM Plex Mono",monospace;white-space:nowrap}
+.dash-status.good{color:var(--green);border-color:var(--green)}
+.dash-status.bad{color:var(--orange);border-color:var(--orange)}
+.dash-flow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
+.dash-flow-step{background:var(--bg);border:1px solid var(--line);padding:10px;min-height:70px}
+.dash-flow-step b{display:block;font:500 10px "IBM Plex Mono",monospace;color:var(--blue);margin-bottom:4px}
+.dash-flow-step span{display:block;color:var(--muted);font-size:10px}
+@media(max-width:1100px){.dash-kpis{grid-template-columns:repeat(3,minmax(0,1fr))}.dash-diagnostics{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:760px){.dash-grid{grid-template-columns:1fr}.dash-banner{padding:13px}.dash-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.dash-state{align-items:flex-start}.dash-flow{grid-template-columns:repeat(2,minmax(0,1fr))}.dash-banner{flex-direction:column}.dash-kpis .dash-kpi:last-child{grid-column:span 2}.ron-subnav{height:43px}.ron-shell{height:calc(100% - 43px)}}
+@media(max-width:430px){.dash-kpi{padding:9px}.dash-kpi strong{font-size:16px}.dash-kpi label{font-size:9px}.model-bar{grid-template-columns:95px 1fr 48px;gap:5px}.model-bar-name{font-size:9px}.model-bar-value{font-size:9px}}
+
+</style>
+</head>
+<body>
+<header><div class="head">
+<div class="brand"><div class="mark">RI</div><div><strong>REFINERY INTELLIGENCE</strong><small>INDUSTRIAL SOFT SENSOR PLATFORM</small></div></div>
+<nav aria-label="Navigation des unités">
+<button class="active" data-view="home"><span class="code">⌂</span>Plateforme</button>
+<button data-view="ron"><span class="code">RON</span>Powerforming</button>
+<button data-view="nox"><span class="code">NOx</span>Cheminées</button>
+<button data-view="sulfur"><span class="code">H₂S</span>Récupération soufre</button>
+<button data-view="c4"><span class="code">C4</span>Débutanisation</button>
+</nav><button class="tool" id="themeBtn" type="button" aria-label="Changer le thème">◐</button>
+</div></header>
+<main id="portalMain">
+<div class="toolbar"><div class="crumb"><b>REFINERY INTELLIGENCE</b> / <span id="crumb">VUE D’ENSEMBLE</span></div><span class="pill">OFFLINE-FIRST · 04 UNITÉS</span></div>
+<section class="view active" id="view-home">
+<div class="hero">
+<div class="card hero-copy"><span class="eyebrow">UNIFIED PROCESS INTELLIGENCE · 01 / 04</span><h1>One refinery.<br>Four intelligent units.</h1><p>Une plateforme commune pour surveiller les procédés, estimer les variables difficiles à mesurer et comparer les performances des Soft Sensors.</p><div class="pills"><span class="pill">4 PROCESS AREAS</span><span class="pill">MODULAR ARCHITECTURE</span><span class="pill">TRACEABLE MODELS</span></div></div>
+<div class="card hero-visual"><div class="visual-top"><b>Refinery process map</b><small>SELECT A UNIT</small></div>
+<svg class="plant" viewBox="0 0 620 250" role="img" aria-label="Schéma interactif simplifié de quatre unités de raffinerie">
+<path class="steam" d="M8 214H612M38 225H590"/>
+<path class="pipe" d="M18 192H95V170H145M145 170H250V193H335M335 193H440V165H595"/>
+<path class="gas" d="M90 192V93H135M270 192V80H330M460 165V70H515"/>
+<g class="hot" data-pick="ron" tabindex="0" role="button" aria-label="Ouvrir Powerforming RON"><rect class="metal" x="45" y="100" width="85" height="88" rx="3"/><rect class="metal" x="63" y="73" width="48" height="27" rx="2"/><path class="gas" d="M87 73V42H112V25"/><text x="87" y="136" text-anchor="middle">POWER</text><text x="87" y="150" text-anchor="middle">FORMING</text><text x="87" y="167" text-anchor="middle">RON</text></g>
+<g class="hot" data-pick="nox" tabindex="0" role="button" aria-label="Ouvrir Cheminées NOx"><rect class="metal" x="190" y="126" width="78" height="62" rx="3"/><path class="metal" d="M207 126V47H229V126M238 126V67H252V126"/><path class="steam" d="M218 47q-10-12 0-22t0-16M245 67q-8-9 0-18t0-12"/><text x="229" y="151" text-anchor="middle">STACK</text><text x="229" y="166" text-anchor="middle">NOx</text></g>
+<g class="hot" data-pick="sulfur" tabindex="0" role="button" aria-label="Ouvrir récupération du soufre"><rect class="metal" x="340" y="119" width="75" height="69" rx="3"/><rect class="metal" x="356" y="84" width="43" height="35" rx="2"/><path class="metal" d="M367 84V53H388V84"/><path class="gas" d="M377 53V34H410V22"/><text x="377" y="147" text-anchor="middle">SULFUR</text><text x="377" y="164" text-anchor="middle">H₂S / SO₂</text></g>
+<g class="hot" data-pick="c4" tabindex="0" role="button" aria-label="Ouvrir colonne C4"><rect class="metal" x="482" y="49" width="55" height="139" rx="12"/><path d="M486 81H533M486 105H533M486 129H533M486 153H533" stroke="var(--muted)" stroke-width="1.2"/><path class="pipe" d="M510 49V23H566V23M510 188V207H565"/><text x="510" y="117" text-anchor="middle">C4</text><text x="510" y="174" text-anchor="middle">COLUMN</text></g>
+<g fill="var(--blue)"><circle cx="145" cy="170" r="3"/><circle cx="335" cy="193" r="3"/><circle cx="440" cy="165" r="3"/></g>
+<text class="subtext" x="12" y="242">SCHEMATIC VIEW · NOT AN ENGINEERING P&amp;ID</text>
+</svg></div></div>
+<div class="section-head"><div><h2>Process workspaces</h2><p>Choisissez une unité pour ouvrir son espace de travail.</p></div><span class="section-tag">01 — 04 / SELECTOR</span></div>
+<div class="units">
+<button class="unit" data-open="ron"><div class="unit-top"><span class="symbol">RON</span><span class="unit-code">01 / RON</span></div><h3>Powerforming Unit</h3><p>Estimation de l’indice d’octane et surveillance du catalyseur.</p><div class="unit-foot"><span class="status ready" id="ronStatus">MODULE EXISTANT</span><span class="arrow">↗</span></div></button>
+<button class="unit" data-open="nox"><div class="unit-top"><span class="symbol">NOx</span><span class="unit-code">02 / NOx</span></div><h3>Refinery Chimneys</h3><p>Suivi et estimation des émissions d’oxydes d’azote.</p><div class="unit-foot"><span class="status ready">RÉFÉRENCE DISPONIBLE</span><span class="arrow">↗</span></div></button>
+<button class="unit" data-open="sulfur"><div class="unit-top"><span class="symbol">H₂S</span><span class="unit-code">03 / SULFUR</span></div><h3>Sulfur Recovery</h3><p>Surveillance des espèces soufrées et du procédé de récupération.</p><div class="unit-foot"><span class="status pending">À AMÉLIORER · 686 FAUSSES ALARMES</span><span class="arrow">↗</span></div></button>
+<button class="unit" data-open="c4"><div class="unit-top"><span class="symbol">C4</span><span class="unit-code">04 / C4</span></div><h3>Debutanization Column</h3><p>Analyse de la séparation et suivi de la qualité des flux.</p><div class="unit-foot"><span class="status ready">RÉFÉRENCE DISPONIBLE</span><span class="arrow">↗</span></div></button>
+</div>
+<div class="dash-note warning"><strong>Lecture scientifique :</strong> NOx et C4 satisfont leurs critères dans l’exemple pédagogique (graine 0). Le résultat SRU reste à améliorer : 686 fausses alarmes nominales, pour un seuil exigé de 0. Les chiffres présentés sont des références simulées, pas des mesures industrielles ni les graines personnelles du groupe.</div>
+<div class="lower">
+<div class="panel"><h2>One platform, one workflow</h2><p>Chaque unité suit une démarche de modélisation cohérente et traçable.</p><div class="flow"><div class="step"><b>01 · DATA</b><span>Mesures procédé et analyseur de référence</span></div><div class="step"><b>02 · MODEL</b><span>Entraînement et sélection du Soft Sensor</span></div><div class="step"><b>03 · VALIDATE</b><span>Test indépendant et métriques</span></div><div class="step"><b>04 · MONITOR</b><span>Dashboard, incertitude et supervision</span></div></div></div>
+<div class="panel"><h2>Scientific principles</h2><div class="principles"><div class="principle"><i>01</i><div><b>Same visual identity</b><span>Même langage visuel et expérience sur les quatre unités.</span></div></div><div class="principle"><i>02</i><div><b>Independent models</b><span>Chaque unité aura ses propres données, modèles et indicateurs.</span></div></div><div class="principle"><i>03</i><div><b>Transparent validation</b><span>Aucune performance affichée avant entraînement et évaluation.</span></div></div></div></div>
+</div>
+</section>
+
+<section class="view" id="view-ron">
+  <div class="ron-subnav" id="ronSubnav" hidden aria-label="Navigation RON-X"></div>
+  <div class="ron-shell" id="ronShell">
+    <iframe class="ron-frame" id="ronFrame" title="RON-X Powerforming dashboard"></iframe>
+  </div>
+  <div class="panel missing" id="ronMissing" hidden>
+    <h2>Le Dashboard RON-X n’a pas encore été généré.</h2>
+    <p>Génère d’abord l’expérience RON-X, puis reconstruis la plateforme unifiée :</p>
+    <code>python scripts/run_ronx.py --seed VOTRE_NUMERO_ETUDIANT --output results/ronx</code>
+  </div>
+</section>
+<section class="view" id="view-nox"><div id="unitDashboard-nox"></div></section>
+<section class="view" id="view-sulfur"><div id="unitDashboard-sulfur"></div></section>
+<section class="view" id="view-c4"><div id="unitDashboard-c4"></div></section>
+</main>
+<footer id="portalFooter">REFINERY INTELLIGENCE · Academic prototype · Offline local interface · No live industrial connection</footer>
+<script>
+
+const PORTAL=__PORTAL_DATA__;
+const $=id=>document.getElementById(id);
+const labels={home:"VUE D’ENSEMBLE",ron:"POWERFORMING · RON-X",nox:"CHEMINÉES · NOx",sulfur:"RÉCUPÉRATION DU SOUFRE · H₂S / SO₂",c4:"DÉBUTANISATION · C4"};
+const unitMap={nox:"nox",sulfur:"sru",c4:"c4"};
+const meta={
+ nox:{code:"NOx",title:"Cheminées de raffinerie",eyebrow:"UNIT 02 · EMISSIONS MONITORING",target:"NOx",unit:"mg/Nm³",inputs:"18 débits fuel oil / fuel gas",period:"60 min",challenge:"Secours d’analyseur et moyenne réglementaire",flow:["Fuel oil / fuel gas","Combustion","Cheminée","NOx estimé"]},
+ sulfur:{code:"H₂S / SO₂",title:"Récupération du soufre",eyebrow:"UNIT 03 · SULFUR RECOVERY",target:"H₂S et SO₂",unit:"% mol",inputs:"5 débits de gaz et d’air",period:"1 min",challenge:"Retards de transport et pics à prédire",flow:["Gaz acide + air","Réaction","Récupération","H₂S / SO₂"]},
+ c4:{code:"C4",title:"Colonne de débutanisation",eyebrow:"UNIT 04 · PRODUCT SEPARATION",target:"C4 en pied",unit:"% mol",inputs:"9 températures, pression et débits",period:"6 min",challenge:"Analyseur publié avec environ 45 min de retard",flow:["Alimentation","Colonne","Rebouilleur","C4 en pied"]}
+};
+let ronLoaded=false,activeUnit=null;
+
+function esc(v){return String(v===null||v===undefined?"—":v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function fmt(v,d=3){if(v===null||v===undefined||!Number.isFinite(Number(v)))return "—";return Number(v).toFixed(d);}
+function formatMetric(v,unit,d=3){return fmt(v,d)+(v===null||v===undefined?"":(unit?" "+unit:""));}
+function statusTag(ok){return '<span class="dash-status '+(ok?"good":"bad")+'">'+(ok?"CONFORME":"À AMÉLIORER")+'</span>';}
+function metricCard(label,value,note){return '<div class="dash-kpi"><label>'+esc(label)+'</label><strong>'+esc(value)+'</strong><small>'+esc(note)+'</small></div>';}
+
+function makePath(values,w,h,min,max){
+ if(!Array.isArray(values)||!values.length)return "";
+ const span=(max-min)||1;
+ return values.map((v,i)=>{
+   const x=18+(i/Math.max(1,values.length-1))*(w-36);
+   const y=12+(h-34)*(1-(Number(v)-min)/span);
+   return (i===0?"M":"L")+x.toFixed(1)+" "+y.toFixed(1);
+ }).join(" ");
+}
+function trendSvg(data){
+ const r=data.rejeu||{},sets=[["vrai","truth"],["analyseur","analyzer"],["publie","published"]];
+ const vals=sets.flatMap(s=>(r[s[0]]||[]).map(Number).filter(Number.isFinite));
+ const min=Math.min(...vals),max=Math.max(...vals),w=760,h=245;
+ const paths=sets.map(s=>'<path class="'+s[1]+'" d="'+makePath(r[s[0]],w,h,min,max)+'"/>').join("");
+ const ticks=[0,1,2,3,4].map(i=>'<line class="gridline" x1="18" x2="742" y1="'+(12+i*49)+'" y2="'+(12+i*49)+'"/>').join("");
+ return '<svg class="dash-chart" viewBox="0 0 760 245" role="img" aria-label="Rejeu simulé : vérité hors ligne, analyseur et valeur publiée">'+ticks+paths+'<text x="18" y="235">TEMPS · HEURES</text><text x="740" y="235" text-anchor="end">GRAINE 0</text></svg>';
+}
+function smallLineSvg(values,label){
+ const nums=(values||[]).map(Number).filter(Number.isFinite),min=Math.min(0,...nums),max=Math.max(1,...nums);
+ return '<svg class="dash-chart" viewBox="0 0 520 160" role="img" aria-label="'+esc(label)+'"><line class="gridline" x1="12" x2="508" y1="35" y2="35"/><line class="gridline" x1="12" x2="508" y1="78" y2="78"/><line class="gridline" x1="12" x2="508" y1="121" y2="121"/><path class="published" d="'+makePath(values,520,160,min,max)+'"/><text x="12" y="153">LAG / ÉCHANTILLON</text><text x="507" y="153" text-anchor="end">'+esc(label)+'</text></svg>';
+}
+function processDiagram(key){
+ const commonStart='<svg class="dash-chart" viewBox="0 0 620 230" role="img" aria-label="Schéma conceptuel du procédé"><path class="gridline" d="M20 190H600"/>';
+ let body="";
+ if(key==="nox")body='<rect x="38" y="108" width="90" height="68" rx="3" fill="var(--panel2)" stroke="var(--muted)"/><path d="M82 108V42H106V25M106 25q-12 -12 0 -22" stroke="var(--orange)" fill="none" stroke-width="3"/><rect x="230" y="70" width="105" height="106" rx="3" fill="var(--panel2)" stroke="var(--muted)"/><path d="M254 70V24H311V70M282 24V8" stroke="var(--muted)" fill="none" stroke-width="2"/><rect x="430" y="115" width="95" height="61" rx="3" fill="var(--panel2)" stroke="var(--muted)"/><path d="M128 142H230M335 142H430M525 142H590" stroke="var(--blue)" fill="none" stroke-width="3"/><circle cx="382" cy="142" r="7" fill="var(--soft)" stroke="var(--blue)" stroke-width="2"/><path d="M382 135V90H430" stroke="var(--blue)" fill="none"/><g fill="var(--text)" font-size="11" font-family="IBM Plex Mono"><text x="83" y="148" text-anchor="middle">FUEL</text><text x="282" y="125" text-anchor="middle">FURNACE</text><text x="477" y="148" text-anchor="middle">STACK</text><text x="433" y="84">NOx</text></g>';
+ else if(key==="sulfur")body='<rect x="35" y="85" width="100" height="82" rx="4" fill="var(--panel2)" stroke="var(--muted)"/><rect x="205" y="61" width="110" height="106" rx="4" fill="var(--panel2)" stroke="var(--muted)"/><rect x="390" y="40" width="95" height="65" rx="4" fill="var(--panel2)" stroke="var(--muted)"/><rect x="390" y="132" width="95" height="65" rx="4" fill="var(--panel2)" stroke="var(--muted)"/><path d="M135 126H205M315 95H390M315 145H390M485 72H584M485 163H584" stroke="var(--blue)" fill="none" stroke-width="3"/><path d="M350 95V45H390M350 145V185H390" stroke="var(--orange)" fill="none" stroke-width="2.5"/><g fill="var(--text)" font-size="11" font-family="IBM Plex Mono"><text x="85" y="124" text-anchor="middle">FEED</text><text x="260" y="119" text-anchor="middle">CLAUS</text><text x="437" y="78" text-anchor="middle">H₂S</text><text x="437" y="170" text-anchor="middle">SO₂</text><text x="584" y="61" text-anchor="end">ANALYZER</text></g>';
+ else body='<rect x="70" y="80" width="95" height="92" rx="4" fill="var(--panel2)" stroke="var(--muted)"/><rect x="250" y="30" width="105" height="164" rx="26" fill="var(--panel2)" stroke="var(--muted)"/><path d="M258 70H347M258 98H347M258 126H347M258 154H347" stroke="var(--muted)" fill="none"/><rect x="455" y="37" width="90" height="42" rx="3" fill="var(--panel2)" stroke="var(--muted)"/><rect x="455" y="147" width="90" height="42" rx="3" fill="var(--panel2)" stroke="var(--muted)"/><path d="M165 125H250M302 30V12H500V37M302 194V214H500V189" stroke="var(--blue)" fill="none" stroke-width="3"/><path d="M545 58H595M545 169H595" stroke="var(--orange)" fill="none" stroke-width="2.5"/><g fill="var(--text)" font-size="11" font-family="IBM Plex Mono"><text x="118" y="130" text-anchor="middle">FEED</text><text x="302" y="117" text-anchor="middle">COLUMN</text><text x="500" y="62" text-anchor="middle">TOP</text><text x="500" y="173" text-anchor="middle">BOTTOM</text></g>';
+ return commonStart+body+'<text x="20" y="219" fill="var(--muted)" font-size="9">SCHEMA CONCEPTUEL · PAS UN P&amp;ID D’INGÉNIERIE</text></svg>';
+}
+
+function kpisFor(key,d,m){
+ const size=d.tailles||{};
+ if(key==="sulfur")return [
+  metricCard("Corrélation H₂S",fmt(m.R,4), "bloc contrôle"),
+  metricCard("Corrélation SO₂",fmt(m.R_SO2,4), "bloc contrôle"),
+  metricCard("RMSE H₂S",formatMetric(m.RMSE,d.unite,4),"modèle retenu"),
+  metricCard("RMSE SO₂",formatMetric(m.RMSE_SO2,d.unite,4),"modèle retenu"),
+  metricCard("Fausses alarmes",fmt(d.supervision.alarmes_nominal,0),"objectif : 0")
+ ].join("");
+ return [
+  metricCard("Corrélation R",fmt(m.R,4),"bloc contrôle · "+size.controle+" échantillons"),
+  metricCard("RMSE",formatMetric(m.RMSE,d.unite,4),"modèle retenu"),
+  metricCard("MAE",formatMetric(m.MAE,d.unite,4),"erreur absolue moyenne"),
+  metricCard("Biais",formatMetric(m.biais,d.unite,4),"erreur systématique"),
+  metricCard("Modèle retenu",d.retenu,"sélection sur validation")
+ ].join("");
+}
+function modelTable(key,d){
+ const rows=Object.entries(d.tableau||{});
+ const head=key==="sulfur"?["Modèle","R H₂S","R SO₂","RMSE H₂S","RMSE SO₂","MAE H₂S","Paramètres"]:["Modèle","R","R²","RMSE","MAE","Biais","Paramètres"];
+ const body=rows.map(entry=>{
+  const name=entry[0],m=entry[1],sel=name===d.retenu;
+  const cells=key==="sulfur"?
+   [fmt(m.R,4),fmt(m.R_SO2,4),fmt(m.RMSE,4),fmt(m.RMSE_SO2,4),fmt(m.MAE,4),fmt(m.parametres,0)]:
+   [fmt(m.R,4),fmt(m.R2,4),fmt(m.RMSE,4),fmt(m.MAE,4),fmt(m.biais,4),fmt(m.parametres,0)];
+  return '<tr class="'+(sel?"selected":"")+'"><td>'+esc(name)+(sel?' <span class="dash-status good">RETENU</span>':'')+'</td>'+cells.map(v=>'<td class="numeric">'+v+'</td>').join("")+'</tr>';
+ }).join("");
+ return '<div class="dash-table-wrap"><table class="dash-table"><thead><tr>'+head.map(x=>'<th>'+x+'</th>').join("")+'</tr></thead><tbody>'+body+'</tbody></table></div>';
+}
+function chartOptions(key){
+ return key==="sulfur"?
+  '<option value="RMSE">RMSE H₂S</option><option value="RMSE_SO2">RMSE SO₂</option><option value="R">R H₂S</option><option value="R_SO2">R SO₂</option>':
+  '<option value="RMSE">RMSE</option><option value="MAE">MAE</option><option value="R">R</option><option value="R2">R²</option>';
+}
+function drawModelBars(key){
+ const d=PORTAL.refineryExamples.units[unitMap[key]],root=document.querySelector('[data-model-bars="'+key+'"]');
+ if(!root||!d)return;
+ const select=document.querySelector('[data-model-metric="'+key+'"]'),metric=select?select.value:"RMSE";
+ const rows=Object.entries(d.tableau||{}),max=Math.max(0.000001,...rows.map(x=>Number(x[1][metric]||0)));
+ root.innerHTML=rows.map(x=>{
+  const name=x[0],m=x[1],v=Number(m[metric]||0),width=Math.max(1,100*v/max);
+  return '<div class="model-bar"><div class="model-bar-name">'+esc(name)+(name===d.retenu?' · retenu':'')+'</div><div class="model-bar-track"><div class="model-bar-fill '+(name===d.retenu?'selected':'')+'" style="width:'+width.toFixed(1)+'%"></div></div><div class="model-bar-value">'+fmt(v,4)+'</div></div>';
+ }).join("");
+}
+function buildUnitView(key){
+ const d=PORTAL.refineryExamples.units[unitMap[key]],m=d.tableau[d.retenu],info=meta[key];
+ const passed=(d.criteres||[]).filter(c=>c.ok).length,total=(d.criteres||[]).length,good=!!d.valide;
+ const status=good?'<span class="dash-status good">VALIDÉ · '+passed+'/'+total+'</span>':'<span class="dash-status bad">À AMÉLIORER · '+passed+'/'+total+'</span>';
+ const delay=key==="c4"?"≈ 45 min":(key==="sulfur"?"retards 0 / 5 / 7 / 9 min":"sortie en moyenne horaire");
+ const tabs=[["overview","Vue générale"],["models","Modèles"],["diagnostics","Diagnostics"],["supervision","Supervision"],["validation","Validation"]];
+ let out='<div class="unit-dashboard" data-unit-dashboard="'+key+'">';
+ out+='<div class="banner card dash-banner"><div><span class="eyebrow">'+info.eyebrow+'</span><h1>'+info.title+' — '+info.code+'</h1><p>'+esc(d.finalite)+'. <strong>'+esc(d.structure)+'</strong></p></div><div class="dash-state">'+status+'<span class="dash-source">EXEMPLE PÉDAGOGIQUE · SEED 0</span><span class="dash-source">TS = '+fmt(d.Ts_min,0)+' MIN</span></div></div>';
+ out+='<div class="dash-kpis">'+kpisFor(key,d,m)+'</div>';
+ out+='<div class="dash-tabs" role="tablist">'+tabs.map((t,i)=>'<button type="button" class="'+(i===0?'active':'')+'" data-unit-tab="'+key+'" data-panel="'+t[0]+'">'+t[1]+'</button>').join("")+'</div>';
+ out+='<section class="dash-panel active" data-unit-panel="overview"><div class="dash-grid"><div class="panel"><h2>Vue du procédé · schéma fonctionnel</h2><p>Configuration conceptuelle et variables cibles de l’unité.</p>'+processDiagram(key)+'<div class="dash-meta" style="margin-top:9px"><div><label>Variable cible</label><b>'+info.target+' · '+info.unit+'</b></div><div><label>Entrées simulées</label><b>'+info.inputs+'</b></div><div><label>Échantillonnage</label><b>'+info.period+'</b></div><div><label>Défi procédé</label><b>'+info.challenge+'</b></div></div></div><div class="panel"><h2>Réjeu du procédé · prédiction publiée</h2><p>Extrait simulé archivé, graine 0. La vérité terrain sert uniquement à l’évaluation hors ligne.</p>'+trendSvg(d)+'<div class="dash-legend"><span><i class="legend-dot" style="background:var(--text)"></i>Vérité simulée · offline</span><span><i class="legend-dot" style="background:var(--orange)"></i>Analyseur</span><span><i class="legend-dot" style="background:var(--blue)"></i>Valeur publiée</span></div></div></div><div class="panel" style="margin-top:12px"><h2>Chaîne de traitement</h2><div class="dash-flow">'+info.flow.map((v,i)=>'<div class="dash-flow-step"><b>0'+(i+1)+' · '+["DATA","PROCESS","SOFT SENSOR","OUTPUT"][i]+'</b><span>'+esc(v)+'</span></div>').join("")+'</div></div></section>';
+ out+='<section class="dash-panel" data-unit-panel="models"><div class="panel"><div class="dash-chart-controls"><div><h2>Comparaison des modèles</h2><p>Évaluation sur le bloc de contrôle du jeu de démonstration.</p></div><label>Indicateur <select data-model-metric="'+key+'">'+chartOptions(key)+'</select></label></div><div class="model-bars" data-model-bars="'+key+'"></div></div><div class="panel" style="margin-top:12px"><h2>Tableau comparatif détaillé</h2>'+modelTable(key,d)+'</div></section>';
+ const diag=d.diagnostic||{};
+ out+='<section class="dash-panel" data-unit-panel="diagnostics"><div class="panel"><h2>Diagnostics des résidus</h2><p>Indicateurs calculés sur la période de contrôle, après sélection du modèle.</p><div class="dash-diagnostics">'+
+  [['Autocorrélation lag 1',fmt(diag.autocorrelation_lag1,4)],['Dérive moyenne',fmt(diag.derive_moyenne,4)],['Asymétrie',fmt(diag.asymetrie,3)],['Kurtosis excès',fmt(diag.kurtosis_exces,3)]].map(x=>'<div class="dash-diag"><label>'+x[0]+'</label><b>'+x[1]+'</b></div>').join("")+
+  '</div><div class="dash-grid" style="margin-top:12px"><div><h2>Autocorrélation résiduelle</h2>'+smallLineSvg(diag.phi_ee||[],"PHI_EE")+'</div><div><h2>Corrélation entrée / résidu</h2>'+smallLineSvg(diag.phi_ue||[],"PHI_UE")+'</div></div><div class="dash-note">Un résidu qui conserve une structure temporelle peut signaler une dynamique non modélisée. Ces diagnostics ne constituent pas une garantie de performance industrielle.</div></div></section>';
+ const sup=d.supervision||{},faults=sup.pannes||{},faultRows=Object.entries(faults).map(x=>{
+  const p=x[1],delaySamples=p.delai_echantillons,delayMin=delaySamples===null?null:Number(delaySamples)*Number(d.Ts_min);
+  return '<tr><td>'+esc(({maintenance:"Maintenance",biais:"Biais analyseur",derive:"Dérive analyseur",gel:"Valeur gelée"}[x[0]]||x[0]))+'</td><td>'+statusTag(!!p.detectee)+'</td><td class="numeric">'+(delayMin===null?"—":fmt(delayMin,0)+" min")+'</td><td class="numeric">'+fmt(p.fausses_alarmes_avant,0)+'</td><td class="numeric">'+fmt(p.rmse_publie,4)+'</td><td class="numeric">'+(p.rmse_analyseur_seul===null?"—":fmt(p.rmse_analyseur_seul,4))+'</td></tr>';
+ }).join("");
+ const falseAlarm=Number(sup.alarmes_nominal||0);
+ out+='<section class="dash-panel" data-unit-panel="supervision"><div class="dash-grid"><div class="panel"><h2>Scénarios de panne analyseur</h2><p>Rejeu hors ligne : maintenance, biais, dérive progressive et gel de la mesure.</p><div class="dash-table-wrap"><table class="dash-table"><thead><tr><th>Scénario</th><th>Détecté</th><th>Délai</th><th>Fausses alarmes avant panne</th><th>RMSE publié</th><th>RMSE analyseur seul</th></tr></thead><tbody>'+faultRows+'</tbody></table></div></div><div class="panel"><h2>Supervision nominale</h2><div class="dash-diag"><label>Fausses alarmes sur le rejeu sans panne</label><b>'+fmt(falseAlarm,0)+'</b></div><div class="dash-diag" style="margin-top:8px"><label>Part hors domaine</label><b>'+fmt(Number(sup.part_hors_domaine||0)*100,2)+'%</b></div><div class="dash-diag" style="margin-top:8px"><label>Continuité pendant maintenance</label><b>'+fmt((faults.maintenance?.continuite_service||0)*100,1)+'%</b></div>'+(good?'<div class="dash-note good">La configuration de référence satisfait ses critères de supervision.</div>':'<div class="dash-note warning"><strong>Point à corriger :</strong> le rejeu nominal produit '+fmt(falseAlarm,0)+' fausses alarmes ; le seuil d’acceptation est zéro. Le module n’est pas déclaré validé.</div>')+'</div></div></section>';
+ const criteriaRows=(d.criteres||[]).map(c=>'<tr><td>'+esc(c.nom)+'</td><td class="numeric">'+fmt(c.valeur,4)+' '+esc(c.unite||"")+'</td><td class="numeric">'+esc(c.sens)+' '+fmt(c.seuil,4)+'</td><td>'+statusTag(!!c.ok)+'</td></tr>').join("");
+ const physicsRows=(d.physique||[]).map(p=>'<tr><td>'+esc(p.essai)+'</td><td class="numeric">'+fmt(p.reel,4)+'</td><td class="numeric">'+fmt(p.modele,4)+'</td><td class="numeric">'+fmt(p.ratio,3)+'</td><td>'+statusTag(!!p.ok)+'</td></tr>').join("");
+ out+='<section class="dash-panel" data-unit-panel="validation"><div class="panel"><h2>Critères d’acceptation</h2><p>'+passed+' critère(s) atteint(s) sur '+total+' dans l’archive de démonstration.</p><div class="dash-table-wrap"><table class="dash-table"><thead><tr><th>Critère</th><th>Valeur observée</th><th>Seuil</th><th>Verdict</th></tr></thead><tbody>'+criteriaRows+'</tbody></table></div></div><div class="panel" style="margin-top:12px"><h2>Vérifications physiques · essais en échelon</h2><div class="dash-table-wrap"><table class="dash-table"><thead><tr><th>Essai</th><th>Réponse procédé</th><th>Réponse modèle</th><th>Ratio</th><th>Verdict</th></tr></thead><tbody>'+physicsRows+'</tbody></table></div></div><div class="panel" style="margin-top:12px"><h2>Découpage chronologique</h2><div class="dash-meta"><div><label>Apprentissage</label><b>'+fmt(d.tailles.apprentissage,0)+' échantillons</b></div><div><label>Validation</label><b>'+fmt(d.tailles.validation,0)+' échantillons</b></div><div><label>Contrôle indépendant</label><b>'+fmt(d.tailles.controle,0)+' échantillons</b></div><div><label>Modèle sélectionné</label><b>'+esc(d.retenu)+'</b></div></div><div class="dash-note">Les résultats affichés proviennent de l’archive pédagogique fournie par l’enseignant (graine 0). Ils servent de référence d’interface et ne remplacent pas l’exécution avec les graines des membres du groupe.</div></div></section>';
+ out+='</div>';
+ return out;
+}
+function initUnitDashboards(){
+ if(!PORTAL.refineryExamples||!PORTAL.refineryExamples.units)return;
+ ["nox","sulfur","c4"].forEach(key=>{
+  const mount=$("unitDashboard-"+key),d=PORTAL.refineryExamples.units[unitMap[key]];
+  if(!mount||!d)return;
+  mount.innerHTML=buildUnitView(key);
+  drawModelBars(key);
+ });
+}
+function showView(name){
+ if(!labels[name])return;
+ document.querySelectorAll(".view").forEach(el=>el.classList.toggle("active",el.id==="view-"+name));
+ document.querySelectorAll("header nav button[data-view]").forEach(el=>el.classList.toggle("active",el.dataset.view===name));
+ $("crumb").textContent=labels[name];
+ const ron=name==="ron";
+ document.body.classList.toggle("ron-mode",ron);
+ $("portalMain").classList.toggle("ron-mode",ron);
+ $("portalFooter").hidden=ron;
+ if(ron)loadRon();
+ else window.scrollTo({top:0,behavior:"smooth"});
+}
+function setupRonNavigation(doc){
+ const source=[...doc.querySelectorAll(".nav button[data-page]")];
+ const mount=$("ronSubnav");
+ mount.innerHTML=source.map(b=>'<button type="button" data-ron-page="'+esc(b.dataset.page)+'">'+esc(b.textContent.trim())+'</button>').join("");
+ mount.hidden=false;
+ mount.querySelectorAll("[data-ron-page]").forEach(btn=>btn.addEventListener("click",()=>{
+  const page=btn.dataset.ronPage;
+  if(typeof $("ronFrame").contentWindow.navigate==="function")$("ronFrame").contentWindow.navigate(page);
+  mount.querySelectorAll("button").forEach(b=>b.classList.toggle("active",b===btn));
+ }));
+ const first=mount.querySelector("button");if(first)first.classList.add("active");
+}
+function syncRonTheme(){
+ const frame=$("ronFrame"),doc=frame&&frame.contentDocument;
+ if(doc&&doc.documentElement)doc.documentElement.dataset.theme=document.documentElement.dataset.theme||"light";
+}
+function configureRonFrame(){
+ const frame=$("ronFrame"),doc=frame&&frame.contentDocument;
+ if(!doc||!doc.body)return;
+ const side=doc.querySelector("aside");
+ if(side)side.style.display="none";
+ const oldTheme=doc.getElementById("themeBtn");
+ if(oldTheme)oldTheme.remove();
+ doc.documentElement.dataset.theme=document.documentElement.dataset.theme||"light";
+ doc.documentElement.style.overflow="auto";
+ doc.body.style.overflow="auto";
+ setupRonNavigation(doc);
+ syncRonTheme();
+}
+function loadRon(){
+ const shell=$("ronShell"),missing=$("ronMissing"),frame=$("ronFrame");
+ if(PORTAL.ronDashboardAvailable&&PORTAL.ronDashboardHtml){
+  shell.classList.add("active");missing.hidden=true;
+  if(!ronLoaded){
+   frame.onload=()=>{configureRonFrame();};
+   frame.srcdoc=PORTAL.ronDashboardHtml;
+   $("ronSubnav").hidden=false;
+   ronLoaded=true;
+  }else{
+   configureRonFrame();
+  }
+ }else{
+  shell.classList.remove("active");$("ronSubnav").hidden=true;missing.hidden=false;
+ }
+}
+function applyTheme(){
+ const dark=document.documentElement.dataset.theme!=="dark";
+ document.documentElement.dataset.theme=dark?"dark":"light";
+ $("themeBtn").textContent=dark?"☼":"◐";
+ $("themeBtn").setAttribute("aria-label",dark?"Passer au thème clair":"Passer au thème sombre");
+ syncRonTheme();
+}
+document.querySelectorAll("header nav button[data-view]").forEach(btn=>btn.addEventListener("click",()=>showView(btn.dataset.view)));
+document.querySelectorAll("[data-open]").forEach(btn=>btn.addEventListener("click",()=>showView(btn.dataset.open)));
+document.querySelectorAll("[data-pick]").forEach(node=>{
+ node.addEventListener("click",()=>showView(node.dataset.pick));
+ node.addEventListener("keydown",event=>{if(event.key==="Enter"||event.key===" "){event.preventDefault();showView(node.dataset.pick);}});
+});
+$("themeBtn").addEventListener("click",applyTheme);
+document.addEventListener("click",event=>{
+ const tab=event.target.closest("[data-unit-tab]");
+ if(tab){
+  const root=tab.closest("[data-unit-dashboard]"),panel=tab.dataset.panel;
+  root.querySelectorAll("[data-unit-tab]").forEach(b=>b.classList.toggle("active",b===tab));
+  root.querySelectorAll("[data-unit-panel]").forEach(p=>p.classList.toggle("active",p.dataset.unitPanel===panel));
+ }
+});
+document.addEventListener("change",event=>{
+ const select=event.target.closest("[data-model-metric]");
+ if(select)drawModelBars(select.dataset.modelMetric.replace("unit-",""));
+});
+document.documentElement.style.setProperty("--head-h",document.querySelector("header").getBoundingClientRect().height+"px");
+window.addEventListener("resize",()=>document.documentElement.style.setProperty("--head-h",document.querySelector("header").getBoundingClientRect().height+"px"));
+initUnitDashboards();
+
+</script>
+</body>
+</html>

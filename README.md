@@ -58,3 +58,19 @@ Sur 20 graines réservées après l'exploration, le RMSE moyen passe de 0.3112 (
 ## Comparaison selon la démonstration du professeur
 Le dashboard distingue les résultats de notre contrôle, la démonstration RON de l'enseignant (graine 0) et la campagne 20 graines du professeur. Ces jeux utilisent des protocoles et des découpages différents : ils sont affichés comme repères séparés, jamais comme une comparaison statistique directe.
 Les critères complémentaires de démonstration couvrent le MAE, deux essais en échelon, quatre pannes injectées, les fausses alarmes nominales et la continuité pendant la maintenance. La tolérance ajoutée par RON-X pour les échelons est documentée comme une règle propre au projet.
+
+
+## Refinery Intelligence — plateforme multi-unités
+
+Le portail commun regroupe **RON / Powerforming**, **NOx / Cheminées**, **H₂S-SO₂ / Récupération du soufre** et **C4 / Débutanisation**. Le dashboard RON-X original est intégré tel quel, sans réécrire son HTML.
+
+Après avoir généré RON-X, lancer :
+
+```powershell
+python scripts/build_refinery_portal.py
+```
+
+Puis ouvrir `results/refinery_intelligence/index.html`. Les trois nouveaux espaces sont des fondations d'interface jusqu'à réception des simulateurs ou datasets et définition de leurs cibles et protocoles de validation. Voir [docs/REFINERY_PLATFORM.md](docs/REFINERY_PLATFORM.md).
+
+
+**Attention SRU (archive de référence, graine 0)** : 686 fausses alarmes nominales sont constatées, alors que le critère exige 0. Ce point reste affiché comme non conforme et doit être amélioré avant de considérer le module validé.
