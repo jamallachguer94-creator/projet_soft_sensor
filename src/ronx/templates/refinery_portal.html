@@ -68,6 +68,12 @@ body.ron-mode{overflow:hidden}
 .ron-frame{display:block;width:100%;height:100%;min-height:0;border:0;background:var(--bg)}
 #ronMissing{margin:18px}
 .unit-dashboard{display:grid;gap:12px}
+.unit-kpis.c4-unit-kpis{grid-template-columns:repeat(5,minmax(0,1fr))}
+.c4-control-4plot{display:block;width:100%;height:auto;max-height:620px;object-fit:contain;background:#fff;border-radius:3px;border:1px solid var(--line)}
+.c4-equation{white-space:normal;line-height:1.9;padding:12px;background:var(--bg);border:1px solid var(--line);border-radius:3px}
+@media(max-width:1050px){.unit-kpis.c4-unit-kpis{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:760px){.unit-kpis.c4-unit-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
 
 .unit-guide{display:flex;align-items:center;gap:13px;padding:10px 14px;margin:0 0 14px;background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--blue);border-radius:4px;animation:fade .3s ease}
 .unit-guide-bot{width:48px;height:48px;flex:0 0 48px;display:grid;place-items:center;background:var(--bg);border:1px solid var(--line);border-radius:4px}
@@ -271,7 +277,7 @@ const unitTabs=[
  ["reliability","◇ Fiabilité"],["quality","▤ Qualité données"],["exports","⇩ Rapports & exports"]
 ];
 function updateUnitGuide(key,panel){
- const root=document.querySelector('[data-unit-guide="'+key+'"]'),cfg=unitPageMeta[panel];
+ const root=document.querySelector('[data-unit-guide="'+key+'"]'),cfg=unitPageConfig(key,panel);
  if(!root||!cfg)return;
  const title=root.querySelector("[data-unit-guide-title]"),text=root.querySelector("[data-unit-guide-text]");
  if(title)title.textContent=cfg.guideTitle;
@@ -299,7 +305,7 @@ function buildUnitSubnav(key){
 const meta={
  nox:{code:"NOx",title:"Cheminées de raffinerie",eyebrow:"UNIT 02 · EMISSIONS MONITORING",target:"NOx",unit:"mg/Nm³",inputs:"18 débits fuel oil / fuel gas",period:"60 min",challenge:"Secours d’analyseur et moyenne réglementaire",flow:["Fuel oil / fuel gas","Combustion","Cheminée","NOx estimé"]},
  sulfur:{code:"H₂S / SO₂",title:"Récupération du soufre",eyebrow:"UNIT 03 · SULFUR RECOVERY",target:"H₂S et SO₂",unit:"% mol",inputs:"5 débits de gaz et d’air",period:"1 min",challenge:"Retards de transport et pics à prédire",flow:["Gaz acide + air","Réaction","Récupération","H₂S / SO₂"]},
- c4:{code:"C4",title:"Colonne de débutanisation",eyebrow:"UNIT 04 · PRODUCT SEPARATION",target:"C4 en pied",unit:"% mol",inputs:"9 températures, pression et débits",period:"6 min",challenge:"Analyseur publié avec environ 45 min de retard",flow:["Alimentation","Colonne","Rebouilleur","C4 en pied"]}
+ c4:{code:"C4",title:"Colonne de débutanisation",eyebrow:"UNIT 04 · PRODUCT SEPARATION",target:"C4 en pied",unit:"% mol",inputs:"9 tags process : températures, pression, reflux, débit vers aval, charge et eau",period:"6 min",challenge:"Analyseur cyclé toutes les 15 min avec 30 min de transport ; alignement moyen arrondi à 6 échantillons",flow:["Charge + reflux","Colonne de débutanisation","Rebouilleur + températures de pied","Composition C4 en pied"]}
 };
 let ronLoaded=false,activeUnit=null;
 
@@ -311,16 +317,20 @@ function metricCard(label,value,note){return '<div class="dash-kpi"><label>'+esc
 
 function makePath(values,w,h,min,max){
  if(!Array.isArray(values)||!values.length)return "";
- const span=(max-min)||1;
- return values.map((v,i)=>{
-   const x=18+(i/Math.max(1,values.length-1))*(w-36);
-   const y=12+(h-34)*(1-(Number(v)-min)/span);
-   return (i===0?"M":"L")+x.toFixed(1)+" "+y.toFixed(1);
- }).join(" ");
+ const span=(max-min)||1,parts=[];
+ let drawing=false;
+ values.forEach((raw,i)=>{
+  if(raw===null||raw===undefined||raw===""||!Number.isFinite(Number(raw))){drawing=false;return;}
+  const x=18+(i/Math.max(1,values.length-1))*(w-36);
+  const y=12+(h-34)*(1-(Number(raw)-min)/span);
+  parts.push((drawing?"L":"M")+x.toFixed(1)+" "+y.toFixed(1));
+  drawing=true;
+ });
+ return parts.join(" ");
 }
 function trendSvg(data){
  const r=data.rejeu||{},sets=[["vrai","truth"],["analyseur","analyzer"],["publie","published"]];
- const vals=sets.flatMap(s=>(r[s[0]]||[]).map(Number).filter(Number.isFinite));
+ const vals=sets.flatMap(s=>(r[s[0]]||[]).filter(v=>v!==null&&v!==undefined&&v!==""&&Number.isFinite(Number(v))).map(Number));
  const min=Math.min(...vals),max=Math.max(...vals),w=760,h=245;
  const paths=sets.map(s=>'<path class="'+s[1]+'" d="'+makePath(r[s[0]],w,h,min,max)+'"/>').join("");
  const ticks=[0,1,2,3,4].map(i=>'<line class="gridline" x1="18" x2="742" y1="'+(12+i*49)+'" y2="'+(12+i*49)+'"/>').join("");
@@ -462,12 +472,23 @@ function processDiagram(key){
  let body="";
  if(key==="nox")body='<rect x="38" y="108" width="90" height="68" rx="3" fill="var(--panel2)" stroke="var(--muted)"/><path d="M82 108V42H106V25M106 25q-12 -12 0 -22" stroke="var(--orange)" fill="none" stroke-width="3"/><rect x="230" y="70" width="105" height="106" rx="3" fill="var(--panel2)" stroke="var(--muted)"/><path d="M254 70V24H311V70M282 24V8" stroke="var(--muted)" fill="none" stroke-width="2"/><rect x="430" y="115" width="95" height="61" rx="3" fill="var(--panel2)" stroke="var(--muted)"/><path d="M128 142H230M335 142H430M525 142H590" stroke="var(--blue)" fill="none" stroke-width="3"/><circle cx="382" cy="142" r="7" fill="var(--soft)" stroke="var(--blue)" stroke-width="2"/><path d="M382 135V90H430" stroke="var(--blue)" fill="none"/><g fill="var(--text)" font-size="11" font-family="IBM Plex Mono"><text x="83" y="148" text-anchor="middle">FUEL</text><text x="282" y="125" text-anchor="middle">FURNACE</text><text x="477" y="148" text-anchor="middle">STACK</text><text x="433" y="84">NOx</text></g>';
  else if(key==="sulfur")body='<rect x="35" y="85" width="100" height="82" rx="4" fill="var(--panel2)" stroke="var(--muted)"/><rect x="205" y="61" width="110" height="106" rx="4" fill="var(--panel2)" stroke="var(--muted)"/><rect x="390" y="40" width="95" height="65" rx="4" fill="var(--panel2)" stroke="var(--muted)"/><rect x="390" y="132" width="95" height="65" rx="4" fill="var(--panel2)" stroke="var(--muted)"/><path d="M135 126H205M315 95H390M315 145H390M485 72H584M485 163H584" stroke="var(--blue)" fill="none" stroke-width="3"/><path d="M350 95V45H390M350 145V185H390" stroke="var(--orange)" fill="none" stroke-width="2.5"/><g fill="var(--text)" font-size="11" font-family="IBM Plex Mono"><text x="85" y="124" text-anchor="middle">FEED</text><text x="260" y="119" text-anchor="middle">CLAUS</text><text x="437" y="78" text-anchor="middle">H₂S</text><text x="437" y="170" text-anchor="middle">SO₂</text><text x="584" y="61" text-anchor="end">ANALYZER</text></g>';
+ else if(key==="c4")body='<rect x="18" y="99" width="94" height="64" rx="4" fill="var(--panel2)" stroke="var(--muted)"/><path d="M112 131H198" stroke="var(--blue)" stroke-width="3" fill="none"/><rect x="198" y="22" width="112" height="177" rx="23" fill="var(--panel2)" stroke="var(--muted)" stroke-width="2"/><path d="M207 58H301M207 86H301M207 114H301M207 142H301M207 170H301" stroke="var(--muted)" stroke-width="1.3"/><path d="M254 22V7H382V37" stroke="var(--orange)" stroke-width="2.5" fill="none"/><rect x="350" y="37" width="75" height="40" rx="4" fill="var(--panel2)" stroke="var(--muted)"/><path d="M425 57H458V99H310" stroke="var(--blue)" stroke-width="2.5" fill="none"/><rect x="350" y="146" width="80" height="42" rx="4" fill="var(--panel2)" stroke="var(--muted)"/><path d="M310 170H350M390 188V214H254V199" stroke="var(--orange)" stroke-width="2.5" fill="none"/><rect x="486" y="103" width="108" height="58" rx="4" fill="var(--panel2)" stroke="var(--muted)"/><path d="M310 114H486" stroke="var(--blue)" stroke-width="3" fill="none"/><g fill="var(--text)" font-size="10" font-family="IBM Plex Mono"><text x="65" y="125" text-anchor="middle">FEED</text><text x="65" y="140" text-anchor="middle">u8</text><text x="254" y="108" text-anchor="middle">COLUMN</text><text x="387" y="62" text-anchor="middle">CONDENSER</text><text x="390" y="172" text-anchor="middle">REBOILER</text><text x="540" y="128" text-anchor="middle">C4 BOTTOM</text><text x="540" y="144" text-anchor="middle">ANALYZER</text><text x="320" y="12" fill="var(--orange)">TOP VAPOR</text></g>';
  else body='<rect x="70" y="80" width="95" height="92" rx="4" fill="var(--panel2)" stroke="var(--muted)"/><rect x="250" y="30" width="105" height="164" rx="26" fill="var(--panel2)" stroke="var(--muted)"/><path d="M258 70H347M258 98H347M258 126H347M258 154H347" stroke="var(--muted)" fill="none"/><rect x="455" y="37" width="90" height="42" rx="3" fill="var(--panel2)" stroke="var(--muted)"/><rect x="455" y="147" width="90" height="42" rx="3" fill="var(--panel2)" stroke="var(--muted)"/><path d="M165 125H250M302 30V12H500V37M302 194V214H500V189" stroke="var(--blue)" fill="none" stroke-width="3"/><path d="M545 58H595M545 169H595" stroke="var(--orange)" fill="none" stroke-width="2.5"/><g fill="var(--text)" font-size="11" font-family="IBM Plex Mono"><text x="118" y="130" text-anchor="middle">FEED</text><text x="302" y="117" text-anchor="middle">COLUMN</text><text x="500" y="62" text-anchor="middle">TOP</text><text x="500" y="173" text-anchor="middle">BOTTOM</text></g>';
  return commonStart+body+'<text x="20" y="219" fill="var(--muted)" font-size="9">SCHEMA CONCEPTUEL · PAS UN P&amp;ID D’INGÉNIERIE</text></svg>';
 }
 
 function kpisFor(key,d,m){
  const size=d.tailles||{};
+ if(key==="c4"){
+  const nma=d.tableau?.["MLP NMA, sélection VIP-PLS"]||{},analyzer=d.tableau?.["Analyseur seul (valeur retardée)"]||{};
+  return [
+   metricCard("Corrélation NARX",fmt(m.R,4),"bloc contrôle · n = "+fmt(m.n,0)),
+   metricCard("RMSE NARX",formatMetric(m.RMSE,d.unite,4),"modèle retenu"),
+   metricCard("RMSE NMA secours",formatMetric(nma.RMSE,d.unite,4),"NMA indépendant de l’analyseur"),
+   metricCard("RMSE analyseur retardé",formatMetric(analyzer.RMSE,d.unite,4),"référence brute"),
+   metricCard("Retard analyseur","≈ 45 min","cycle 15 min + transport 30 min")
+  ].join("");
+ }
  if(key==="sulfur")return [
   metricCard("Corrélation H₂S",fmt(m.R,4), "bloc contrôle"),
   metricCard("Corrélation SO₂",fmt(m.R_SO2,4), "bloc contrôle"),
@@ -485,12 +506,12 @@ function kpisFor(key,d,m){
 }
 function modelTable(key,d){
  const rows=Object.entries(d.tableau||{});
- const head=key==="sulfur"?["Modèle","R H₂S","R SO₂","RMSE H₂S","RMSE SO₂","MAE H₂S","Paramètres"]:["Modèle","R","R²","RMSE","MAE","Biais","Paramètres"];
+ const head=key==="sulfur"?["Modèle","R H₂S","R SO₂","RMSE H₂S","RMSE SO₂","MAE H₂S","Paramètres"]:(key==="c4"?["Modèle","R","R²","RMSE","MAE","Biais","N contrôle","Paramètres"]:["Modèle","R","R²","RMSE","MAE","Biais","Paramètres"]);
  const body=rows.map(entry=>{
   const name=entry[0],m=entry[1],sel=name===d.retenu;
   const cells=key==="sulfur"?
    [fmt(m.R,4),fmt(m.R_SO2,4),fmt(m.RMSE,4),fmt(m.RMSE_SO2,4),fmt(m.MAE,4),fmt(m.parametres,0)]:
-   [fmt(m.R,4),fmt(m.R2,4),fmt(m.RMSE,4),fmt(m.MAE,4),fmt(m.biais,4),fmt(m.parametres,0)];
+   (key==="c4"?[fmt(m.R,4),fmt(m.R2,4),fmt(m.RMSE,4),fmt(m.MAE,4),fmt(m.biais,4),fmt(m.n,0),fmt(m.parametres,0)]:[fmt(m.R,4),fmt(m.R2,4),fmt(m.RMSE,4),fmt(m.MAE,4),fmt(m.biais,4),fmt(m.parametres,0)]);
   return '<tr class="'+(sel?"selected":"")+'"><td>'+esc(name)+(sel?' <span class="dash-status good">RETENU</span>':'')+'</td>'+cells.map(v=>'<td class="numeric">'+v+'</td>').join("")+'</tr>';
  }).join("");
  return '<div class="dash-table-wrap"><table class="dash-table"><thead><tr>'+head.map(x=>'<th>'+x+'</th>').join("")+'</tr></thead><tbody>'+body+'</tbody></table></div>';
@@ -541,9 +562,27 @@ const unitPageMeta={
  quality:{eyebrow:"DATA QUALITY",title:"Qualité des données",description:"Lire les volumes d’apprentissage, de validation et de contrôle ainsi que les règles de préparation.",guideTitle:"Je vérifie la qualité des données avant la prédiction.",guideText:"Les champs absents de l’archive ne sont pas remplacés par des tags supposés."},
  exports:{eyebrow:"REPORTS & DELIVERABLES",title:"Rapports & exports",description:"Préparer les exports des métriques et du rejeu pédagogique, avec leur provenance.",guideTitle:"Je rassemble les éléments utiles à la restitution.",guideText:"Les exports sont marqués comme références simulées de la graine 0."}
 };
+const c4PageMeta={
+ overview:{eyebrow:"POWERFORMING / DIGITAL INTELLIGENCE",title:"Centre de contrôle C4",description:"Vue synthétique de la composition C4 en pied, du retard analyseur et des performances du Soft Sensor.",guideTitle:"Je surveille la composition C4 en pied.",guideText:"Je rassemble le procédé, l’estimation NARX, le mode secours NMA et les indicateurs de fiabilité."},
+ process:{eyebrow:"DEBUTANIZER PROCESS",title:"Procédé de débutanisation",description:"De l’alimentation à la séparation des composants légers, avec les températures, la pression et les débits documentés.",guideTitle:"Je présente les étapes de la colonne.",guideText:"Le schéma est conceptuel ; les neuf tags proviennent du simulateur de l’enseignant."},
+ prediction:{eyebrow:"NARX · ANALYZER DELAY",title:"Prédiction C4 et retard analyseur",description:"Le NARX combine les entrées de procédé et les dernières valeurs publiées ; la vérité simulée reste réservée au contrôle offline.",guideTitle:"Je compense le retard de l’analyseur.",guideText:"Le modèle est aligné sur un décalage moyen arrondi de six échantillons, soit 36 minutes à Ts = 6 min."},
+ variables:{eyebrow:"NINE TAGS · LAG SELECTION",title:"Variables & tags C4",description:"Les neuf tags originaux, la fusion des deux températures de pied et les retards utilisés pour le modèle.",guideTitle:"Je documente les capteurs et les retards.",guideText:"Les tags u6 et u7 sont fusionnés en une moyenne pour éviter la colinéarité."},
+ models:{eyebrow:"MODEL BENCHMARK · CONTROL BLOCK",title:"Comparaison NARX / NMA",description:"Sept références évaluées sur leur bloc de contrôle ; le NARX est retenu et le NMA reste disponible en secours.",guideTitle:"Je compare les sept méthodes du sujet.",guideText:"Le NARX utilise l’historique analyseur ; le NMA est indépendant de cette mesure."},
+ diagnostics:{eyebrow:"RESIDUAL ANALYSIS · CONTROL BLOCK",title:"4-plot du bloc de contrôle",description:"La figure originale du professeur correspond au bloc de contrôle C4 de 1 134 échantillons, graine 0.",guideTitle:"Je vérifie les quatre diagnostics des résidus.",guideText:"Le contrôle final (1 134 points) est séparé du rejeu de supervision (800 points)."},
+ supervision:{eyebrow:"NMA BACKUP · ANALYZER SUPERVISION",title:"Supervision et modèle de secours",description:"Les seuils sont calibrés sur le NMA VIP-PLS, qui ne dépend pas de la valeur de l’analyseur.",guideTitle:"Je surveille le canal analyseur.",guideText:"Le NMA permet de comparer une estimation indépendante avant de basculer le service."},
+ faults:{eyebrow:"FAULT INJECTION · OFFLINE",title:"Pannes analyseur",description:"Les quatre défauts injectés dans le rejeu nominal : absence, biais constant, dérive progressive et valeur gelée.",guideTitle:"Je vérifie la continuité pendant les pannes.",guideText:"Ces résultats sont des essais logiciels artificiels, et non une certification de sécurité."},
+ campaign:{eyebrow:"ROBUSTNESS · SEEDS 100–119",title:"Campagne C4 · 20 graines",description:"Les vingt répétitions du dossier pédagogique, avec les critères non atteints conservés dans le tableau.",guideTitle:"Je vérifie la robustesse sur vingt graines.",guideText:"Quinze cas sur vingt sont valides ; quatre graines présentent des fausses alarmes nominales."},
+ reliability:{eyebrow:"ACCEPTANCE · STEP TESTS",title:"Fiabilité et critères d’acceptation",description:"Les neuf critères officiels du cas C4 et les deux essais en échelon sur la température de pied.",guideTitle:"Je vérifie les critères un par un.",guideText:"Les deux essais physiques sont conformes dans le cas de référence, graine 0."},
+ quality:{eyebrow:"DATA QUALITY · FEATURE ENGINEERING",title:"Qualité des données et sélection",description:"Les partitions temporelles, la fusion de tags, la sélection VIP-PLS et les détecteurs de valeurs aberrantes.",guideTitle:"Je documente le nettoyage et les variables retenues.",guideText:"La température d’eau apparaît corrélée sur la graine 0, mais le simulateur ne l’emploie pas dans son équation."},
+ exports:{eyebrow:"REPORTS & CAMPAIGN EXPORTS",title:"Rapports et exports C4",description:"Exporter les métriques de référence, le rejeu de 800 points et les vingt lignes de la campagne.",guideTitle:"Je rassemble les livrables du cas C4.",guideText:"Les résultats restent identifiés comme issus de l’archive pédagogique de l’enseignant."}
+};
+function unitPageConfig(key,panel){
+ const base=unitPageMeta[panel]||{};
+ return key==="c4"?Object.assign({},base,c4PageMeta[panel]||{}):base;
+}
 function unitPageTitle(key,panel){
- const cfg=unitPageMeta[panel],info=meta[key];
- if(panel==="overview")return cfg.title+" "+info.code;
+ const cfg=unitPageConfig(key,panel),info=meta[key];
+ if(panel==="overview")return key==="c4"?cfg.title:cfg.title+" "+info.code;
  if(panel==="prediction")return "Prédiction du "+info.target;
  return cfg.title;
 }
@@ -553,7 +592,7 @@ function unitGuideCard(key,panel){
  return '<div class="unit-guide" data-unit-guide="'+key+'"><div class="unit-guide-bot">'+bot+'</div><div class="unit-guide-copy"><span>'+esc(info.code)+' · GUIDE · EN MOTS SIMPLES</span><b data-unit-guide-title>'+esc(cfg.guideTitle)+'</b><p data-unit-guide-text>'+esc(cfg.guideText)+'</p></div><div class="unit-guide-orbit" aria-hidden="true">?</div></div>';
 }
 function unitPageSection(key,panel,content,active=false){
- const info=meta[key],cfg=unitPageMeta[panel],title=unitPageTitle(key,panel);
+ const info=meta[key],cfg=unitPageConfig(key,panel),title=unitPageTitle(key,panel);
  return '<section class="dash-panel'+(active?' active':'')+'" data-unit-panel="'+panel+'">'+
  '<div class="unit-page-head"><div><div class="eyebrow">'+esc(info.code)+' / '+esc(cfg.eyebrow)+'</div><h1>'+esc(title)+'</h1><p>'+esc(cfg.description)+'</p></div><span class="unit-page-tag">EXEMPLE PÉDAGOGIQUE · SEED 0</span></div>'+
  '<div class="unit-page-content">'+content+'</div></section>';
@@ -574,6 +613,10 @@ function unitLastFinite(values){
  return null;
 }
 function unitStory(key,d,info){
+ if(key==="c4"){
+  const steps=[["◉","1. Les capteurs","9 tags mesurent températures, pression, reflux et débits."],["⌁","2. La séparation","La colonne, le condenseur et le rebouilleur règlent la composition en pied."],["⌘","3. Le cerveau IA","NARX utilise les entrées et l’historique analyseur ; NMA reste indépendant en secours."],["◇","4. La qualité C4","Le Soft Sensor estime la fraction molaire C4 en pied (% mol)."]];
+  return '<div class="unit-process-story"><div class="unit-story-head"><div><h2>Comment fonctionne C4 ?</h2><p>Du flux d’alimentation à l’estimation de la composition en pied.</p></div><span class="unit-story-tag">LE VOYAGE DU PROCÉDÉ</span></div><div class="unit-story-steps">'+steps.map(s=>'<div class="unit-story-step"><div class="unit-story-icon">'+s[0]+'</div><div><b>'+s[1]+'</b><small>'+esc(s[2])+'</small></div></div>').join('')+'</div><div class="unit-story-foot">Schéma conceptuel de pédagogie du procédé · pas un P&amp;ID d’ingénierie</div></div>';
+ }
  const flow=info.flow||[],steps=[
  ["◉","1. Les capteurs","Surveillance des entrées : "+(flow[0]||info.inputs)],
  ["⌁","2. La transformation",(flow[1]||"Étapes du procédé")+" · "+(flow[2]||"")],
@@ -608,7 +651,7 @@ function buildUnitOverview(key,d,info,m,passed,total){
  '<div class="unit-status"><div class="unit-status-row"><span>Modèle après validation</span><b>'+esc(d.retenu)+'</b></div>'+
  '<div class="unit-status-row"><span>Performance prédictive</span><b>'+passed+' / '+total+' critères atteints</b></div>'+
  '<div class="unit-status-row"><span>Fausses alarmes nominales</span><b class="'+(Number(alarms||0)===0?"":"warning-text")+'">'+esc(supervision)+'</b></div></div></div>'+
- '<div class="unit-kpis">'+kpisFor(key,d,m)+'</div>'+
+ '<div class="unit-kpis '+(key==="c4"?"c4-unit-kpis":"")+'">'+kpisFor(key,d,m)+'</div>'+
  '<div class="unit-overview-grid"><div class="panel"><div class="title"><h2>Sortie estimée & mesure analyseur</h2><small>Rejeu temporel · offline</small></div>'+trendSvg(d)+
  '<div class="dash-legend"><span><i class="legend-dot" style="background:var(--text)"></i>Vérité simulée</span><span><i class="legend-dot" style="background:var(--orange)"></i>Analyseur</span><span><i class="legend-dot" style="background:var(--blue)"></i>Soft Sensor</span></div></div>'+
  unitSamplePanel(key,d,info)+'</div>';
@@ -667,13 +710,114 @@ function buildUnitView(key){
  out+='</div>';
  return out;
 }
+
+function c4ProcessPanel(d,info){
+ const rows=[["u8_charge","Débit de charge","Alimentation"],["u3_reflux","Débit de reflux","Recyclage du distillat"],["u2_P_tete","Pression de tête","Pression de colonne"],["u5_T_plateau6","Température plateau 6","Température interne"],["u67_T_pied","Température de pied fusionnée","Moyenne de u6 et u7"]];
+ const data=rows.map(x=>[x[0],x[1],x[2]]);
+ return '<div class="dash-grid"><div class="panel"><h2>Schéma fonctionnel de la colonne</h2><p>Alimentation, colonne, condenseur, reflux et rebouilleur.</p>'+processDiagram("c4")+'<div class="dash-note">Schéma conceptuel du simulateur ; il ne remplace pas un P&amp;ID d’ingénierie.</div></div>'+
+ '<div class="panel"><h2>Grandeurs déterminantes</h2>'+unitTable(["Tag","Grandeur","Rôle"],data)+'<div class="dash-note">La composition de charge z agit dans le simulateur, mais elle est non mesurée et n’est pas fournie au Soft Sensor.</div></div></div>'+
+ '<div class="panel"><h2>Équation du procédé · vue pédagogique</h2><div class="module-code c4-equation">t_pied = (u6_T_pied + u7_T_pied) / 2<br>t_f = filtre₁(retard₃(t_pied))<br>ln(C4) = f(t_f, reflux, charge, pression, z)</div><p>Le simulateur filtre la température de pied retardée de 3 pas, le reflux, le débit de charge et la pression. La composition z reste latente.</p></div>';
+}
+function c4PredictionPanel(d){
+ const analyzer=d.tableau?.["Analyseur seul (valeur retardée)"]||{},narx=d.tableau?.[d.retenu]||{},nma=d.tableau?.["MLP NMA, sélection VIP-PLS"]||{};
+ const rows=[["Transport analyseur","30 min","Temps de transport du simulateur"],["Cycle d’analyseur","15 min","Nouvelle valeur publiée par cycle"],["Retard opérationnel","≈ 45 min","Valeur décrite dans l’énoncé"],["Alignement modèle","6 × 6 = 36 min","Arrondi du retard moyen (30 + 7,5) / 6"],["Historique NARX","y_pub(k), y_pub(k−3), y_pub(k−6)","Sorties analyseur déjà publiées"]];
+ return '<div class="panel"><div class="title"><h2>Courbe temporelle · vérité, analyseur et Soft Sensor</h2><small>Rejeu supervision · 800 points · 0–80 h</small></div>'+trendSvg(d)+'<div class="dash-legend"><span>Vérité simulée · offline</span><span>Analyseur retardé</span><span>Estimation publiée</span></div></div>'+
+ '<div class="dash-grid"><div class="panel"><h2>Origine du retard</h2>'+unitTable(["Paramètre","Valeur","Interprétation"],rows)+'</div>'+
+ '<div class="panel"><h2>Résultats sur le contrôle</h2><div class="dash-diagnostics">'+[['NARX · R',fmt(narx.R,4)],['NARX · RMSE',fmt(narx.RMSE,5)],['NMA · RMSE',fmt(nma.RMSE,5)],['Analyseur · RMSE',fmt(analyzer.RMSE,5)]].map(x=>'<div class="dash-diag"><label>'+x[0]+'</label><b>'+x[1]+'</b></div>').join('')+'</div><div class="dash-note">Le NARX exploite les dernières valeurs publiées. Le NMA est conservé en secours indépendant de l’analyseur.</div></div></div>';
+}
+function c4VariablesPanel(d){
+ const tags=[["u1_T_tete","Température de tête","Mesure thermique"],["u2_P_tete","Pression de tête","Pression de colonne"],["u3_reflux","Débit de reflux","Recyclage du distillat"],["u4_vers_aval","Débit vers l’aval","Flux produit"],["u5_T_plateau6","Température du plateau 6","Température interne"],["u6_T_pied","Température de pied 1","Fusionnée dans u67"],["u7_T_pied","Température de pied 2","Fusionnée dans u67"],["u8_charge","Débit de charge","Alimentation"],["u9_T_eau","Température d’eau","Tag lent, corrélation simple potentiellement trompeuse"]];
+ const vip=d.extra?.selection?.vip||[],vipVals=d.extra?.vip||{},vipRows=vip.map(name=>[esc(name),fmt(vipVals[name],4),vipVals[name]>1?"Retenu par VIP":""]);
+ const lags=[["Entrées procédé","0, 4, 8","0, 24, 48 min"],["Historique de sortie publiée","0, 3, 6","0, 18, 36 min"]];
+ return '<div class="dash-grid"><div class="panel"><h2>Les neuf tags du simulateur</h2>'+unitTable(["Tag","Grandeur","Traitement / rôle"],tags)+'<div class="dash-note">u6_T_pied et u7_T_pied sont quasi colinéaires : leur moyenne donne u67_T_pied. Le modèle reçoit ainsi 8 entrées process après fusion.</div></div>'+
+ '<div class="panel"><h2>Retards réellement utilisés</h2>'+unitTable(["Famille","Échantillons","Temps à Ts = 6 min"],lags)+'<h2 style="margin-top:14px">Sélection VIP-PLS</h2>'+unitTable(["Régresseur retenu","VIP","Décision"],vipRows)+'<div class="dash-note warning">u9_T_eau atteint une corrélation simple proche de 0,251 sur la graine 0, mais n’apparaît pas dans l’équation du simulateur et n’est pas retenu par VIP-PLS. Une corrélation simple ne prouve pas une causalité.</div></div></div>';
+}
+function c4ModelsPanel(d){
+ const nma=d.tableau?.["MLP NMA, sélection VIP-PLS"]||{},narx=d.tableau?.[d.retenu]||{};
+ return '<div class="panel"><div class="dash-chart-controls"><div><h2>Classement des sept modèles</h2><p>Bloc de contrôle pédagogique · graine 0.</p></div><label>Indicateur <select data-model-metric="c4">'+chartOptions("c4")+'</select></label></div><div class="model-bars" data-model-bars="c4"></div></div><div class="panel"><h2>Tableau comparatif complet</h2>'+modelTable("c4",d)+'</div>'+
+ '<div class="dash-grid"><div class="panel"><h2>NARX retenu</h2><div class="dash-diagnostics">'+[['R',fmt(narx.R,5)],['RMSE',fmt(narx.RMSE,5)],['MAE',fmt(narx.MAE,5)],['Biais',fmt(narx.biais,6)]].map(x=>'<div class="dash-diag"><label>'+x[0]+'</label><b>'+x[1]+'</b></div>').join('')+'</div><div class="dash-note">Le NARX combine les six régresseurs VIP avec y_pub(k), y_pub(k−3) et y_pub(k−6).</div></div>'+
+ '<div class="panel"><h2>NMA de secours indépendant</h2><div class="dash-diagnostics">'+[['R',fmt(nma.R,5)],['RMSE',fmt(nma.RMSE,5)],['MAE',fmt(nma.MAE,5)],['Paramètres',fmt(nma.parametres,0)]].map(x=>'<div class="dash-diag"><label>'+x[0]+'</label><b>'+x[1]+'</b></div>').join('')+'</div><div class="dash-note">Le NMA VIP-PLS ne prend pas y_pub en entrée. Il sert de référence indépendante pour la supervision.</div></div></div>'+
+ '<div class="panel"><h2>Gains du modèle retenu</h2>'+unitTable(["Comparaison","Gain RMSE","Seuil du sujet","Verdict"],[["NARX vs analyseur retardé","1,3143","≥ 1,20",'<span class="dash-status good">OK</span>'],["NARX vs NMA VIP-PLS","1,3477","≥ 1,05",'<span class="dash-status good">OK</span>']])+'</div>';
+}
+function c4DiagnosticPanel(d){
+ const q=d.diagnostic||{},summary=[["Autocorrélation lag 1",fmt(q.autocorrelation_lag1,5)],["Dérive moyenne",fmt(q.derive_moyenne,5)],["Asymétrie",fmt(q.asymetrie,4)],["Kurtosis excédentaire",fmt(q.kurtosis_exces,3)]];
+ const image=PORTAL.c4DiagnosticPlot?'<img class="c4-control-4plot" src="'+PORTAL.c4DiagnosticPlot+'" alt="4-plot original C4 du bloc de contrôle, graine 0, 1 134 points">':'<div class="dash-note warning">La figure originale du professeur n’est pas disponible dans ce build.</div>';
+ return '<div class="panel"><div class="title"><h2>4-plot original · bloc de contrôle</h2><small>Graine 0 · n = 1 134</small></div>'+image+'<div class="dash-note">Figure issue de l’archive pédagogique. Elle correspond au bloc de contrôle final, et non au rejeu de supervision de 800 échantillons.</div></div>'+
+ '<div class="dash-grid"><div class="panel"><h2>Indicateurs des résidus du contrôle</h2><div class="dash-diagnostics">'+summary.map(x=>'<div class="dash-diag"><label>'+x[0]+'</label><b>'+x[1]+'</b></div>').join('')+'</div><div class="dash-note warning">Autocorrélation retard 1 = 0,79328 et kurtosis excédentaire = 61,337 : les résidus ne sont pas assimilables à un bruit blanc normal.</div></div>'+
+ '<div class="panel"><h2>Diagnostic secondaire · rejeu supervision</h2><p>Fenêtre distincte : 800 points, 0–80 h.</p>'+buildResidual4plot(d,meta.c4,"c4")+'</div></div>';
+}
+function c4SupervisionPanel(d){
+ const s=d.supervision||{},cal=s.calibration||{},det=d.extra?.detecteurs||{};
+ const calibration=[["Moyenne résidu calibration",fmt(cal.moyenne_residu,6)],["Écart-type résidu calibration",fmt(cal.ecart_residu,6)],["Centre d’estimation",fmt(cal.centre_estimation,4)],["Pente d’écart",fmt(cal.pente_ecart,5)],["Seuil CUSUM h",fmt(cal.h_cusum,3)],["Référence CUSUM k",fmt(cal.k_cusum,2)],["Seuil z",fmt(cal.z_max,2)]];
+ const detectors=Object.entries(det).map(([name,v])=>[esc(name),fmt(v.precision,4),fmt(v.rappel,4),fmt(v.n_signales,0),fmt(v.incidents_reels_effaces_pct,2)+"%"]);
+ return '<div class="dash-grid"><div class="panel"><h2>Supervision nominale · NMA VIP-PLS</h2><div class="dash-diagnostics">'+[['Fausses alarmes nominales',fmt(s.alarmes_nominal,0)],['Hors domaine',fmt(Number(s.part_hors_domaine||0)*100,2)+"%"],['Sigma',fmt(s.sigma,5)],['Seuil h',fmt(s.h,3)],['Longueur du rejeu',fmt(s.longueur,0)],['Début des pannes injectées',fmt(s.t_panne,0)]].map(x=>'<div class="dash-diag"><label>'+x[0]+'</label><b>'+x[1]+'</b></div>').join('')+'</div><div class="dash-note good">Sur la graine 0, le rejeu nominal ne produit aucune fausse alarme et reste dans le domaine de calibration.</div></div>'+
+ '<div class="panel"><h2>Paramètres de calibration</h2>'+unitTable(["Paramètre","Valeur"],calibration)+'<div class="dash-note">Le NMA VIP-PLS est utilisé comme voie de supervision indépendante de l’analyseur.</div></div></div>'+
+ '<div class="panel"><h2>Comparaison des détecteurs d’anomalies · graine 0</h2>'+unitTable(["Détecteur","Précision","Rappel","Signaux","Incidents réels effacés"],detectors)+'<p class="section-note">Ces statistiques sont issues de l’expérience pédagogique.</p></div>';
+}
+function c4FaultsPanel(d){
+ const faults=d.supervision?.pannes||{},labels={maintenance:"Maintenance / analyseur absent",biais:"Biais constant",derive:"Dérive progressive",gel:"Valeur gelée"};
+ const rows=Object.entries(faults).map(([key,p])=>{
+  const mins=p.delai_echantillons===null?null:Number(p.delai_echantillons)*Number(d.Ts_min);
+  return [labels[key]||esc(key),p.detectee?'<span class="dash-status good">OUI</span>':'<span class="dash-status bad">NON</span>',mins===null?"—":fmt(mins,0)+" min",fmt(p.fausses_alarmes_avant,0),fmt(Number(p.continuite_service||0)*100,1)+"%",p.rmse_analyseur_seul===null?"—":fmt(p.rmse_analyseur_seul,5),fmt(p.rmse_publie,5)];
+ });
+ return '<div class="dash-grid"><div class="panel"><h2>Résultats des quatre scénarios</h2>'+unitTable(["Défaut injecté","Détecté","Délai","Fausses alarmes avant","Continuité","RMSE analyseur seul","RMSE publié"],rows)+'<div class="dash-note good">Dans le cas de référence (graine 0), les quatre défauts sont détectés et la continuité publiée reste à 100 %.</div></div>'+
+ '<div class="panel"><h2>Lecture du basculement</h2><div class="checks"><div class="check"><i>01</i><div><b>Absence / maintenance</b><span>L’analyseur n’est pas disponible ; la valeur publiée est assurée par le Soft Sensor.</span></div></div><div class="check"><i>02</i><div><b>Biais et dérive</b><span>Le CUSUM repère l’écart persistant par rapport à l’estimation indépendante.</span></div></div><div class="check"><i>03</i><div><b>Valeur gelée</b><span>Le détecteur de gel repère une mesure qui ne varie plus.</span></div></div></div><div class="dash-note warning">Tests artificiels hors ligne : ils ne certifient pas la détection de toutes les pannes industrielles.</div></div></div>';
+}
+function c4CampaignPanel(){
+ const campaign=PORTAL.c4Campaign;
+ if(!campaign||!campaign.synthese)return '<div class="panel"><h2>Campagne C4</h2><div class="dash-note warning">Le fichier campagne C4 n’est pas intégré à ce build.</div></div>';
+ const c=campaign.synthese,summary=[["Cas valides",fmt(c.valides,0)+" / "+fmt(c.n,0)],["R moyen",fmt(c.R_moyen,5)],["R minimal",fmt(c.R_min,5)],["RMSE moyen",fmt(c.RMSE_moyen,5)],["RMSE linéaire moyen",fmt(c.RMSE_lineaire_moyen,5)],["Fausses alarmes",fmt(c.fausses_alarmes,0)],["Délai médian du biais",fmt(c.delai_biais_median_min,0)+" min"]];
+ const rates=Object.entries(c.taux_par_critere||{}).map(([name,value])=>[esc(name),fmt(value*100,0)+"%"]);
+ const rows=(campaign.lignes||[]).map(x=>[fmt(x.graine,0),x.valide?'<span class="dash-status good">VALIDE</span>':'<span class="dash-status bad">NON</span>',fmt(x.R,4),fmt(x.RMSE,5),fmt(x.MAE,5),fmt(x.RMSE_lineaire,5),fmt(x.alarmes_nominal,0),fmt(Number(x.delais?.biais)*6,0),fmt(Number(x.delais?.derive)*6,0),fmt(Number(x.delais?.gel)*6,0)]);
+ return '<div class="dash-grid"><div class="panel"><h2>Synthèse de la campagne · graines 100–119</h2><div class="dash-diagnostics">'+summary.map(x=>'<div class="dash-diag"><label>'+x[0]+'</label><b>'+x[1]+'</b></div>').join('')+'</div><div class="dash-note warning">15/20 cas sont valides. Les quatre cas invalides pour fausses alarmes nominales sont 100, 102, 109 et 112 ; la graine 101 échoue aux deux gains de RMSE.</div></div>'+
+ '<div class="panel"><h2>Taux de réussite par critère</h2>'+unitTable(["Critère","Taux sur 20 graines"],rates)+'<div class="dash-note">Le MLP NARX (entrées + y publié) a été retenu dans les vingt graines.</div></div></div>'+
+ '<div class="panel"><h2>Détail des vingt graines</h2>'+unitTable(["Graine","Statut","R","RMSE","MAE","RMSE linéaire","Fausses alarmes","Délai biais","Délai dérive","Délai gel"],rows)+'<p class="section-note">Les délais sont convertis en minutes à partir des pas de 6 minutes.</p></div>';
+}
+function c4ReliabilityPanel(d){
+ const criteria=(d.criteres||[]).map(x=>[esc(x.nom),fmt(x.valeur,5)+(x.unite?" "+esc(x.unite):""),esc(x.sens)+" "+fmt(x.seuil,4),x.ok?'<span class="dash-status good">ATTEINT</span>':'<span class="dash-status bad">NON</span>']);
+ const steps=(d.physique||[]).map(x=>[esc(x.essai),fmt(x.reel,5),fmt(x.modele,5),fmt(x.ratio,4),x.ok?'<span class="dash-status good">CONFORME</span>':'<span class="dash-status bad">NON</span>']);
+ return '<div class="panel"><h2>Les neuf critères d’acceptation</h2><p>Graine 0 · bloc de contrôle final.</p>'+unitTable(["Critère","Valeur mesurée","Seuil","Verdict"],criteria)+'</div><div class="panel"><h2>Essais en échelon · sensibilité du procédé</h2>'+unitTable(["Perturbation","Réponse réelle","Réponse modèle","Ratio modèle / réel","Verdict"],steps)+'<div class="dash-note">Les deux essais modifient la température de pied de ±2 °C. Le simulateur ajuste aussi la température du plateau 6 pour rester dans le domaine du procédé.</div></div>';
+}
+function c4QualityPanel(d){
+ const sizes=d.tailles||{},extra=d.extra||{},det=extra.detecteurs||{};
+ const split=[["Apprentissage",fmt(sizes.apprentissage,0)],["Validation",fmt(sizes.validation,0)],["Contrôle final",fmt(sizes.controle,0)],["Total des trois blocs",fmt(Number(sizes.apprentissage||0)+Number(sizes.validation||0)+Number(sizes.controle||0),0)],["Pas d’échantillonnage",fmt(d.Ts_min,0)+" min"],["Tags bruts","9"],["Entrées après fusion u6/u7","8"],["Rejeu supervision","800 points · 80 h"]];
+ const detectors=Object.entries(det).map(([name,v])=>[esc(name),fmt(v.precision,4),fmt(v.rappel,4),fmt(v.n_signales,0),fmt(v.incidents_reels_effaces_pct,2)+"%"]);
+ const vip=extra.selection?.vip||[],vipRows=vip.map(name=>[esc(name),fmt(extra.vip?.[name],4)]);
+ return '<div class="dash-grid"><div class="panel"><h2>Découpage et préparation</h2>'+unitTable(["Indicateur","Valeur"],split)+'<div class="dash-note">Découpage chronologique : apprentissage, validation et contrôle séparés. La vérité simulée sert seulement à l’évaluation offline.</div></div>'+
+ '<div class="panel"><h2>Pipeline de sélection</h2><div class="checks"><div class="check"><i>01</i><div><b>Marquage des invalides</b><span>Les valeurs invalides sont marquées avant préparation.</span></div></div><div class="check"><i>02</i><div><b>Fusion des températures de pied</b><span>u6_T_pied et u7_T_pied deviennent leur moyenne u67_T_pied.</span></div></div><div class="check"><i>03</i><div><b>Régresseurs candidats</b><span>Retards 0, 4 et 8 pour les entrées ; 0, 3 et 6 pour la sortie publiée.</span></div></div><div class="check"><i>04</i><div><b>Sélection VIP-PLS</b><span>Six régresseurs avec VIP supérieur à 1.</span></div></div></div></div></div>'+
+ '<div class="dash-grid"><div class="panel"><h2>Régresseurs VIP-PLS retenus</h2>'+unitTable(["Régresseur","VIP"],vipRows)+'</div><div class="panel"><h2>Détecteurs d’anomalies</h2>'+unitTable(["Méthode","Précision","Rappel","Signaux","Incidents réels effacés"],detectors)+'</div></div>'+
+ '<div class="dash-note warning">u9_T_eau montre une corrélation simple proche de 0,251 sur la graine 0, mais n’entre pas dans l’équation du simulateur et ne figure pas dans la sélection VIP-PLS. Corrélation ne signifie pas causalité.</div>';
+}
+function c4ExportsPanel(){
+ return '<div class="dash-grid"><div class="panel"><h2>Exports disponibles</h2><p>Les exports gardent la provenance pédagogique et la graine associée.</p><div class="export-actions"><button class="tool" type="button" data-unit-export="c4" data-kind="json">⇩ Métriques C4 JSON</button><button class="tool" type="button" data-unit-export="c4" data-kind="csv">⇩ Rejeu 800 points CSV</button><button class="tool" type="button" data-unit-export="c4" data-kind="campaign-json">⇩ Campagne JSON</button><button class="tool" type="button" data-unit-export="c4" data-kind="campaign-csv">⇩ Campagne CSV</button><button class="tool" type="button" data-unit-export="c4" data-kind="print">Imprimer</button></div><div class="dash-note">La campagne contient les graines 100–119. Le rejeu de 800 points n’est pas le bloc de contrôle de 1 134 échantillons.</div></div>'+
+ '<div class="panel"><h2>Provenance</h2>'+unitTable(["Fichier / référence","Contenu"],[["metriques.json · graine 0","Comparaison des modèles, critères, essais physiques, supervision, 4-plot et rejeu."],["campagne.json · graines 100–119","Résultats détaillés de vingt répétitions."],["c4_4plot.png · graine 0","Figure originale du professeur, contrôle n = 1 134."]])+'</div></div>';
+}
+function buildC4UnitView(d,info,m,passed,total){
+ let out='<div class="unit-dashboard" data-unit-dashboard="c4">'+unitGuideCard("c4","overview");
+ out+=unitPageSection("c4","overview",buildUnitOverview("c4",d,info,m,passed,total),true);
+ out+=unitPageSection("c4","process",c4ProcessPanel(d,info));
+ out+=unitPageSection("c4","prediction",c4PredictionPanel(d));
+ out+=unitPageSection("c4","variables",c4VariablesPanel(d));
+ out+=unitPageSection("c4","models",c4ModelsPanel(d));
+ out+=unitPageSection("c4","diagnostics",c4DiagnosticPanel(d));
+ out+=unitPageSection("c4","supervision",c4SupervisionPanel(d));
+ out+=unitPageSection("c4","faults",c4FaultsPanel(d));
+ out+=unitPageSection("c4","campaign",c4CampaignPanel());
+ out+=unitPageSection("c4","reliability",c4ReliabilityPanel(d));
+ out+=unitPageSection("c4","quality",c4QualityPanel(d));
+ out+=unitPageSection("c4","exports",c4ExportsPanel());
+ return out+'</div>';
+}
+
 function initUnitDashboards(){
  if(!PORTAL.refineryExamples||!PORTAL.refineryExamples.units)return;
  ["nox","sulfur","c4"].forEach(key=>{
   const mount=$("unitDashboard-"+key),nav=$(key+"Subnav"),d=PORTAL.refineryExamples.units[unitMap[key]];
   if(!mount||!nav||!d)return;
   nav.innerHTML=buildUnitSubnav(key);
-  mount.innerHTML=buildUnitView(key);
+  const model=(d.tableau||{})[d.retenu]||{};
+  const passed=(d.criteres||[]).filter(c=>c.ok).length,total=(d.criteres||[]).length;
+  mount.innerHTML=key==="c4"?buildC4UnitView(d,meta[key],model,passed,total):buildUnitView(key);
   drawModelBars(key);
   updateUnitGuide(key,"overview");
   const sampleCount=unitReplaySeries(d,"publie").length;
@@ -768,7 +912,7 @@ document.addEventListener("click",event=>{
  });
  root.querySelectorAll("[data-unit-panel]").forEach(p=>p.classList.toggle("active",p.dataset.unitPanel===panel));
  updateUnitGuide(key,panel);
- const cfg=unitPageMeta[panel],unit=meta[key];
+ const cfg=unitPageConfig(key,panel),unit=meta[key];
  $("crumb").textContent=unit.code+" / "+cfg.title;
 });
 document.addEventListener("change",event=>{
@@ -784,8 +928,18 @@ document.addEventListener("click",event=>{
  if(!btn)return;
  const key=btn.dataset.unitExport,kind=btn.dataset.kind,d=PORTAL.refineryExamples.units[unitMap[key]];
  if(!d)return;
- if(kind==="json"){
-  const blob=new Blob([JSON.stringify(d,null,2)],{type:"application/json;charset=utf-8"});
+ if(kind==="campaign-json"&&key==="c4"){
+  const blob=new Blob([JSON.stringify(PORTAL.c4Campaign,null,2)],{type:"application/json;charset=utf-8"});
+  const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="c4_campaign_seeds_100_119.json";a.click();URL.revokeObjectURL(url);
+ }else if(kind==="campaign-csv"&&key==="c4"){
+  const campaign=PORTAL.c4Campaign||{},fields=["graine","valide","R","RMSE","MAE","RMSE_lineaire","alarmes_nominal"];
+  const rows=[fields.join(";")];
+  for(const row of campaign.lignes||[])rows.push(fields.map(k=>String(row[k]??"").replaceAll(";"," ")).join(";"));
+  const blob=new Blob(["\\ufeff"+rows.join("\\n")],{type:"text/csv;charset=utf-8"});
+  const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="c4_campaign_seeds_100_119.csv";a.click();URL.revokeObjectURL(url);
+ }else if(kind==="json"){
+  const exportData=key==="c4"?{...d,campaign:PORTAL.c4Campaign}:d;
+  const blob=new Blob([JSON.stringify(exportData,null,2)],{type:"application/json;charset=utf-8"});
   const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download=key+"_reference_seed0.json";a.click();URL.revokeObjectURL(url);
  }else if(kind==="csv"){
   const r=d.rejeu||{},fields=["t_h","vrai","analyseur","publie","etat"],n=Math.max(0,...fields.map(k=>(r[k]||[]).length));

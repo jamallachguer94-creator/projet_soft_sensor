@@ -14,6 +14,24 @@ Les résultats NOx, SRU et C4 affichés sont extraits du dossier exemple pédago
 
 Le dossier compact `src/ronx/data/refinery_examples_seed0.json.gz` conserve les métriques, critères, essais physiques, supervision, diagnostics et un rejeu temporel allégé issus de `resultats/graine_0/metriques.json`. Le cas SRU n'est pas masqué : la carte de la page d'accueil et son tableau de supervision signalent 686 fausses alarmes sur le rejeu nominal, au lieu de l'objectif 0.
 
+## Détail de la colonne C4
+
+La page C4 reprend les douze sections de navigation de RON-X, mais avec le contenu documenté du cas de débutanisation :
+
+- **Vue générale** : carte d’estimation C4, indicateurs NARX/NMA/analyseur et rejeu temporel avec sélection d’un point.
+- **Procédé** : alimentation, colonne, condenseur, reflux, rebouilleur et composition en pied ; schéma conceptuel, non P&ID.
+- **Prédiction** : NARX, chronologie analyseur (cycle 15 min + transport 30 min, soit environ 45 min), et alignement moyen de six échantillons (36 min à Ts = 6 min).
+- **Variables & tags** : les neuf tags u1–u9, fusion de u6/u7 en u67, retards d’entrée [0, 4, 8] et d’historique publié [0, 3, 6], sélection VIP-PLS et précaution sur u9_T_eau.
+- **Modèles & critères** : les sept méthodes comparées sur leur bloc de contrôle ; MLP NARX retenu, MLP NMA VIP-PLS comme modèle indépendant de secours.
+- **4-plot** : figure originale C4 du professeur, calculée sur le bloc de contrôle final (1 134 points, graine 0). Le diagnostic séparé du rejeu de supervision utilise 800 points ; les deux fenêtres ne sont pas confondues.
+- **Supervision / Pannes analyseur** : calibration indépendante par NMA, comparaison des détecteurs et quatre défauts injectés.
+- **20 graines** : campagne pédagogique complète, graines 100–119. Quinze cas sur vingt sont valides ; les échecs et délais individuels restent visibles.
+- **Fiabilité** : neuf critères d’acceptation et deux essais en échelon de température de pied.
+- **Qualité des données** : partitions temporelles, fusion des tags, régresseurs retenus et méthodes de détection des valeurs aberrantes.
+- **Rapports & exports** : métriques, rejeu 800 points, campagne JSON/CSV et impression.
+
+Les métriques graine 0 et la campagne 100–119 viennent des fichiers du professeur. Elles sont des résultats de référence pédagogique, pas des résultats recalculés avec les graines des membres du groupe. La figure 4-plot intégrée est la figure originale du bloc de contrôle ; elle n'est pas recalculée à partir du rejeu de 800 points.
+
 ## Générer le portail
 
 Générer d'abord le dashboard RON-X :

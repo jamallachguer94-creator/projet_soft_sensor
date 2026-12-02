@@ -1,6 +1,7 @@
 """Build the single-page four-unit refinery intelligence interface."""
 from __future__ import annotations
 
+import base64
 import gzip
 import json
 import os
@@ -9,6 +10,8 @@ from urllib.parse import quote
 
 _TEMPLATE = Path(__file__).with_name("templates") / "refinery_portal.html"
 _EXAMPLE_DATA = Path(__file__).with_name("data") / "refinery_examples_seed0.json.gz"
+_C4_CAMPAIGN = Path(__file__).with_name("data") / "c4_campaign_100_119.json"
+_C4_4PLOT_B64 = Path(__file__).with_name("data") / "c4_4plot_reference.webp.b64"
 
 
 def build_refinery_portal(output: Path, ron_dashboard: Path) -> bool:
@@ -26,12 +29,25 @@ def build_refinery_portal(output: Path, ron_dashboard: Path) -> bool:
     with gzip.open(_EXAMPLE_DATA, "rt", encoding="utf-8") as stream:
         examples = json.load(stream)
 
+    c4_campaign = None
+    if _C4_CAMPAIGN.is_file():
+        c4_campaign = json.loads(_C4_CAMPAIGN.read_text(encoding="utf-8"))
+
+    c4_plot_data_uri = None
+    if _C4_4PLOT_B64.is_file():
+        encoded_plot = "".join(_C4_4PLOT_B64.read_text(encoding="ascii").split())
+        # The compressed image is the teacher's original C4 control-block 4-plot.
+        base64.b64decode(encoded_plot, validate=True)
+        c4_plot_data_uri = "data:image/webp;base64," + encoded_plot
+
     payload = json.dumps(
         {
             "ronDashboardAvailable": ron_available,
             "ronDashboardUrl": quote(relative, safe="/._-"),
             "ronDashboardHtml": ron_html,
             "refineryExamples": examples,
+            "c4Campaign": c4_campaign,
+            "c4DiagnosticPlot": c4_plot_data_uri,
         },
         ensure_ascii=False,
         separators=(",", ":"),

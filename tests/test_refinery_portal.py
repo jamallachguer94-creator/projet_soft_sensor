@@ -19,6 +19,30 @@ def test_portal_embeds_four_unit_reference_dashboards_and_ron(tmp_path: Path):
     assert '"nox":' in html
     assert '"sru":' in html
     assert '"c4":' in html
+    assert '"c4Campaign":' in html
+    assert '"graines":[100,101,102,103,104,105,106,107,108,109,110,111,112,113,114,115,116,117,118,119]' in html
+    assert '"c4DiagnosticPlot":"data:image/webp;base64,' in html
+    assert 'function buildC4UnitView(d,info,m,passed,total)' in html
+    assert 'function c4ProcessPanel(d,info)' in html
+    assert 'function c4PredictionPanel(d)' in html
+    assert 'function c4VariablesPanel(d)' in html
+    assert 'function c4ModelsPanel(d)' in html
+    assert 'function c4DiagnosticPanel(d)' in html
+    assert 'function c4SupervisionPanel(d)' in html
+    assert 'function c4FaultsPanel(d)' in html
+    assert 'function c4CampaignPanel()' in html
+    assert 'function c4ReliabilityPanel(d)' in html
+    assert 'function c4QualityPanel(d)' in html
+    assert 'function c4ExportsPanel()' in html
+    assert 'u67_T_pied' in html
+    assert 'MLP NARX (entrées + y publié)' in html
+    assert 'NMA VIP-PLS' in html
+    assert 'data-kind="campaign-csv"' in html
+    assert '15/20 cas sont valides' in html
+    assert '1 134 échantillons' in html
+    assert '800 points' in html
+
+
     assert 'frame.srcdoc=PORTAL.ronDashboardHtml' in html
     assert 'contentWindow.navigate(page)' in html
     assert 'oldTheme.remove()' in html
