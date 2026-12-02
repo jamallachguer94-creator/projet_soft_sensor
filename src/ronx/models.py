@@ -113,3 +113,18 @@ def fit_reference_models(x_train, y_train, x_stop, y_stop, debit_train, debit_st
     models["Local MLP (hard switch)"] = FuzzyLocalModel(low_mlp, high_mlp, debit_column, center, 1e-3, True)
     models["Local MLP + fuzzy"] = FuzzyLocalModel(low_mlp, high_mlp, debit_column, center, 2.5, False)
     return models
+
+
+def model_parameter_count(model) -> int:
+    """Count fitted scalar parameters for transparent model comparison."""
+    if isinstance(model, LinearModel):
+        return int(np.asarray(model.coefficients_).size)
+    if isinstance(model, EarlyStopMLP):
+        return int(
+            sum(np.asarray(weight).size for weight in model.network_.coefs_)
+            + sum(np.asarray(bias).size for bias in model.network_.intercepts_)
+        )
+    if isinstance(model, FuzzyLocalModel):
+        # Two additional scalar parameters define the fuzzy membership transition.
+        return model_parameter_count(model.low) + model_parameter_count(model.high) + 2
+    return 0

@@ -8,7 +8,10 @@ Projet de capteur logiciel RON construit autour du simulateur pédagogique `Powe
 3. Validation séparée en blocs distincts pour arrêt anticipé, sélection du modèle et calibration d'intervalles.
 4. Intervalles empiriques par régime et indicateur de confiance en transition / hors domaine.
 5. **RON-X Guardian** : score heuristique de supervision, détection d'entrées atypiques, résidus CSO atypiques et journal d'événements, avec références calculées sur l'apprentissage uniquement.
-6. Exports JSON sans vérité cachée et tableau de bord HTML autonome.
+6. **Comparaison de six modèles** sur le même bloc contrôle avec R, R², RMSE, MAE, biais, dispersion résiduelle et nombre de paramètres.
+7. **Diagnostics 4-plot**, tests en échelon du modèle contre le procédé simulé et scénarios de panne d'analyseur avec basculement Soft Sensor.
+8. Critères complémentaires de démonstration et campagne de confirmation multi-graines.
+9. Exports JSON sans vérité cachée et tableau de bord HTML autonome.
 
 ## Règles scientifiques
 - Apprentissage sur mesures process disponibles et sortie d'analyseur nettoyée.
@@ -22,7 +25,7 @@ Projet de capteur logiciel RON construit autour du simulateur pédagogique `Powe
 
 ## Interface web RON-X
 
-Après une expérience, ouvrir `results/ronx/dashboard_ronx.html` dans un navigateur. L'interface locale comprend neuf espaces : vue générale, surveillance du procédé, prédiction RON, intelligence catalyseur, laboratoire IA, RON-X Guardian, fiabilité, qualité des données et exports. Elle fonctionne hors ligne et lit une simulation enregistrée ; elle ne prétend pas fournir une télémétrie industrielle en direct.
+Après une expérience, ouvrir `results/ronx/dashboard_ronx.html` dans un navigateur. L'interface locale comprend douze espaces : vue générale, procédé, prédiction, intelligence catalyseur, comparaison des modèles, Guardian, 4-plot, pannes analyseur, campagne multi-graines, fiabilité, qualité des données et exports. Elle fonctionne hors ligne et lit une simulation enregistrée ; elle ne prétend pas fournir une télémétrie industrielle en direct.
 
 ## Installation (Windows PowerShell)
 ```powershell
@@ -36,7 +39,7 @@ pip install -e .[dev]
 ```powershell
 python scripts/run_ronx.py --seed VOTRE_NUMERO_ETUDIANT --output results/ronx
 ```
-Génère un JSON de résultats, une séquence JSON exportable, un diagnostic PNG, un dashboard HTML et un rapport Markdown.
+Génère un JSON de résultats, une séquence JSON exportable, les diagnostics PNG, un dashboard HTML et un rapport Markdown.
 
 ## Tests et benchmark
 ```powershell
@@ -51,3 +54,7 @@ Le dépôt conserve uniquement le générateur RON fourni avec le dossier pédag
 ## Confirmation indépendante 500–519
 
 Sur 20 graines réservées après l'exploration, le RMSE moyen passe de 0.3112 (meilleure référence) à 0.2583 (modèle sélectionné), soit un gain moyen de 16.6 %. Le CSO est sélectionné dans 14/20 graines ; 12 graines gagnent, 2 perdent et 6 reviennent à la référence sans différence. Attention : la couverture moyenne des intervalles est de 86.3 %, sous l'objectif nominal de 90 %, et 12/20 graines sont sous 90 %. Les détails sont dans `benchmarks/confirmation_500_519.csv` et `docs/RESULTS_CONFIRMATION.md`. Ces chiffres restent propres au simulateur pédagogique.
+
+## Comparaison selon la démonstration du professeur
+Le dashboard distingue les résultats de notre contrôle, la démonstration RON de l'enseignant (graine 0) et la campagne 20 graines du professeur. Ces jeux utilisent des protocoles et des découpages différents : ils sont affichés comme repères séparés, jamais comme une comparaison statistique directe.
+Les critères complémentaires de démonstration couvrent le MAE, deux essais en échelon, quatre pannes injectées, les fausses alarmes nominales et la continuité pendant la maintenance. La tolérance ajoutée par RON-X pour les échelons est documentée comme une règle propre au projet.

@@ -1,6 +1,8 @@
-"""Evaluation helpers; control truth is accessed only after model selection."""
+"""Regression and residual diagnostics for the RON control block."""
 from __future__ import annotations
+
 import numpy as np
+from scipy.stats import kurtosis, skew
 
 
 def regression_metrics(y, prediction) -> dict[str, float]:
@@ -13,10 +15,44 @@ def regression_metrics(y, prediction) -> dict[str, float]:
         raise ValueError("Aucune paire finie pour calculer les métriques")
     truth, estimate = truth[valid], estimate[valid]
     error = truth - estimate
-    corr = float(np.corrcoef(truth, estimate)[0, 1]) if len(truth) > 1 else float("nan")
-    return {"R": corr, "RMSE": float(np.sqrt(np.mean(error ** 2))),
-            "MAE": float(np.mean(np.abs(error))), "bias": float(np.mean(estimate - truth)),
-            "n": int(len(truth))}
+    corr = float(np.corrcoef(truth, estimate)[0, 1]) if len(truth) > 1 else 0.0
+    total = float(np.sum((truth - np.mean(truth)) ** 2))
+    r2 = 1.0 - float(np.sum(error ** 2)) / total if total > 1e-15 else 0.0
+    residual_std = float(np.std(error, ddof=1)) if len(error) > 1 else 0.0
+    return {
+        "R": corr,
+        "R2": float(r2),
+        "RMSE": float(np.sqrt(np.mean(error ** 2))),
+        "MAE": float(np.mean(np.abs(error))),
+        "bias": float(np.mean(estimate - truth)),
+        "residual_std": residual_std,
+        "n": int(len(truth)),
+    }
+
+
+def residual_diagnostics(y, prediction) -> dict[str, float]:
+    """Summarize serial structure and residual shape on an offline control block."""
+    truth = np.asarray(y, dtype=float).reshape(-1)
+    estimate = np.asarray(prediction, dtype=float).reshape(-1)
+    if truth.shape != estimate.shape:
+        raise ValueError("y et prediction doivent avoir la même forme")
+    valid = np.isfinite(truth) & np.isfinite(estimate)
+    residual = truth[valid] - estimate[valid]
+    if not residual.size:
+        raise ValueError("Aucun résidu fini à diagnostiquer")
+    lag1 = (
+        float(np.corrcoef(residual[:-1], residual[1:])[0, 1])
+        if len(residual) > 2 and np.std(residual[:-1]) > 0 and np.std(residual[1:]) > 0
+        else 0.0
+    )
+    return {
+        "n": int(len(residual)),
+        "mean": float(np.mean(residual)),
+        "std": float(np.std(residual, ddof=1)) if len(residual) > 1 else 0.0,
+        "autocorrelation_lag1": lag1,
+        "skewness": float(skew(residual, bias=False)) if len(residual) > 2 else 0.0,
+        "excess_kurtosis": float(kurtosis(residual, fisher=True, bias=False)) if len(residual) > 3 else 0.0,
+    }
 
 
 def conformal_quantile(scores, alpha: float = 0.10) -> float:
@@ -31,5 +67,8 @@ def conformal_quantile(scores, alpha: float = 0.10) -> float:
 
 def operating_zone(debit, center: float, transition_band: float = 7.0) -> np.ndarray:
     values = np.asarray(debit, dtype=float)
-    return np.where(np.abs(values - center) < transition_band, "transition",
-                    np.where(values >= center, "high", "low"))
+    return np.where(
+        np.abs(values - center) < transition_band,
+        "transition",
+        np.where(values >= center, "high", "low"),
+    )

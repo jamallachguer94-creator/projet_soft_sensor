@@ -9,10 +9,11 @@ from vendor.simulateurs import PROCEDES
 from .config import (ACCEPTANCE, CONFORMAL_ALPHA, CSO_MIN_VALIDATION_GAIN,
                      HIDDEN_NEURONS, MIN_ZONE_CALIBRATION, REGIME_TRANSITION_BAND,
                      TRAIN_FRACTION, VALIDATION_FRACTION, VALIDATION_BLOCK_SIZE)
-from .metrics import conformal_quantile, operating_zone, regression_metrics
-from .models import EarlyStopMLP, fit_reference_models
+from .metrics import conformal_quantile, operating_zone, regression_metrics, residual_diagnostics
+from .models import EarlyStopMLP, fit_reference_models, model_parameter_count
 from .observer import CatalystStateObserver
 from .guardian import evaluate_guardian
+from .supervision import simulate_fault_scenarios
 from .preprocessing import (build_regressors, chronological_split, clean_historical,
                             split_validation_blocks)
 
@@ -55,6 +56,112 @@ def _confidence_flags(features, train, debit, center):
         else:
             confidence.append("normale"); reasons.append("normale")
     return confidence, reasons
+
+
+def _model_step_tests(model, features, baseline_prediction, data, control_index):
+    """Compare model response with the simulator's offline response to RX temperature steps."""
+    inputs = data.X_propre.to_numpy(dtype=float, copy=True)
+    baseline_plant = PROCEDES["ron"].reponse(inputs)[:, 0]
+    start = int(np.min(control_index))
+    rx_indices = [
+        position for position, name in enumerate(features.columns)
+        if name.startswith(("RX1(", "RX2(", "RX3(", "RX4("))
+    ]
+    if not rx_indices:
+        return {"tests": [], "note": "Aucun régresseur RX1–RX4 trouvé."}
+
+    x_control = features.loc[control_index].to_numpy(dtype=float, copy=True)
+    prediction = np.asarray(baseline_prediction, dtype=float)
+    skip = min(30, max(0, len(control_index) // 10))
+    tests = []
+    for delta in (4.0, -6.0):
+        shifted_plant = inputs.copy()
+        shifted_plant[start:, :4] += delta
+        shifted_response = PROCEDES["ron"].reponse(shifted_plant)[:, 0]
+        physical_change = (shifted_response - baseline_plant)[control_index]
+
+        shifted_features = x_control.copy()
+        shifted_features[:, rx_indices] += delta
+        model_change = model.predict(shifted_features) - prediction
+
+        physical_mean = float(np.mean(physical_change[skip:]))
+        model_mean = float(np.mean(model_change[skip:]))
+        ratio = model_mean / physical_mean if abs(physical_mean) > 1e-9 else None
+        relative_error = (
+            abs(model_mean - physical_mean) / abs(physical_mean)
+            if abs(physical_mean) > 1e-9 else None
+        )
+        tests.append({
+            "rx_step_c": float(delta),
+            "physical_ron_change": physical_mean,
+            "model_ron_change": model_mean,
+            "gain_ratio_model_over_plant": None if ratio is None else float(ratio),
+            "relative_gain_error": None if relative_error is None else float(relative_error),
+            "within_50_percent_tolerance": bool(
+                relative_error is not None and relative_error <= 0.50
+            ),
+            "n": int(len(physical_change) - skip),
+        })
+    return {
+        "tests": tests,
+        "acceptance_tolerance": 0.50,
+        "note": (
+            "Le procédé simulé est recalculé hors ligne à partir des entrées propres du simulateur. "
+            "Le modèle reçoit les régresseurs RX décalés ; les variables latentes du CSO sont "
+            "maintenues fixes. Test de sensibilité logiciel, pas essai physique industriel."
+        ),
+    }
+
+
+def _write_residual_4plot(path, index, truth, prediction):
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+    from scipy import stats
+
+    residual = np.asarray(truth, dtype=float) - np.asarray(prediction, dtype=float)
+    time_hours = np.asarray(index, dtype=float) * 3.0 / 60.0
+    fig, axes = plt.subplots(2, 2, figsize=(12, 8), constrained_layout=True)
+
+    axes[0, 0].plot(time_hours, residual, color="#15191d", linewidth=0.8)
+    axes[0, 0].axhline(0, color="#eb6834", linewidth=1)
+    axes[0, 0].set_title("Résidu dans le temps")
+    axes[0, 0].set_xlabel("Temps (h)")
+    axes[0, 0].set_ylabel("RON vrai − RON estimé")
+
+    axes[0, 1].scatter(residual[:-1], residual[1:], s=7, alpha=0.45, color="#2a78d6")
+    axes[0, 1].axhline(0, color="#68727b", linewidth=0.7)
+    axes[0, 1].axvline(0, color="#68727b", linewidth=0.7)
+    axes[0, 1].set_title("Autocorrélation au retard 1")
+    axes[0, 1].set_xlabel("Résidu k")
+    axes[0, 1].set_ylabel("Résidu k+1")
+
+    axes[1, 0].hist(
+        residual, bins=35, density=True, color="#aeb6bd", edgecolor="#68727b"
+    )
+    mean, sigma = float(np.mean(residual)), float(np.std(residual))
+    if sigma > 1e-12:
+        x = np.linspace(float(np.min(residual)), float(np.max(residual)), 200)
+        axes[1, 0].plot(
+            x, stats.norm.pdf(x, mean, sigma), color="#eb6834", linewidth=1.8
+        )
+    axes[1, 0].set_title("Distribution des résidus")
+    axes[1, 0].set_xlabel("Résidu")
+    axes[1, 0].set_ylabel("Densité")
+
+    (theoretical, ordered), _ = stats.probplot(residual, dist="norm")
+    axes[1, 1].scatter(theoretical, ordered, s=7, alpha=0.45, color="#2a78d6")
+    slope, intercept = np.polyfit(theoretical, ordered, 1)
+    axes[1, 1].plot(
+        theoretical, slope * theoretical + intercept, color="#eb6834", linewidth=1.5
+    )
+    axes[1, 1].set_title("Diagramme de probabilité normale")
+    axes[1, 1].set_xlabel("Quantiles théoriques")
+    axes[1, 1].set_ylabel("Quantiles observés")
+
+    fig.suptitle("4-plot du résidu — diagnostic indépendant, hors ligne", fontsize=14)
+    fig.savefig(path, dpi=160)
+    plt.close(fig)
 
 
 def _write_diagnostics(path, index, truth, prediction, lower, upper, debit, center):
@@ -127,10 +234,12 @@ def _write_report(path, result):
         "",
         "### Comparaison des modèles",
         "",
-        "| Modèle | RMSE | MAE | R | Biais | Sélectionné |",
+        "| Modèle | RMSE | MAE | R | R² | σ résidu | Paramètres | Biais | Sélectionné |",
         "|---|---:|---:|---:|---:|---|",
         *[
-            f"| {name} | {v['RMSE']:.4f} | {v['MAE']:.4f} | {v['R']:.4f} | {v['bias']:.4f} | {'Oui' if v['selected'] else 'Non'} |"
+            "| {} | {:.4f} | {:.4f} | {:.4f} | {:.4f} | {:.4f} | {} | {:.4f} | {} |".format(
+                name, v["RMSE"], v["MAE"], v["R"], v["R2"], v["residual_std"],
+                v["parameters"], v["bias"], "Oui" if v["selected"] else "Non")
             for name, v in sorted(models.items(), key=lambda item: item[1]["RMSE"])
         ],
         "",
@@ -186,12 +295,64 @@ def _write_report(path, result):
         "",
         "Le Guardian compare les entrées aux références robustes apprises sur le bloc d'entraînement et surveille le résidu EWMA du CSO. Il n'utilise ni vérité cachée ni masque d'anomalies du simulateur.",
         "",
-        "## 8. Limites et précautions",
+        "## 8. Diagnostic 4-plot des résidus",
+        "",
+        f"- Nombre de résidus : **{result['residual_diagnostics']['n']}**.",
+        f"- Moyenne / écart-type : **{result['residual_diagnostics']['mean']:.4f} / {result['residual_diagnostics']['std']:.4f}**.",
+        f"- Autocorrélation retard 1 : **{result['residual_diagnostics']['autocorrelation_lag1']:.4f}**.",
+        f"- Asymétrie / kurtosis excédentaire : **{result['residual_diagnostics']['skewness']:.4f} / {result['residual_diagnostics']['excess_kurtosis']:.4f}**.",
+        "",
+        "## 9. Supervision de l'analyseur — défauts injectés",
+        "",
+        f"- Fausses alarmes sur la séquence nominale : **{result['fault_campaign']['nominal_false_alarms']}**.",
+        "",
+        "| Scénario | Détecté | Délai (min) | Fausses alarmes avant défaut | Continuité | RMSE analyseur | RMSE publiée |",
+        "|---|---|---:|---:|---:|---:|---:|",
+        *[
+            "| {} | {} | {} | {} | {:.1%} | {} | {:.4f} |".format(
+                v["label"], "Oui" if v["detected"] else "Non",
+                "n/d" if v["detection_delay_minutes"] is None else format(v["detection_delay_minutes"], ".1f"),
+                v["false_alarms_before_fault"], v["service_continuity"],
+                "n/d" if v["rmse_analyzer_only"] is None else format(v["rmse_analyzer_only"], ".4f"),
+                v["rmse_published"])
+            for v in result["fault_campaign"]["scenarios"]
+        ],
+        "",
+        result["fault_campaign"]["note"],
+        "",
+        "## 10. Essais en échelon RX1–RX4",
+        "",
+        "| Échelon | Réponse procédé | Réponse modèle | Ratio modèle / procédé | Erreur de gain | Tolérance ±50 % |",
+        "|---:|---:|---:|---:|---:|---|",
+        *[
+            "| {:+.1f} °C | {:+.4f} | {:+.4f} | {} | {} | {} |".format(
+                v["rx_step_c"], v["physical_ron_change"], v["model_ron_change"],
+                "n/d" if v["gain_ratio_model_over_plant"] is None else format(v["gain_ratio_model_over_plant"], ".3f"),
+                "n/d" if v["relative_gain_error"] is None else format(100 * v["relative_gain_error"], ".1f") + " %",
+                "OK" if v["within_50_percent_tolerance"] else "À examiner")
+            for v in result["step_tests"]["tests"]
+        ],
+        "",
+        result["step_tests"]["note"],
+        "",
+        "### Critères complémentaires de démonstration",
+        "",
+        "Ces critères reprennent la logique visible dans le fichier de démonstration du professeur. La tolérance ±50 % des échelons est un seuil explicite ajouté à RON-X.",
+        "",
+        "| Critère | Valeur | Seuil | Résultat |",
+        "|---|---:|---:|---|",
+        f"| MAE | {result['demo_criteria']['MAE_max']['value']:.4f} | ≤ 0.30 RON | {status(result['demo_criteria']['MAE_max']['passed'])} |",
+        f"| Échelons conformes | {result['demo_criteria']['step_tests']['value']} / 2 | 2 / 2 | {status(result['demo_criteria']['step_tests']['passed'])} |",
+        f"| Pannes détectées | {result['demo_criteria']['faults_detected']['value']} / 4 | 4 / 4 | {status(result['demo_criteria']['faults_detected']['passed'])} |",
+        f"| Fausses alarmes nominales | {result['demo_criteria']['nominal_false_alarms']['value']} | 0 | {status(result['demo_criteria']['nominal_false_alarms']['passed'])} |",
+        f"| Continuité pendant maintenance | {result['demo_criteria']['maintenance_continuity']['value']:.1%} | ≥ 99 % | {status(result['demo_criteria']['maintenance_continuity']['passed'])} |",
+        "",
+        "## 11. Limites et précautions",
         "",
         *[f"- {item}" for item in result["limitations"]],
         "- Une graine unique ne suffit pas à établir la robustesse générale ; utiliser le benchmark multi-graines.",
         "",
-        "## 9. Reproductibilité",
+        "## 12. Reproductibilité",
         "",
         "Commande :",
         "",
@@ -304,6 +465,7 @@ def run_experiment(seed: int, output_dir: str | Path | None = None,
     # Ground truth / event labels are accessed only now, for offline final scoring.
     truth = data.y_vrai.loc[idx_control, "RON"].to_numpy(float)
     metrics = regression_metrics(truth, pred)
+    residual_info = residual_diagnostics(truth, pred)
     coverage = float(np.mean((truth >= lower) & (truth <= upper)))
     ref_pred = best_ref.predict(regressors.loc[idx_control].to_numpy(float))
     ref_metrics = regression_metrics(truth, ref_pred)
@@ -314,13 +476,34 @@ def run_experiment(seed: int, output_dir: str | Path | None = None,
     for model_name, candidate in refs.items():
         candidate_metrics = regression_metrics(truth, candidate.predict(reference_control_x))
         candidate_metrics["selected"] = bool((not accepted) and model_name == best_name)
+        candidate_metrics["parameters"] = model_parameter_count(candidate)
         model_comparison[model_name] = candidate_metrics
     cso_control_metrics = regression_metrics(
         truth, cso.predict(extended.loc[idx_control].to_numpy(float)))
     cso_control_metrics["selected"] = bool(accepted)
+    cso_control_metrics["parameters"] = model_parameter_count(cso)
     model_comparison["CSO + MLP (13)"] = cso_control_metrics
     linear_metrics = regression_metrics(truth, refs["Global linear"].predict(
         regressors.loc[idx_control].to_numpy(float)))
+    step_tests = _model_step_tests(selected_model, features, pred, data, idx_control)
+    fault_campaign = simulate_fault_scenarios(
+        analyzer_control, pred, truth, y_cal - cal_pred,
+        sampling_period_minutes=float(data.Ts_min))
+    demo_criteria = {
+        "MAE_max": {"value": metrics["MAE"], "threshold": 0.30,
+                    "passed": bool(metrics["MAE"] <= 0.30)},
+        "step_tests": {"value": int(sum(v["within_50_percent_tolerance"] for v in step_tests["tests"])),
+                       "threshold": 2,
+                       "passed": bool(len(step_tests["tests"]) == 2 and all(v["within_50_percent_tolerance"] for v in step_tests["tests"]))},
+        "faults_detected": {"value": int(sum(v["detected"] for v in fault_campaign["scenarios"])),
+                            "threshold": 4,
+                            "passed": bool(len(fault_campaign["scenarios"]) == 4 and all(v["detected"] for v in fault_campaign["scenarios"]))},
+        "nominal_false_alarms": {"value": fault_campaign["nominal_false_alarms"], "threshold": 0,
+                                 "passed": bool(fault_campaign["nominal_false_alarms"] == 0)},
+        "maintenance_continuity": {"value": next((v["service_continuity"] for v in fault_campaign["scenarios"] if v["key"] == "maintenance"), 0.0),
+                                   "threshold": 0.99,
+                                   "passed": bool(next((v["service_continuity"] for v in fault_campaign["scenarios"] if v["key"] == "maintenance"), 0.0) >= 0.99)},
+    }
     coverage_by_zone, control_by_zone = {}, {}
     for zone in ("low", "high", "transition"):
         mask = zones == zone
@@ -368,6 +551,8 @@ def run_experiment(seed: int, output_dir: str | Path | None = None,
         "interval_control_coverage_analyzer_by_zone": coverage_by_zone_analyzer,
         "model_comparison": model_comparison, "data_quality": data_quality,
         "guardian": guardian_result["summary"], "guardian_alerts": guardian_result["events"],
+        "residual_diagnostics": residual_info, "step_tests": step_tests,
+        "fault_campaign": fault_campaign, "demo_criteria": demo_criteria,
         "control_metrics": metrics, "best_reference_control_metrics": ref_metrics,
         "control_metrics_by_zone": control_by_zone, "global_linear_control_metrics": linear_metrics,
         "regeneration_diagnostic": event_metrics, "acceptance_criteria": criteria,
@@ -412,6 +597,7 @@ def run_experiment(seed: int, output_dir: str | Path | None = None,
         seq = {"seed": seed, "Ts_min": float(data.Ts_min), "items": items}
         (out / "sequence_ronx.json").write_text(json.dumps(seq, ensure_ascii=False), encoding="utf-8")
         _write_diagnostics(out / "diagnostic_ronx.png", idx_control, truth, pred, lower, upper, debit_control, center)
+        _write_residual_4plot(out / "diagnostic_4plot.png", idx_control, truth, pred)
         if make_dashboard:
             from .dashboard import write_dashboard
             write_dashboard(out / "dashboard_ronx.html", result, items)
