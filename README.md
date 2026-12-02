@@ -7,7 +7,8 @@ Projet de capteur logiciel RON construit autour du simulateur pédagogique `Powe
 2. **Catalyst State Observer (CSO)** : estime un état latent du catalyseur à partir de RX1–RX4 et du débit uniquement.
 3. Validation séparée en blocs distincts pour arrêt anticipé, sélection du modèle et calibration d'intervalles.
 4. Intervalles empiriques par régime et indicateur de confiance en transition / hors domaine.
-5. Exports JSON sans vérité cachée et tableau de bord HTML autonome.
+5. **RON-X Guardian** : score heuristique de supervision, détection d'entrées atypiques, résidus CSO atypiques et journal d'événements, avec références calculées sur l'apprentissage uniquement.
+6. Exports JSON sans vérité cachée et tableau de bord HTML autonome.
 
 ## Règles scientifiques
 - Apprentissage sur mesures process disponibles et sortie d'analyseur nettoyée.
@@ -16,10 +17,12 @@ Projet de capteur logiciel RON construit autour du simulateur pédagogique `Powe
 - Les retards négatifs sont interdits.
 - CSO accepté seulement si son RMSE de sélection est au moins 10 % inférieur à la meilleure référence.
 - Le contrôle est évalué après gel du modèle et de la calibration.
+- Guardian utilise uniquement les variables process observables et des références robustes calculées sur l'apprentissage.
+- Le score Guardian est heuristique, ni probabilité calibrée ni alarme de sécurité industrielle.
 
 ## Interface web RON-X
 
-Après une expérience, ouvrir `results/ronx/dashboard_ronx.html` dans un navigateur. L'interface locale comprend huit espaces : vue générale, surveillance du procédé, prédiction RON, intelligence catalyseur, laboratoire IA, fiabilité, qualité des données et exports. Elle fonctionne hors ligne et lit une simulation enregistrée ; elle ne prétend pas fournir une télémétrie industrielle en direct.
+Après une expérience, ouvrir `results/ronx/dashboard_ronx.html` dans un navigateur. L'interface locale comprend neuf espaces : vue générale, surveillance du procédé, prédiction RON, intelligence catalyseur, laboratoire IA, RON-X Guardian, fiabilité, qualité des données et exports. Elle fonctionne hors ligne et lit une simulation enregistrée ; elle ne prétend pas fournir une télémétrie industrielle en direct.
 
 ## Installation (Windows PowerShell)
 ```powershell

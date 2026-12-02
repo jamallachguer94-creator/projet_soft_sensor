@@ -12,6 +12,7 @@ from .config import (ACCEPTANCE, CONFORMAL_ALPHA, CSO_MIN_VALIDATION_GAIN,
 from .metrics import conformal_quantile, operating_zone, regression_metrics
 from .models import EarlyStopMLP, fit_reference_models
 from .observer import CatalystStateObserver
+from .guardian import evaluate_guardian
 from .preprocessing import (build_regressors, chronological_split, clean_historical,
                             split_validation_blocks)
 
@@ -174,12 +175,23 @@ def _write_report(path, result):
         "",
         "Le masque d'anomalies caché du simulateur n'est pas utilisé pour construire les variables ni sélectionner le modèle.",
         "",
-        "## 7. Limites et précautions",
+        "## 7. RON-X Guardian — surveillance de fiabilité",
+        "",
+        f"- Points surveillés : **{result['guardian']['total_points']}**.",
+        f"- Statuts normaux / attention / critiques : **{result['guardian']['normal_points']} / {result['guardian']['warning_points']} / {result['guardian']['critical_points']}**.",
+        f"- Score moyen indicatif : **{result['guardian']['average_score']:.1f}/100**.",
+        f"- Événements d'alerte (début ou aggravation) : **{result['guardian']['alert_events_count']}**.",
+        "",
+        result["guardian"]["score_note"],
+        "",
+        "Le Guardian compare les entrées aux références robustes apprises sur le bloc d'entraînement et surveille le résidu EWMA du CSO. Il n'utilise ni vérité cachée ni masque d'anomalies du simulateur.",
+        "",
+        "## 8. Limites et précautions",
         "",
         *[f"- {item}" for item in result["limitations"]],
         "- Une graine unique ne suffit pas à établir la robustesse générale ; utiliser le benchmark multi-graines.",
         "",
-        "## 8. Reproductibilité",
+        "## 9. Reproductibilité",
         "",
         "Commande :",
         "",
@@ -283,6 +295,12 @@ def run_experiment(seed: int, output_dir: str | Path | None = None,
     confidence, reasons = _confidence_flags(features.loc[idx_control],
         features.loc[idx_train], debit_control, center)
 
+    # Guardian runs before any hidden simulator truth or event labels are opened.
+    guardian_result = evaluate_guardian(
+        data.X.loc[idx_train], observer_all.loc[idx_train, "common_mode_ewma"],
+        data.X.loc[idx_control], observer_all.loc[idx_control, "common_mode_ewma"],
+        confidence, reasons, zones, lower, upper, cal_info["global_quantile"])
+
     # Ground truth / event labels are accessed only now, for offline final scoring.
     truth = data.y_vrai.loc[idx_control, "RON"].to_numpy(float)
     metrics = regression_metrics(truth, pred)
@@ -349,6 +367,7 @@ def run_experiment(seed: int, output_dir: str | Path | None = None,
         "interval_control_coverage_analyzer": coverage_analyzer,
         "interval_control_coverage_analyzer_by_zone": coverage_by_zone_analyzer,
         "model_comparison": model_comparison, "data_quality": data_quality,
+        "guardian": guardian_result["summary"], "guardian_alerts": guardian_result["events"],
         "control_metrics": metrics, "best_reference_control_metrics": ref_metrics,
         "control_metrics_by_zone": control_by_zone, "global_linear_control_metrics": linear_metrics,
         "regeneration_diagnostic": event_metrics, "acceptance_criteria": criteria,
@@ -383,6 +402,11 @@ def run_experiment(seed: int, output_dir: str | Path | None = None,
                 "common_mode_residual": number_or_none(state["common_mode_residual"]),
                 "common_mode_ewma": number_or_none(state["common_mode_ewma"]),
                 "common_mode_slope": number_or_none(state["common_mode_slope"]),
+                "guardian_score": guardian_result["points"][i]["score"],
+                "guardian_severity": guardian_result["points"][i]["severity"],
+                "guardian_reasons": guardian_result["points"][i]["reasons"],
+                "guardian_max_robust_z": guardian_result["points"][i]["max_robust_z"],
+                "guardian_residual_robust_z": guardian_result["points"][i]["residual_robust_z"],
                 "selected_model": selected_name
             })
         seq = {"seed": seed, "Ts_min": float(data.Ts_min), "items": items}

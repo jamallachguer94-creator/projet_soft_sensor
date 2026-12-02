@@ -13,3 +13,8 @@ def test_end_to_end_returns_metrics_and_keeps_split_sizes():
     assert r["data_quality"]["usable_rows"] == s["train"] + s["validation"] + s["control"]
     assert len(r["model_comparison"]) == 6
     assert sum(bool(model["selected"]) for model in r["model_comparison"].values()) == 1
+    guardian = r["guardian"]
+    assert guardian["total_points"] == s["control"]
+    assert guardian["normal_points"] + guardian["warning_points"] + guardian["critical_points"] == s["control"]
+    assert 0 <= guardian["average_score"] <= 100
+    assert len(r["guardian_alerts"]) == guardian["alert_events_count"]

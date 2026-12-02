@@ -9,6 +9,7 @@ Présenter une expérience Soft Sensor RON sous la forme d'une plateforme d'anal
 - **Prédiction RON** : estimation, mesure nettoyée de l'analyseur et bornes de l'intervalle empirique.
 - **Intelligence catalyseur** : âge relatif estimé, état de régénération et résidu commun EWMA fournis par le CSO.
 - **Laboratoire IA** : comparaison des références et du candidat CSO sur le bloc de contrôle.
+- **RON-X Guardian** : surveillance par point, robust z-scores des entrées, anomalie du résidu EWMA, intervalle élargi et journal des transitions d'alerte.
 - **Fiabilité** : couverture globale et par régime, nombres de points et quantiles de calibration.
 - **Qualité des données** : valeurs manquantes, tags invalides et observations utilisables.
 - **Rapports & exports** : JSON, CSV, Markdown et impression navigateur en PDF.
@@ -20,5 +21,7 @@ Le dashboard est un fichier HTML autonome généré après une exécution. Il ne
 - Aucune connexion à un équipement industriel n'est simulée.
 - La vérité cachée du simulateur n'est pas incluse dans les lignes de la séquence exportée.
 - Les métriques issues de y_vrai sont présentées comme diagnostics hors ligne.
+- Guardian est calculé avant l'accès à y_vrai et aux événements cachés ; ses références proviennent du bloc d'apprentissage.
+- Le score Guardian est un indice heuristique de supervision, pas une probabilité ni une alarme de sécurité.
 - La couverture contre y_mesure est également rapportée, car les intervalles sont calibrés sur cette mesure.
 - Le masque d'anomalies caché n'est pas utilisé pour le nettoyage ni l'entraînement.

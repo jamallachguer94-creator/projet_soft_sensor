@@ -11,7 +11,7 @@ def test_dashboard_embeds_data_and_exposes_main_sections(tmp_path: Path):
     assert "__RONX_DATA__" not in html
     assert "Powerforming Intelligence" in html
     for page in ("overview", "process", "prediction", "catalyst",
-                 "models", "uncertainty", "quality", "exports"):
+                 "models", "guardian", "uncertainty", "quality", "exports"):
         assert f"page-{page}" in html
     assert '"seed":107094' in html
     assert "cdnjs.cloudflare.com" not in html
