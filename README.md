@@ -40,3 +40,7 @@ Le benchmark `confirmation` doit être lancé uniquement une fois la méthode ge
 
 ## Provenance et limites
 Le dépôt conserve uniquement le générateur RON fourni avec le dossier pédagogique dans `vendor/simulateurs.py`; les trois autres procédés et solutions complètes du dossier exemple ne sont pas recopiés. Les scores sont simulés, pas une validation industrielle. L'intervalle empirique est surveillé, mais la dépendance temporelle interdit de revendiquer une garantie IID exacte.
+
+## Confirmation indépendante 500–519
+
+Sur 20 graines réservées après l'exploration, le RMSE moyen passe de 0.3112 (meilleure référence) à 0.2583 (modèle sélectionné), soit un gain moyen de 16.6 %. Le CSO est sélectionné dans 14/20 graines ; 12 graines gagnent, 2 perdent et 6 reviennent à la référence sans différence. Attention : la couverture moyenne des intervalles est de 86.3 %, sous l'objectif nominal de 90 %, et 12/20 graines sont sous 90 %. Les détails sont dans `benchmarks/confirmation_500_519.csv` et `docs/RESULTS_CONFIRMATION.md`. Ces chiffres restent propres au simulateur pédagogique.
