@@ -62,7 +62,7 @@ class CatalystStateObserver:
         self.initial_debit_ = float(np.nanmedian(debit))
         debit_fit = pd.Series(debit).ffill().fillna(self.initial_debit_).to_numpy(float)
         self.trend_model_ = HuberRegressor(epsilon=1.5).fit(debit[valid, None], temperature[valid])
-        residual = pd.Series(temperature).ffill().fillna(self.initial_temperature_).to_numpy(float)
+        residual = pd.Series(temperature).ffill().fillna(self.initial_temperature_).to_numpy(dtype=float, copy=True)
         residual -= self.trend_model_.predict(debit_fit[:, None])
         self.residual_threshold_ = float(np.quantile(residual[np.isfinite(residual)],
                                                      self.config.threshold_quantile))
