@@ -11,11 +11,11 @@ from urllib.parse import quote
 _TEMPLATE = Path(__file__).with_name("templates") / "refinery_portal.html"
 _EXAMPLE_DATA = Path(__file__).with_name("data") / "refinery_examples_seed0.json.gz"
 _C4_CAMPAIGN = Path(__file__).with_name("data") / "c4_campaign_100_119.json"
-_C4_4PLOT_B64 = Path(__file__).with_name("data") / "c4_4plot_reference.webp.b64"
+_TEACHER_CAMPAIGN = Path(__file__).with_name("data") / "teacher_campaign_100_119.json"
 _TEACHER_4PLOTS = {
-    "nox": Path(__file__).with_name("data") / "teacher_4plots" / "teacher_4plot_nox.webp",
-    "c4": Path(__file__).with_name("data") / "teacher_4plots" / "teacher_4plot_c4.webp",
-    "sulfur": Path(__file__).with_name("data") / "teacher_4plots" / "teacher_4plot_sulfur.webp",
+    "nox": Path(__file__).with_name("data") / "teacher_4plots" / "teacher_4plot_nox.png",
+    "c4": Path(__file__).with_name("data") / "teacher_4plots" / "teacher_4plot_c4.png",
+    "sulfur": Path(__file__).with_name("data") / "teacher_4plots" / "teacher_4plot_sulfur.png",
 }
 
 
@@ -38,18 +38,16 @@ def build_refinery_portal(output: Path, ron_dashboard: Path) -> bool:
     if _C4_CAMPAIGN.is_file():
         c4_campaign = json.loads(_C4_CAMPAIGN.read_text(encoding="utf-8"))
 
-    c4_plot_data_uri = None
-    if _C4_4PLOT_B64.is_file():
-        encoded_plot = "".join(_C4_4PLOT_B64.read_text(encoding="ascii").split())
-        # The compressed image is the teacher's original C4 control-block 4-plot.
-        base64.b64decode(encoded_plot, validate=True)
-        c4_plot_data_uri = "data:image/webp;base64," + encoded_plot
-
     teacher_4plots = {}
     for unit, image_path in _TEACHER_4PLOTS.items():
+        # Only the original, lossless teacher PNG is accepted for the control-block 4-plot.
         if image_path.is_file():
             encoded_image = base64.b64encode(image_path.read_bytes()).decode("ascii")
-            teacher_4plots[unit] = "data:image/webp;base64," + encoded_image
+            teacher_4plots[unit] = "data:image/png;base64," + encoded_image
+
+    teacher_campaign = None
+    if _TEACHER_CAMPAIGN.is_file():
+        teacher_campaign = json.loads(_TEACHER_CAMPAIGN.read_text(encoding="utf-8"))
 
     payload = json.dumps(
         {
@@ -58,8 +56,8 @@ def build_refinery_portal(output: Path, ron_dashboard: Path) -> bool:
             "ronDashboardHtml": ron_html,
             "refineryExamples": examples,
             "c4Campaign": c4_campaign,
-            "c4DiagnosticPlot": c4_plot_data_uri,
             "teacher4Plots": teacher_4plots,
+            "teacherCampaign": teacher_campaign,
         },
         ensure_ascii=False,
         separators=(",", ":"),

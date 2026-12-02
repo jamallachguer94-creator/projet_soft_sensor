@@ -3,11 +3,16 @@ from pathlib import Path
 from ronx.refinery_portal import build_refinery_portal
 
 
-def test_portal_embeds_four_unit_reference_dashboards_and_ron(tmp_path: Path):
+def test_portal_embeds_four_unit_reference_dashboards_and_ron(tmp_path: Path, monkeypatch):
     destination = tmp_path / "refinery" / "index.html"
     ron_dashboard = tmp_path / "ronx" / "dashboard_ronx.html"
     ron_dashboard.parent.mkdir(parents=True)
     ron_dashboard.write_text("<html><body>RON-X dashboard</body></html>", encoding="utf-8")
+
+    import ronx.refinery_portal as portal_module
+
+    monkeypatch.setattr(portal_module, "_TEACHER_4PLOTS", {})
+    monkeypatch.setattr(portal_module, "_TEACHER_CAMPAIGN", tmp_path / "missing-campaign.json")
 
     assert build_refinery_portal(destination, ron_dashboard) is True
     html = destination.read_text(encoding="utf-8")
@@ -21,8 +26,21 @@ def test_portal_embeds_four_unit_reference_dashboards_and_ron(tmp_path: Path):
     assert '"c4":' in html
     assert '"c4Campaign":' in html
     assert '"graines":[100,101,102,103,104,105,106,107,108,109,110,111,112,113,114,115,116,117,118,119]' in html
-    assert '"c4DiagnosticPlot":"data:image/webp;base64,' in html
     assert '"teacher4Plots":{}' in html
+    assert '"teacherCampaign":null' in html
+    assert "function unitReplaySvg(key,d,index)" in html
+    assert "function startUnitReplay(key)" in html
+    assert "function showUnitReplayTooltip(key,event,wrap)" in html
+    assert 'data-unit-replay-toggle=' in html
+    assert 'data-unit-replay-reset=' in html
+    assert "function teacherCampaignPanel(key)" in html
+    assert "const unitPageOverrides" in html
+    assert "Rappel pics H₂S" in html
+    assert "686" in html
+    assert "campaign-json" in html and "campaign-csv" in html
+    assert "Le PNG original est absent" in html
+    assert "Object.keys(unitReplayState).forEach(stopUnitReplay)" in html
+    assert 'role="tabpanel" aria-labelledby="tab-' in html
     assert 'function teacher4PlotPanel(key,d)' in html
     assert 'c=teacher4PlotPanel(key,d);' in html
     assert 'PORTAL.teacher4Plots?.c4' in html
@@ -43,7 +61,9 @@ def test_portal_embeds_four_unit_reference_dashboards_and_ron(tmp_path: Path):
     assert 'MLP NARX (entrées + y publié)' in html
     assert 'NMA VIP-PLS' in html
     assert 'data-kind="campaign-csv"' in html
-    assert '15/20 cas sont valides' in html
+    assert "graines satisfont tous les critères" in html
+    assert "Graines avec alarmes" in html
+    assert "Total alarmes nominales" in html
     assert '1 134 échantillons' in html
     assert '800 points' in html
 
@@ -78,7 +98,20 @@ def test_portal_embeds_four_unit_reference_dashboards_and_ron(tmp_path: Path):
     assert "function buildUnitOverview(key,d,info,m,passed,total)" in html
     assert "unit-process-story" in html
     assert "unit-hero" in html
-    assert "unitSamplePanel(key,d,info)" in html
+    assert "unitReplayPanel(key,d,info)" in html
+    assert "Ⅱ Pause" in html
+    assert "Rejouer" in html
+    assert "Recommencer" in html
+    assert "data-unit-replay-tooltip" in html
+    assert "function bindUnitReplayPanels(root,key)" in html
+    assert "function stopUnitReplay(key)" in html
+    assert "Analyseur" in html
+    assert "Source publiée" in html
+    assert "FO1–FO6" in html
+    assert "FG1–FG12" in html
+    assert "AIR_MEA_2" in html
+    assert "686" in html
+
     assert "drawUnitSample(key,index)" in html
     assert "unitPageSection(key," in html
     assert "quality:{eyebrow:" in html
@@ -97,3 +130,63 @@ def test_portal_handles_missing_ron_dashboard_without_losing_other_units(tmp_pat
     assert '"sru":' in html
     assert '"c4":' in html
     assert "Le Dashboard RON-X n’a pas encore été généré." in html
+
+
+
+def test_builder_embeds_original_pngs_and_full_teacher_campaign(tmp_path: Path, monkeypatch):
+    import base64
+    import json
+
+    import ronx.refinery_portal as portal_module
+
+    destination = tmp_path / "refinery" / "index.html"
+    ron_dashboard = tmp_path / "ronx" / "dashboard_ronx.html"
+    ron_dashboard.parent.mkdir(parents=True)
+    ron_dashboard.write_text("<html>RON-X</html>", encoding="utf-8")
+
+    assets = tmp_path / "teacher-assets"
+    assets.mkdir()
+    one_pixel_png = base64.b64decode(
+        "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/p9sAAAAASUVORK5CYII="
+    )
+    image_paths = {}
+    for unit in ("nox", "sulfur", "c4"):
+        image_path = assets / f"teacher_4plot_{unit}.png"
+        image_path.write_bytes(one_pixel_png)
+        image_paths[unit] = image_path
+
+    campaign_path = assets / "teacher_campaign_100_119.json"
+    campaign_path.write_text(
+        json.dumps(
+            {
+                "graines": [100, 101],
+                "synthese": [{"nom": "nox", "valides": 1, "n": 2}],
+                "detail": {
+                    "nox": {
+                        "titre": "NOx test",
+                        "Ts_min": 60,
+                        "lignes": [
+                            {"graine": 100, "valide": True, "retenu": "MLP 18-11-1"},
+                            {"graine": 101, "valide": False, "retenu": "MLP 18-11-1"},
+                        ],
+                    }
+                },
+            }
+        ),
+        encoding="utf-8",
+    )
+
+    monkeypatch.setattr(portal_module, "_TEACHER_4PLOTS", image_paths)
+    monkeypatch.setattr(portal_module, "_TEACHER_CAMPAIGN", campaign_path)
+
+    assert build_refinery_portal(destination, ron_dashboard) is True
+    html = destination.read_text(encoding="utf-8")
+    encoded = base64.b64encode(one_pixel_png).decode("ascii")
+
+    for unit in ("nox", "sulfur", "c4"):
+        assert f'"{unit}":"data:image/png;base64,{encoded}"' in html
+
+    assert '"teacherCampaign":{"graines":[100,101]' in html
+    assert '"nom":"nox","valides":1,"n":2' in html
+    assert '"graine":101,"valide":false' in html
+    assert "data:image/webp;base64," not in html

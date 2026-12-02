@@ -149,6 +149,19 @@ body.ron-mode{overflow:hidden}
 .dash-chart .truth{fill:none;stroke:var(--text);stroke-width:1.8}
 .dash-chart .analyzer{fill:none;stroke:var(--orange);stroke-width:1.4;opacity:.9}
 .dash-chart .published{fill:none;stroke:var(--blue);stroke-width:2}
+.unit-replay-panel{display:grid;gap:10px}
+.unit-replay-chart-wrap{position:relative;min-width:0}
+.unit-replay-svg{touch-action:pan-y;cursor:crosshair}
+.unit-replay-svg .replay-grid{stroke:var(--line);stroke-width:1;opacity:.85}
+.unit-replay-svg .replay-axis{fill:var(--muted);font:10px "IBM Plex Mono",monospace}
+.unit-replay-svg .replay-axis-label{fill:var(--muted);font:11px "IBM Plex Sans",sans-serif}
+.unit-replay-svg .replay-cursor{stroke:var(--text);stroke-width:1.3;stroke-dasharray:5 4;opacity:.8}
+.unit-replay-svg .replay-current{stroke:var(--panel);stroke-width:2}
+.unit-replay-tooltip{position:absolute;z-index:5;max-width:min(360px,85%);padding:9px 11px;background:var(--panel2);border:1px solid var(--line);border-radius:4px;box-shadow:0 8px 26px rgba(0,0,0,.16);font:10px/1.6 "IBM Plex Mono",monospace;color:var(--text);pointer-events:none}
+.unit-replay-tooltip b{color:var(--blue)}
+.unit-replay-actions{display:flex;flex-wrap:wrap;gap:6px}
+.unit-replay-actions .tool{min-height:34px}
+
 .dash-legend{display:flex;gap:12px;flex-wrap:wrap;margin:8px 0 0;color:var(--muted);font-size:10px}
 .dash-legend span{display:inline-flex;align-items:center;gap:5px}
 .legend-dot{width:8px;height:8px;border-radius:50%;display:inline-block}
@@ -168,6 +181,10 @@ body.ron-mode{overflow:hidden}
 .model-bar-name{font-size:10px;color:var(--muted);overflow-wrap:anywhere}
 .model-bar-track{height:12px;background:var(--bg);border:1px solid var(--line)}
 .model-bar-fill{height:100%;background:#aab2b8}
+.model-bar-track.diverging{position:relative;background:linear-gradient(to right,transparent 49.8%,var(--muted) 49.8%,var(--muted) 50.2%,transparent 50.2%)}
+.model-bar-track.diverging .model-bar-fill{position:absolute;top:0;height:100%;background:#aab2b8}
+.model-bar-track.diverging .model-bar-fill.negative{background:var(--orange)}
+
 .model-bar-fill.selected{background:var(--blue)}
 .model-bar-value{font:500 10px "IBM Plex Mono",monospace;text-align:right}
 .dash-diagnostics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
@@ -300,7 +317,10 @@ function drawUnitSample(key,index){
  if(label)label.textContent=(index+1)+" / "+published.length;
 }
 function buildUnitSubnav(key){
- return unitTabs.map((tab,index)=>'<button type="button" role="tab" aria-selected="'+(index===0?'true':'false')+'" class="'+(index===0?'active':'')+'" data-unit-tab="'+key+'" data-panel="'+tab[0]+'">'+tab[1]+'</button>').join('');
+ return unitTabs.map((tab,index)=>{
+  const copy=unitPageConfig(key,tab[0]),description=copy.title+" — "+copy.description;
+  return '<button type="button" role="tab" id="tab-'+key+'-'+tab[0]+'" aria-controls="panel-'+key+'-'+tab[0]+'" aria-label="'+esc(description)+'" title="'+esc(copy.title+" · "+copy.description)+'" aria-selected="'+(index===0?'true':'false')+'" tabindex="'+(index===0?'0':'-1')+'" class="'+(index===0?'active':'')+'" data-unit-tab="'+key+'" data-panel="'+tab[0]+'">'+tab[1]+'</button>';
+ }).join('');
 }
 
 const meta={
@@ -491,11 +511,12 @@ function kpisFor(key,d,m){
   ].join("");
  }
  if(key==="sulfur")return [
-  metricCard("Corrélation H₂S",fmt(m.R,4), "bloc contrôle"),
-  metricCard("Corrélation SO₂",fmt(m.R_SO2,4), "bloc contrôle"),
-  metricCard("RMSE H₂S",formatMetric(m.RMSE,d.unite,4),"modèle retenu"),
-  metricCard("RMSE SO₂",formatMetric(m.RMSE_SO2,d.unite,4),"modèle retenu"),
-  metricCard("Fausses alarmes",fmt(d.supervision.alarmes_nominal,0),"objectif : 0")
+  metricCard("Corrélation H₂S",fmt(m.R,4),"bloc contrôle · n = "+fmt(m.n,0)),
+  metricCard("Corrélation SO₂",fmt(m.R_SO2,4),"bloc contrôle"),
+  metricCard("RMSE H₂S",formatMetric(m.RMSE,d.unite,5),"modèle retenu"),
+  metricCard("RMSE SO₂",formatMetric(m.RMSE_SO2,d.unite,5),"modèle retenu"),
+  metricCard("Rappel pics H₂S / SO₂",fmt(m.rappel_pics_H2S*100,1)+"% / "+fmt(m.rappel_pics_SO2*100,1)+"%","seuil du sujet : 80%"),
+  metricCard("Fausses alarmes nominales",fmt(d.supervision.alarmes_nominal,0),"objectif : 0 · critère non atteint")
  ].join("");
  return [
   metricCard("Corrélation R",fmt(m.R,4),"bloc contrôle · "+size.controle+" échantillons"),
@@ -507,15 +528,17 @@ function kpisFor(key,d,m){
 }
 function modelTable(key,d){
  const rows=Object.entries(d.tableau||{});
- const head=key==="sulfur"?["Modèle","R H₂S","R SO₂","RMSE H₂S","RMSE SO₂","MAE H₂S","Paramètres"]:(key==="c4"?["Modèle","R","R²","RMSE","MAE","Biais","N contrôle","Paramètres"]:["Modèle","R","R²","RMSE","MAE","Biais","Paramètres"]);
+ const head=key==="sulfur"
+  ?["Modèle","R H₂S","R SO₂","RMSE H₂S","RMSE SO₂","Biais H₂S","Biais SO₂","Rappel pics H₂S","Rappel pics SO₂","RMSE pics H₂S","N contrôle","Paramètres"]
+  :["Modèle","R","R²","RMSE","MAE","Biais","N contrôle","Paramètres"];
  const body=rows.map(entry=>{
   const name=entry[0],m=entry[1],sel=name===d.retenu;
-  const cells=key==="sulfur"?
-   [fmt(m.R,4),fmt(m.R_SO2,4),fmt(m.RMSE,4),fmt(m.RMSE_SO2,4),fmt(m.MAE,4),fmt(m.parametres,0)]:
-   (key==="c4"?[fmt(m.R,4),fmt(m.R2,4),fmt(m.RMSE,4),fmt(m.MAE,4),fmt(m.biais,4),fmt(m.n,0),fmt(m.parametres,0)]:[fmt(m.R,4),fmt(m.R2,4),fmt(m.RMSE,4),fmt(m.MAE,4),fmt(m.biais,4),fmt(m.parametres,0)]);
+  const cells=key==="sulfur"
+   ?[fmt(m.R,4),fmt(m.R_SO2,4),fmt(m.RMSE,5),fmt(m.RMSE_SO2,5),fmt(m.biais,5),fmt(m.biais_SO2,5),fmt(m.rappel_pics_H2S,3),fmt(m.rappel_pics_SO2,3),fmt(m.rmse_pics_H2S,5),fmt(m.n,0),fmt(m.parametres,0)]
+   :[fmt(m.R,4),fmt(m.R2,4),fmt(m.RMSE,4),fmt(m.MAE,4),fmt(m.biais,4),fmt(m.n,0),fmt(m.parametres,0)];
   return '<tr class="'+(sel?"selected":"")+'"><td>'+esc(name)+(sel?' <span class="dash-status good">RETENU</span>':'')+'</td>'+cells.map(v=>'<td class="numeric">'+v+'</td>').join("")+'</tr>';
  }).join("");
- return '<div class="dash-table-wrap"><table class="dash-table"><thead><tr>'+head.map(x=>'<th>'+x+'</th>').join("")+'</tr></thead><tbody>'+body+'</tbody></table></div>';
+ return '<div class="dash-table-wrap"><table class="dash-table"><thead><tr>'+head.map(x=>'<th scope="col">'+x+'</th>').join("")+'</tr></thead><tbody>'+body+'</tbody></table></div>';
 }
 function chartOptions(key){
  return key==="sulfur"?
@@ -526,10 +549,15 @@ function drawModelBars(key){
  const d=PORTAL.refineryExamples.units[unitMap[key]],root=document.querySelector('[data-model-bars="'+key+'"]');
  if(!root||!d)return;
  const select=document.querySelector('[data-model-metric="'+key+'"]'),metric=select?select.value:"RMSE";
- const rows=Object.entries(d.tableau||{}),max=Math.max(0.000001,...rows.map(x=>Number(x[1][metric]||0)));
+ const rows=Object.entries(d.tableau||{}),values=rows.map(x=>Number(x[1][metric])).filter(Number.isFinite);
+ const diverging=values.some(v=>v<0),maximum=Math.max(0.000001,...values.map(v=>Math.abs(v)));
  root.innerHTML=rows.map(x=>{
-  const name=x[0],m=x[1],v=Number(m[metric]||0),width=Math.max(1,100*v/max);
-  return '<div class="model-bar"><div class="model-bar-name">'+esc(name)+(name===d.retenu?' · retenu':'')+'</div><div class="model-bar-track"><div class="model-bar-fill '+(name===d.retenu?'selected':'')+'" style="width:'+width.toFixed(1)+'%"></div></div><div class="model-bar-value">'+fmt(v,4)+'</div></div>';
+  const name=x[0],m=x[1],raw=m[metric],v=Number(raw),valid=raw!==null&&raw!==undefined&&Number.isFinite(v);
+  if(!valid)return '<div class="model-bar"><div class="model-bar-name">'+esc(name)+'</div><div class="model-bar-track"></div><div class="model-bar-value">—</div></div>';
+  const width=Math.max(1,100*Math.abs(v)/maximum),left=diverging?(v<0?50-width:50):0;
+  return '<div class="model-bar"><div class="model-bar-name">'+esc(name)+(name===d.retenu?' · retenu':'')+'</div>'+
+   '<div class="model-bar-track '+(diverging?'diverging':'')+'"><div class="model-bar-fill '+(name===d.retenu?'selected':'')+(v<0?' negative':'')+'" style="'+(diverging?'left:'+left.toFixed(1)+'%;width:'+width.toFixed(1)+'%':'width:'+Math.max(1,100*v/maximum).toFixed(1)+'%')+'"></div></div>'+
+   '<div class="model-bar-value">'+fmt(v,4)+'</div></div>';
  }).join("");
 }
 
@@ -538,16 +566,40 @@ function unitTable(headers,rows){
  (rows.length?rows.map(r=>'<tr>'+r.map((v,i)=>'<td class="'+(i?'numeric':'')+'">'+v+'</td>').join('')+'</tr>').join(''):'<tr><td colspan="'+headers.length+'">Données non disponibles dans l’archive.</td></tr>')+
  '</tbody></table></div>';
 }
-function campaignPanel(key){
- const c=(PORTAL.refineryExamples.campagne?.synthese||[]).find(x=>x.nom===unitMap[key]);
- if(!c)return '<div class="panel"><h2>Campagne multi-graines</h2><p>Aucune synthèse disponible dans l’archive.</p></div>';
- const rates=Object.entries(c.taux_par_critere||{}).map(([n,v])=>[esc(n),fmt(Number(v)*100,1)+'%']);
- const models=Object.entries(c.modeles_retenus||{}).map(([n,v])=>[esc(n),fmt(v,0)]);
- const seeds=PORTAL.refineryExamples.campagne?.graines||[];
- return '<div class="dash-grid"><div class="panel"><h2>Campagne de confirmation · 20 graines</h2><p>Référence pédagogique, graines '+(seeds.length?esc(seeds[0])+'–'+esc(seeds[seeds.length-1]):'—')+'.</p><div class="dash-diagnostics">'+
- [['Cas valides',fmt(c.valides,0)+' / '+fmt(c.n,0)],['R moyen',fmt(c.R_moyen,4)],['R minimal',fmt(c.R_min,4)],['RMSE moyen',fmt(c.RMSE_moyen,4)],['RMSE linéaire moyen',fmt(c.RMSE_lineaire_moyen,4)],['Fausses alarmes',fmt(c.fausses_alarmes,0)],['Délai médian de biais',fmt(c.delai_biais_median_min,0)+' min']].map(x=>'<div class="dash-diag"><label>'+x[0]+'</label><b>'+x[1]+'</b></div>').join('')+
- '</div><div class="dash-note">Ces statistiques proviennent de l’exemple de l’enseignant ; elles ne sont pas recalculées avec les graines du groupe.</div></div><div class="panel"><h2>Taux par critère</h2>'+unitTable(["Critère","Taux atteint"],rates)+'</div></div><div class="panel" style="margin-top:12px"><h2>Modèles retenus</h2>'+unitTable(["Modèle","Nombre de graines"],models)+'</div>';
+function teacherCampaignPanel(key){
+ const campaign=PORTAL.teacherCampaign;
+ const summary=(campaign?.synthese||[]).find(item=>item.nom===key);
+ const detail=campaign?.detail?.[key];
+ if(!summary||!detail||!Array.isArray(detail.lignes)){
+  const fallback=(PORTAL.refineryExamples.campagne?.synthese||[]).find(item=>item.nom===unitMap[key]);
+  if(!fallback)return '<div class="panel"><h2>Campagne multi-graines</h2><div class="dash-note warning">Le détail campagne original est absent. Ajoute teacher_campaign_100_119.json au dossier src/ronx/data/ puis reconstruis le portail.</div></div>';
+  return '<div class="panel"><h2>Campagne multi-graines · synthèse seulement</h2><div class="dash-note warning">La synthèse est disponible, mais les lignes par graine ne sont pas intégrées à ce build.</div><div class="dash-diagnostics">'+
+   [['Cas valides',fmt(fallback.valides,0)+' / '+fmt(fallback.n,0)],['R moyen',fmt(fallback.R_moyen,4)],['R minimal',fmt(fallback.R_min,4)],['RMSE moyen',fmt(fallback.RMSE_moyen,5)],['Graines avec fausses alarmes',fmt(fallback.fausses_alarmes,0)+' / '+fmt(fallback.n,0)]].map(x=>'<div class="dash-diag"><label>'+x[0]+'</label><b>'+x[1]+'</b></div>').join('')+'</div></div>';
+ }
+ const rows=detail.lignes||[],ts=Number(detail.Ts_min||1);
+ const falseAlarmSeeds=rows.filter(row=>Number(row.alarmes_nominal||0)>0).length;
+ const totalAlarms=rows.reduce((total,row)=>total+Number(row.alarmes_nominal||0),0);
+ const delay=(row,name)=>{
+  if(!row.detectees?.[name]||row.delais?.[name]===null||row.delais?.[name]===undefined)return "—";
+  return fmt(Number(row.delais[name])*ts,0)+" min";
+ };
+ const rates=Object.entries(summary.taux_par_critere||{}).map(([name,value])=>[esc(name),fmt(Number(value)*100,1)+"%"]);
+ const models=Object.entries(summary.modeles_retenus||{}).map(([name,value])=>[esc(name),fmt(value,0)]);
+ const seedRows=rows.map(row=>[
+  fmt(row.graine,0),
+  row.valide?'<span class="dash-status good">VALIDE</span>':'<span class="dash-status bad">NON</span>',
+  esc(row.retenu||"—"),fmt(row.R,4),fmt(row.RMSE,5),fmt(row.MAE,5),fmt(row.RMSE_lineaire,5),
+  fmt(row.alarmes_nominal,0),delay(row,"biais"),delay(row,"derive"),delay(row,"gel"),
+  row.echecs&&row.echecs.length?esc(row.echecs.join(" · ")):"—"
+ ]);
+ const timeWindow=rows.length?fmt(rows[0].graine,0)+"–"+fmt(rows[rows.length-1].graine,0):"—";
+ return '<div class="dash-grid"><div class="panel"><h2>Campagne originale · '+esc(detail.titre||summary.titre)+'</h2><p>Graines '+timeWindow+' · Ts = '+fmt(ts,0)+' min · données pédagogiques, sans réglage après coup.</p><div class="dash-diagnostics">'+
+ [['Cas valides',fmt(summary.valides,0)+' / '+fmt(summary.n,0)],['R moyen',fmt(summary.R_moyen,5)],['R minimal',fmt(summary.R_min,5)],['RMSE moyen',fmt(summary.RMSE_moyen,5)],['RMSE linéaire moyen',fmt(summary.RMSE_lineaire_moyen,5)],['Graines avec alarmes',falseAlarmSeeds+' / '+summary.n],['Total alarmes nominales',fmt(totalAlarms,0)],['Délai médian biais',fmt(summary.delai_biais_median_min,1)+' min']].map(x=>'<div class="dash-diag"><label>'+x[0]+'</label><b>'+x[1]+'</b></div>').join('')+
+ '</div><div class="dash-note '+(summary.valides===summary.n?"good":"warning")+'">'+summary.valides+'/'+summary.n+' graines satisfont tous les critères. Le nombre de graines ayant au moins une fausse alarme est distinct du total des alarmes nominales.</div></div>'+
+ '<div class="panel"><h2>Taux de réussite par critère</h2>'+unitTable(["Critère","Taux atteint"],rates)+'<h2 style="margin-top:12px">Modèles retenus</h2>'+unitTable(["Modèle","Nombre de graines"],models)+'</div></div>'+
+ '<div class="panel"><h2>Détail des '+rows.length+' graines</h2>'+unitTable(["Graine","Statut","Modèle retenu","R","RMSE","MAE","RMSE réf.","Alarmes nominales","Délai biais","Délai dérive","Délai gel","Critères échoués"],seedRows)+'<p class="section-note">Les délais sont convertis de l’échantillon à la minute avec le Ts de chaque unité. Une valeur manquante signifie que l’incident n’a pas été détecté.</p></div>';
 }
+function campaignPanel(key){return teacherCampaignPanel(key);}
 
 const unitPageMeta={
  overview:{eyebrow:"DIGITAL INTELLIGENCE",title:"Centre de contrôle",description:"Vue synthétique du procédé, de la prédiction et de la qualité du capteur logiciel.",guideTitle:"Je rassemble les informations essentielles de l’unité.",guideText:"Les capteurs, le procédé, le modèle et les résultats sont présentés dans un seul espace."},
@@ -577,24 +629,54 @@ const c4PageMeta={
  quality:{eyebrow:"DATA QUALITY · FEATURE ENGINEERING",title:"Qualité des données et sélection",description:"Les partitions temporelles, la fusion de tags, la sélection VIP-PLS et les détecteurs de valeurs aberrantes.",guideTitle:"Je documente le nettoyage et les variables retenues.",guideText:"La température d’eau apparaît corrélée sur la graine 0, mais le simulateur ne l’emploie pas dans son équation."},
  exports:{eyebrow:"REPORTS & CAMPAIGN EXPORTS",title:"Rapports et exports C4",description:"Exporter les métriques de référence, le rejeu de 800 points et les vingt lignes de la campagne.",guideTitle:"Je rassemble les livrables du cas C4.",guideText:"Les résultats restent identifiés comme issus de l’archive pédagogique de l’enseignant."}
 };
+const unitPageOverrides={
+ nox:{
+  overview:{eyebrow:"STACK EMISSIONS / DIGITAL INTELLIGENCE",title:"Centre de contrôle NOx",description:"Suivi de l’estimation NOx, de la continuité de la moyenne réglementaire et du remplacement de l’analyseur.",guideTitle:"Je surveille les émissions NOx de la cheminée.",guideText:"Le MLP utilise les 18 débits de combustible pour estimer les NOx quand l’analyseur est indisponible."},
+  process:{eyebrow:"COMBUSTION & STACK",title:"Combustion et cheminée",description:"Les débits de fuel oil et de fuel gas alimentent le procédé de combustion ; le capteur logiciel estime les NOx en sortie.",guideTitle:"Je suis le trajet des combustibles jusqu’à la cheminée.",guideText:"Le schéma est conceptuel et ne remplace pas un schéma procédé ou un P&ID."},
+  prediction:{eyebrow:"NOX · 18 INPUTS · MLP",title:"Prédiction NOx et continuité",description:"Rejeu temporel de 500 points, avec analyseur, estimation MLP et statut de la source publiée.",guideTitle:"Je montre quand le logiciel prend le relais.",guideText:"Le graphe se construit progressivement ; les valeurs vraies restent réservées à l’évaluation hors ligne."},
+  variables:{eyebrow:"18 FUEL-FLOW TAGS",title:"Variables et débits carburant",description:"Dix-huit entrées de débits fuel oil et fuel gas, échantillonnées toutes les 60 minutes.",guideTitle:"Je présente les 18 débits utilisés en entrée.",guideText:"Le modèle de référence est statique : il ne dépend pas d’une sortie précédente."},
+  models:{eyebrow:"MLP 18-11-1 · BENCHMARK",title:"Comparaison des modèles NOx",description:"Formule d’experts, LMS linéaire et MLP 18-11-1 évalués sur le même bloc de contrôle.",guideTitle:"Je compare le MLP à la formule d’experts et au linéaire.",guideText:"Le MLP retenu est choisi sur la validation, puis évalué sur le contrôle."},
+  diagnostics:{eyebrow:"RESIDUAL ANALYSIS · CONTROL",title:"4-plot NOx original",description:"Figure originale de l’enseignant pour le MLP 18-11-1 sur le bloc de contrôle.",guideTitle:"Je vérifie la structure des résidus NOx.",guideText:"Cette image est le PNG original du professeur, distincte du rejeu temporel."},
+  supervision:{eyebrow:"CUSUM · NOMINAL REPLAY",title:"Supervision de l’analyseur NOx",description:"Paramètres CUSUM, domaine de calibration et fausses alarmes du rejeu sans panne.",guideTitle:"Je surveille la cohérence de l’analyseur NOx.",guideText:"La référence seed 0 compte zéro fausse alarme sur le rejeu nominal."},
+  faults:{eyebrow:"FOUR ANALYZER FAULTS",title:"Pannes de l’analyseur NOx",description:"Maintenance, biais, dérive progressive et gel, avec délais de détection et continuité publiée.",guideTitle:"Je vérifie le maintien du service pendant les pannes.",guideText:"Les quatre scénarios sont injectés artificiellement dans le simulateur."},
+  campaign:{eyebrow:"ROBUSTNESS · SEEDS 100–119",title:"Campagne NOx · 20 graines",description:"Résultats détaillés par graine, échecs des critères et fausses alarmes nominales.",guideTitle:"Je vérifie si le MLP reste stable sur vingt jeux.",guideText:"Quinze graines sur vingt satisfont tous les critères ; les cinq échecs restent visibles."},
+  reliability:{eyebrow:"MONTHLY AVERAGE · STEP TESTS",title:"Fiabilité et critères NOx",description:"Les neuf critères du cas NOx, les deux essais en échelon et l’erreur de moyenne mensuelle comblée.",guideTitle:"Je vérifie la performance et la continuité réglementaire.",guideText:"La référence seed 0 satisfait les neuf critères, y compris l’erreur mensuelle."},
+  quality:{eyebrow:"DATA SPLIT · MONTHLY GAP",title:"Qualité des données NOx",description:"Partitions chronologiques, taux d’acquisition et comparaison de l’erreur mensuelle avec ou sans modèle.",guideTitle:"Je vérifie les données manquantes et leur correction.",guideText:"Le taux d’acquisition de la référence est de 63,056 % ; l’erreur mensuelle MLP est de 0,29197 %."},
+  exports:{eyebrow:"REPORTS · REPLAY · CAMPAIGN",title:"Rapports et exports NOx",description:"Exporter les métriques seed 0, le rejeu temporel et le détail complet des vingt graines.",guideTitle:"Je rassemble les livrables NOx.",guideText:"Les données restent identifiées comme simulation pédagogique, non comme mesure d’une vraie cheminée."}
+ },
+ sulfur:{
+  overview:{eyebrow:"SULFUR RECOVERY / DIGITAL INTELLIGENCE",title:"Centre de contrôle H₂S / SO₂",description:"Suivi simultané des deux sorties, des pics, de la qualité de l’empilement MLP et de la supervision analyseur.",guideTitle:"Je surveille H₂S et SO₂ dans l’unité de récupération du soufre.",guideText:"L’empilement de dix MLP est le modèle retenu, mais le rejeu nominal révèle un problème important de fausses alarmes."},
+  process:{eyebrow:"ACID GAS · AIR · SULFUR",title:"Procédé de récupération du soufre",description:"Les débits de gaz acide, d’amine et d’air alimentent un procédé réactif et une boucle de réglage.",guideTitle:"Je suis les entrées gaz et air dans le procédé.",guideText:"AIR_MEA_2 est ajusté en boucle à partir de l’erreur analyseur H₂S − 2 × SO₂."},
+  prediction:{eyebrow:"DUAL OUTPUT · H₂S / SO₂",title:"Prédiction H₂S et SO₂",description:"Le rejeu disponible suit H₂S ; les deux sorties restent évaluées ensemble dans les métriques du bloc de contrôle.",guideTitle:"Je montre le rejeu disponible pour H₂S.",guideText:"L’archive fournit une seule série temporelle de rejeu pour H₂S ; aucune courbe SO₂ n’est inventée."},
+  variables:{eyebrow:"FIVE INPUT TAGS · LAGS",title:"Variables et retards SRU",description:"Cinq débits de gaz et d’air, sorties H₂S et SO₂, et retards candidats de 0, 5, 7 et 9 échantillons.",guideTitle:"Je présente les cinq débits et les retards.",guideText:"Les retards s’appliquent aux entrées ; l’échantillonnage du cas est d’une minute."},
+  models:{eyebrow:"10-MLP ENSEMBLE · DUAL OUTPUT",title:"Comparaison des modèles H₂S / SO₂",description:"Six références sont comparées sur le même bloc de contrôle, avec la corrélation, RMSE, rappel des pics et complexité.",guideTitle:"Je compare les modèles sur les deux sorties et les pics.",guideText:"L’empilement de dix MLP obtient le meilleur RMSE global, mais la supervision reste à améliorer."},
+  diagnostics:{eyebrow:"RESIDUAL ANALYSIS · CONTROL",title:"4-plot SRU original",description:"Figure originale de l’enseignant pour l’empilement de dix MLP (moyenne).",guideTitle:"Je vérifie les résidus de H₂S / SO₂.",guideText:"Le 4-plot original montre des queues plus lourdes que la normale et une mémoire au retard 1."},
+  supervision:{eyebrow:"CUSUM · NOMINAL REPLAY",title:"Supervision analyseur SRU",description:"Calibration indépendante, seuils CUSUM, alarmes nominales et indicateurs de dérive.",guideTitle:"Je vérifie le compromis entre sensibilité et fausses alarmes.",guideText:"686 fausses alarmes sont déclenchées sur la référence seed 0 : le critère zéro n’est pas atteint."},
+  faults:{eyebrow:"FOUR ANALYZER FAULTS",title:"Pannes analyseur H₂S / SO₂",description:"Résultats des quatre défauts injectés, avec continuité de service et alarmes déjà présentes avant défaut.",guideTitle:"Je distingue détection des pannes et fausses alarmes.",guideText:"Les défauts sont détectés dans l’essai, mais 86 alarmes sont déjà présentes avant leur injection."},
+  campaign:{eyebrow:"ROBUSTNESS · SEEDS 100–119",title:"Campagne SRU · 20 graines",description:"Détail des vingt graines et taux de réussite pour chacun des dix critères.",guideTitle:"Je vérifie si le système reste stable sur vingt jeux.",guideText:"Sept graines sur vingt satisfont tous les critères ; onze graines connaissent des fausses alarmes nominales."},
+  reliability:{eyebrow:"PEAK RECALL · STEP TESTS",title:"Fiabilité H₂S / SO₂",description:"Dix critères d’acceptation, trois essais en échelon et qualité du rappel des pics.",guideTitle:"Je vérifie la réponse du modèle aux perturbations.",guideText:"Les trois essais d’échelon sont conformes ; le critère de fausses alarmes reste non conforme."},
+  quality:{eyebrow:"DATA SPLIT · FEATURE DELAYS",title:"Qualité des données SRU",description:"Partitions, retards, relation air/SO₂ et comparaison des erreurs de validation.",guideTitle:"Je vérifie les données et les retards de transport.",guideText:"La corrélation maximale air/SO₂ est faible (0,096827 au retard 5) : la relation temporelle reste limitée."},
+  exports:{eyebrow:"REPORTS · REPLAY · CAMPAIGN",title:"Rapports et exports SRU",description:"Exporter les métriques des deux sorties, le rejeu H₂S et les vingt lignes de campagne.",guideTitle:"Je rassemble les livrables H₂S / SO₂.",guideText:"Le rejeu temporel concerne H₂S uniquement ; les tableaux de contrôle concernent H₂S et SO₂."}
+ }
+};
 function unitPageConfig(key,panel){
  const base=unitPageMeta[panel]||{};
- return key==="c4"?Object.assign({},base,c4PageMeta[panel]||{}):base;
+ const override=key==="c4"?c4PageMeta:(unitPageOverrides[key]||{});
+ return Object.assign({},base,override[panel]||{});
 }
 function unitPageTitle(key,panel){
  const cfg=unitPageConfig(key,panel),info=meta[key];
  if(panel==="overview")return key==="c4"?cfg.title:cfg.title+" "+info.code;
- if(panel==="prediction")return "Prédiction du "+info.target;
  return cfg.title;
 }
 function unitGuideCard(key,panel){
- const info=meta[key],cfg=unitPageMeta[panel];
+ const info=meta[key],cfg=unitPageConfig(key,panel);
  const bot='<svg width="42" height="42" viewBox="0 0 48 48" fill="none" aria-hidden="true"><path d="M24 5v5" stroke="#073044" stroke-width="3" stroke-linecap="round"/><circle cx="24" cy="4" r="3" fill="#fff"/><rect x="7" y="12" width="34" height="27" rx="10" fill="#F3FBFF" stroke="#0A4960" stroke-width="2"/><rect x="12" y="18" width="24" height="13" rx="6" fill="#123C55"/><circle cx="19" cy="24.5" r="2.5" fill="#65E5D8"/><circle cx="29" cy="24.5" r="2.5" fill="#65E5D8"/><path d="M19 34q5 4 10 0" stroke="#167D8C" stroke-width="2" stroke-linecap="round"/><path d="M3 23H7M41 23h4" stroke="#073044" stroke-width="3" stroke-linecap="round"/><path d="M15 39v4m18-4v4" stroke="#073044" stroke-width="3" stroke-linecap="round"/></svg>';
- return '<div class="unit-guide" data-unit-guide="'+key+'"><div class="unit-guide-bot">'+bot+'</div><div class="unit-guide-copy"><span>'+esc(info.code)+' · GUIDE · EN MOTS SIMPLES</span><b data-unit-guide-title>'+esc(cfg.guideTitle)+'</b><p data-unit-guide-text>'+esc(cfg.guideText)+'</p></div><div class="unit-guide-orbit" aria-hidden="true">?</div></div>';
+ return '<div class="unit-guide" data-unit-guide="'+key+'"><div class="unit-guide-bot">'+bot+'</div><div class="unit-guide-copy"><span>'+esc(info.code)+' · GUIDE · EN MOTS SIMPLES</span><b data-unit-guide-title>'+esc(cfg.guideTitle)+'</b><p data-unit-guide-text>'+esc(cfg.guideText)+'</p></div><button class="unit-guide-orbit" type="button" title="'+esc(cfg.guideText)+'" aria-label="Aide : '+esc(cfg.guideTitle)+'">?</button></div>';
 }
 function unitPageSection(key,panel,content,active=false){
  const info=meta[key],cfg=unitPageConfig(key,panel),title=unitPageTitle(key,panel);
- return '<section class="dash-panel'+(active?' active':'')+'" data-unit-panel="'+panel+'">'+
+ return '<section class="dash-panel'+(active?' active':'')+'" id="panel-'+key+'-'+panel+'" role="tabpanel" aria-labelledby="tab-'+key+'-'+panel+'" tabindex="0" data-unit-panel="'+panel+'">'+
  '<div class="unit-page-head"><div><div class="eyebrow">'+esc(info.code)+' / '+esc(cfg.eyebrow)+'</div><h1>'+esc(title)+'</h1><p>'+esc(cfg.description)+'</p></div><span class="unit-page-tag">EXEMPLE PÉDAGOGIQUE · SEED 0</span></div>'+
  '<div class="unit-page-content">'+content+'</div></section>';
 }
@@ -628,18 +710,155 @@ function unitStory(key,d,info){
  steps.map(s=>'<div class="unit-story-step"><div class="unit-story-icon">'+s[0]+'</div><div><b>'+s[1]+'</b><small>'+esc(s[2])+'</small></div></div>').join('')+
  '</div><div class="unit-story-foot">Schéma pédagogique simplifié · pas un P&amp;ID d’ingénierie</div></div>';
 }
-function unitSamplePanel(key,d,info){
+function replayFinite(values){
+ return (values||[]).filter(v=>v!==null&&v!==undefined&&v!==""&&Number.isFinite(Number(v))).map(Number);
+}
+function replayQuantile(values,q){
+ const sorted=replayFinite(values).sort((a,b)=>a-b);
+ if(!sorted.length)return 0;
+ const p=(sorted.length-1)*q,lo=Math.floor(p),fraction=p-lo;
+ return sorted[lo]+(sorted[Math.min(lo+1,sorted.length-1)]-sorted[lo])*fraction;
+}
+function unitReplaySvg(key,d,index){
+ const replay=d.rejeu||{},time=replay.t_h||[];
+ const truth=unitReplaySeries(d,"vrai"),analyzer=unitReplaySeries(d,"analyseur"),published=unitReplaySeries(d,"publie");
+ const count=Math.max(time.length,truth.length,analyzer.length,published.length);
+ if(count<2)return '<div class="dash-note warning">Les séries temporelles de cet exemple ne sont pas disponibles.</div>';
+ const last=Math.max(0,Math.min(count-1,Math.round(Number(index)||0)));
+ const core=[...replayFinite(truth),...replayFinite(published)],anSorted=replayFinite(analyzer).sort((a,b)=>a-b);
+ let lo=Math.min(...core,anSorted.length?anSorted[Math.floor((anSorted.length-1)*.005)]:Infinity);
+ let hi=Math.max(...core,anSorted.length?anSorted[Math.ceil((anSorted.length-1)*.995)]:-Infinity);
+ if(!Number.isFinite(lo)||!Number.isFinite(hi)){lo=0;hi=1;} if(hi-lo<1e-9){lo-=.5;hi+=.5;}
+ const pad=(hi-lo)*.06;lo-=pad;hi+=pad;
+ const W=1000,H=360,left=66,right=22,top=20,bottom=70,plotW=W-left-right,plotH=H-top-bottom;
+ const t0=Number(time[0]??0),t1=Number(time[count-1]??(count-1)),span=(t1-t0)||1;
+ const X=i=>left+((Number(time[i]??i)-t0)/span)*plotW;
+ const Y=v=>top+(1-(Math.max(lo,Math.min(hi,Number(v)))-lo)/(hi-lo))*plotH;
+ const trace=(values,clip=false)=>{
+  let path="",drawing=false;
+  for(let i=0;i<=last&&i<values.length;i++){
+   const raw=values[i];
+   if(raw===null||raw===undefined||raw===""||!Number.isFinite(Number(raw))){drawing=false;continue;}
+   const v=clip?Math.max(lo,Math.min(hi,Number(raw))):Number(raw);
+   path+=(drawing?"L":"M")+X(i).toFixed(2)+" "+Y(v).toFixed(2);drawing=true;
+  }
+  return path;
+ };
+ const yTicks=Array.from({length:5},(_,i)=>{
+  const v=lo+(hi-lo)*i/4,yy=Y(v);
+  return '<line class="replay-grid" x1="'+left+'" x2="'+(W-right)+'" y1="'+yy.toFixed(2)+'" y2="'+yy.toFixed(2)+'"/>'+
+   '<text class="replay-axis" x="'+(left-10)+'" y="'+(yy+4).toFixed(2)+'" text-anchor="end">'+fmt(v,3)+'</text>';
+ }).join("");
+ const xTicks=Array.from({length:5},(_,i)=>{
+  const value=t0+span*i/4,pos=left+plotW*i/4;
+  return '<line class="replay-grid vertical" x1="'+pos.toFixed(2)+'" x2="'+pos.toFixed(2)+'" y1="'+top+'" y2="'+(top+plotH)+'"/>'+
+   '<text class="replay-axis" x="'+pos.toFixed(2)+'" y="'+(H-40)+'" text-anchor="middle">'+fmt(value,2)+'</text>';
+ }).join("");
+ const states=replay.etat||[];let bands="",start=0;
+ while(start<last){
+  const state=states[start]||"NOMINAL";let end=start+1;
+  while(end<last&&(states[end]||"NOMINAL")===state)end++;
+  const color=state==="NOMINAL"?"var(--line)":(state==="ANALYSEUR_ABSENT"?"var(--warning)":"var(--danger)");
+  bands+='<rect x="'+X(start).toFixed(2)+'" y="'+(top+plotH+16)+'" width="'+Math.max(1,X(end)-X(start)).toFixed(2)+'" height="10" fill="'+color+'" opacity=".85"/>';
+  start=end;
+ }
+ const xx=X(last),state=states[last]||"NOMINAL";
+ const dot=(values,clip,cls)=>{
+  const raw=values[last];if(raw===null||raw===undefined||raw===""||!Number.isFinite(Number(raw)))return "";
+  const v=clip?Math.max(lo,Math.min(hi,Number(raw))):Number(raw);
+  return '<circle class="replay-current '+cls+'" cx="'+xx.toFixed(2)+'" cy="'+Y(v).toFixed(2)+'" r="5"/>';
+ };
+ return '<svg class="dash-chart unit-replay-svg" data-unit-replay-svg="'+key+'" data-replay-count="'+count+'" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Courbes progressives : vérité simulée, analyseur et Soft Sensor">'+
+  '<defs><clipPath id="replay-clip-'+key+'"><rect x="'+left+'" y="'+top+'" width="'+plotW+'" height="'+plotH+'"/></clipPath></defs>'+
+  yTicks+xTicks+'<g clip-path="url(#replay-clip-'+key+')">'+
+  '<path class="truth" d="'+trace(truth)+'"/><path class="analyzer" d="'+trace(analyzer,true)+'"/><path class="published" d="'+trace(published)+'"/>'+
+  '<line class="replay-cursor" x1="'+xx.toFixed(2)+'" x2="'+xx.toFixed(2)+'" y1="'+top+'" y2="'+(top+plotH+28)+'"/>'+
+  dot(truth,false,"truth-dot")+dot(analyzer,true,"analyzer-dot")+dot(published,false,"published-dot")+'</g>'+bands+
+  '<text class="replay-axis-label" x="'+(left+plotW/2)+'" y="'+(H-8)+'" text-anchor="middle">TEMPS · HEURES</text>'+
+  '<text class="replay-axis" x="'+left+'" y="'+(H-22)+'">ÉTAT : '+esc(state)+'</text>'+
+  '<text class="replay-axis" x="'+(W-right)+'" y="'+(H-22)+'" text-anchor="end">POINT '+(last+1)+' / '+count+'</text></svg>';
+}
+function unitReplayPanel(key,d,info){
  const published=unitReplaySeries(d,"publie"),analyzer=unitReplaySeries(d,"analyseur"),truth=unitReplaySeries(d,"vrai");
- const time=Array.isArray((d.rejeu||{}).t_h)?d.rejeu.t_h:[];
- const n=Math.max(published.length,analyzer.length,truth.length,time.length),index=Math.max(0,n-1),output=(d.sorties||[])[0]||info.target;
- const sample=(values,i)=>values&&values.length>i?fmt(values[i],4):"—";
- return '<div class="panel"><div class="title"><h2>Point de simulation</h2><small>Lecture pilotée · graine 0</small></div>'+
- '<div class="unit-point-grid"><div class="unit-point"><label>'+esc(output)+' estimé</label><b data-unit-sample="'+key+':published">'+sample(published,index)+'</b></div>'+
- '<div class="unit-point"><label>Mesure analyseur</label><b data-unit-sample="'+key+':analyzer">'+sample(analyzer,index)+'</b></div>'+
- '<div class="unit-point"><label>Vérité simulée · offline</label><b data-unit-sample="'+key+':truth">'+sample(truth,index)+'</b></div>'+
- '<div class="unit-point"><label>Temps du point</label><b data-unit-sample="'+key+':time">'+(time.length?fmt(time[index],2)+" h":(index+1)+" / "+n)+'</b></div></div>'+
- '<div class="unit-play"><span>POINT</span><input type="range" min="0" max="'+Math.max(0,n-1)+'" value="'+index+'" data-unit-scrubber="'+key+'" aria-label="Sélectionner un point de simulation"><small data-unit-scrubber-label="'+key+'">'+(n?index+1+" / "+n:"0 / 0")+'</small></div>'+
- '<p class="section-note">Le curseur parcourt l’archive simulée. La vérité est réservée à l’évaluation offline.</p></div>';
+ const replay=d.rejeu||{},time=replay.t_h||[],count=Math.max(published.length,analyzer.length,truth.length,time.length),index=0;
+ const status=replay.etat||[],sources=replay.source||[];
+ const output=key==="sulfur"?"H₂S":((d.sorties||[])[0]||info.target);
+ const displayName=key==="sulfur"?"H₂S estimé":output+" estimé";
+ const note=key==="sulfur"?"L’archive fournit le rejeu temporel H₂S. Les performances H₂S et SO₂ sont toutes deux comparées dans les tableaux.":"La vérité simulée est réservée à l’évaluation hors ligne.";
+ return '<div class="panel unit-replay-panel" data-unit-replay-panel="'+key+'">'+
+ '<div class="title"><div><h2>Rejeu interactif · '+esc(output)+'</h2><small>Graine 0 · '+fmt(count,0)+' points · '+fmt(time[time.length-1],2)+' h</small></div>'+
+ '<div class="unit-replay-actions"><button type="button" class="tool" data-unit-replay-toggle="'+key+'" title="Dessiner les courbes progressivement" aria-label="Rejouer la séquence '+esc(key)+'">▶ Rejouer</button>'+
+ '<button type="button" class="tool" data-unit-replay-reset="'+key+'" title="Revenir au début de la séquence" aria-label="Recommencer la séquence '+esc(key)+'">↺ Recommencer</button></div></div>'+
+ '<div class="dash-legend"><span><i class="legend-dot" style="background:var(--text)"></i>Vérité simulée · offline</span><span><i class="legend-dot" style="background:var(--orange)"></i>Analyseur</span><span><i class="legend-dot" style="background:var(--blue)"></i>Soft Sensor</span></div>'+
+ '<div class="unit-replay-chart-wrap">'+unitReplaySvg(key,d,index)+'<div class="unit-replay-tooltip" data-unit-replay-tooltip="'+key+'" role="status" aria-live="polite" hidden></div></div>'+
+ '<div class="unit-point-grid"><div class="unit-point"><label>'+esc(displayName)+'</label><b data-unit-sample="'+key+':published">'+fmt(published[index],4)+'</b></div>'+
+ '<div class="unit-point"><label>Mesure analyseur</label><b data-unit-sample="'+key+':analyzer">'+fmt(analyzer[index],4)+'</b></div>'+
+ '<div class="unit-point"><label>Vérité simulée · offline</label><b data-unit-sample="'+key+':truth">'+fmt(truth[index],4)+'</b></div>'+
+ '<div class="unit-point"><label>Temps du point</label><b data-unit-sample="'+key+':time">'+(time.length?fmt(time[index],2)+" h":(index+1)+" / "+count)+'</b></div>'+
+ '<div class="unit-point"><label>État du superviseur</label><b data-unit-sample="'+key+':status">'+esc(status[index]||"—")+'</b></div>'+
+ '<div class="unit-point"><label>Source publiée</label><b data-unit-sample="'+key+':source">'+esc(sources[index]||"—")+'</b></div></div>'+
+ '<div class="unit-play"><span>POINT</span><input type="range" min="0" max="'+Math.max(0,count-1)+'" value="'+index+'" data-unit-scrubber="'+key+'" aria-label="Position de la simulation '+esc(key)+'"><small data-unit-scrubber-label="'+key+'" aria-live="polite">'+(count?index+1+" / "+count:"0 / 0")+'</small></div>'+
+ '<p class="section-note">'+note+' Clique sur Rejouer pour construire les courbes progressivement ; le survol révèle les valeurs exactes.</p></div>';
+}
+const unitReplayState={};
+function stopUnitReplay(key){
+ const state=unitReplayState[key];if(!state||!state.timer)return;
+ clearInterval(state.timer);state.timer=null;
+ document.querySelectorAll('[data-unit-replay-toggle="'+key+'"]').forEach(button=>{button.textContent="▶ Rejouer";button.setAttribute("aria-label","Rejouer la séquence "+key);});
+}
+function startUnitReplay(key){
+ const d=PORTAL.refineryExamples.units[unitMap[key]];if(!d)return;
+ const count=unitReplaySeries(d,"publie").length;if(!count)return;
+ const state=unitReplayState[key]||(unitReplayState[key]={index:count-1,timer:null});
+ if(state.timer){stopUnitReplay(key);return;}
+ if(state.index>=count-1)drawUnitSample(key,0);
+ document.querySelectorAll('[data-unit-replay-toggle="'+key+'"]').forEach(button=>{button.textContent="Ⅱ Pause";button.setAttribute("aria-label","Mettre en pause la séquence "+key);});
+ const step=Math.max(1,Math.round(count/250));
+ state.timer=setInterval(()=>{
+  state.index=Math.min(count-1,state.index+step);drawUnitSample(key,state.index);
+  if(state.index>=count-1)stopUnitReplay(key);
+ },40);
+}
+function showUnitReplayTooltip(key,event,wrap){
+ const d=PORTAL.refineryExamples.units[unitMap[key]];if(!d)return;
+ const svg=wrap.querySelector('[data-unit-replay-svg="'+key+'"]'),tip=wrap.querySelector('[data-unit-replay-tooltip="'+key+'"]');
+ if(!svg||!tip)return;
+ const rect=svg.getBoundingClientRect(),x=(event.clientX-rect.left)/rect.width*1000,left=66,right=22,count=Number(svg.dataset.replayCount||1);
+ if(x<left||x>1000-right){tip.hidden=true;return;}
+ const index=Math.max(0,Math.min(count-1,Math.round((x-left)/(1000-left-right)*(count-1))));
+ stopUnitReplay(key);
+ drawUnitSample(key,index);
+ const replay=d.rejeu||{},time=replay.t_h||[],truth=unitReplaySeries(d,"vrai"),analyzer=unitReplaySeries(d,"analyseur"),published=unitReplaySeries(d,"publie"),states=replay.etat||[],sources=replay.source||[],unit=d.unite||meta[key].unit;
+ tip.innerHTML='<b>'+fmt(time[index],3)+' h</b> · '+esc(states[index]||"ÉTAT INCONNU")+'<br>'+
+  'Vérité : '+fmt(truth[index],5)+' '+esc(unit)+'<br>'+
+  'Analyseur : '+(analyzer[index]===null||analyzer[index]===undefined?"absent":fmt(analyzer[index],5)+" "+esc(unit))+'<br>'+
+  'Publié : '+fmt(published[index],5)+' '+esc(unit)+'<br>Source : '+esc(sources[index]||"—");
+ tip.hidden=false;
+ const wrapRect=wrap.getBoundingClientRect(),localX=event.clientX-wrapRect.left;
+ tip.style.left=(localX>wrapRect.width*.64?Math.max(8,localX-tip.offsetWidth-12):Math.min(wrapRect.width-tip.offsetWidth-8,localX+12))+"px";
+ tip.style.top="12px";
+}
+function bindUnitReplayPanels(root,key){
+ root.querySelectorAll('[data-unit-replay-panel="'+key+'"] .unit-replay-chart-wrap').forEach(wrap=>{
+  wrap.addEventListener("pointermove",event=>showUnitReplayTooltip(key,event,wrap));
+  wrap.addEventListener("pointerleave",()=>{const tip=wrap.querySelector('[data-unit-replay-tooltip="'+key+'"]');if(tip)tip.hidden=true;});
+ });
+}
+function drawUnitSample(key,index){
+ const d=PORTAL.refineryExamples.units[unitMap[key]],root=document.querySelector('[data-unit-dashboard="'+key+'"]');
+ if(!d||!root)return;
+ const published=unitReplaySeries(d,"publie"),analyzer=unitReplaySeries(d,"analyseur"),truth=unitReplaySeries(d,"vrai");
+ const replay=d.rejeu||{},times=replay.t_h||[],states=replay.etat||[],sources=replay.source||[];
+ const count=Math.max(published.length,analyzer.length,truth.length,times.length),i=Math.max(0,Math.min(count-1,Math.round(Number(index)||0)));
+ const hero=root.querySelector('[data-unit-hero-value="'+key+'"]');if(hero)hero.textContent=fmt(published[i],3);
+ const values=[["published",published[i]],["analyzer",analyzer[i]],["truth",truth[i]],["time",times.length?fmt(times[i],2)+" h":(i+1)+" / "+count],["status",states[i]||"—"],["source",sources[i]||"—"]];
+ values.forEach(([name,value])=>root.querySelectorAll('[data-unit-sample="'+key+':'+name+'"]').forEach(node=>{
+  node.textContent=["time","status","source"].includes(name)?String(value??"—"):fmt(value,4);
+ }));
+ root.querySelectorAll('[data-unit-scrubber="'+key+'"]').forEach(slider=>{slider.value=String(i);});
+ root.querySelectorAll('[data-unit-scrubber-label="'+key+'"]').forEach(label=>{label.textContent=(i+1)+" / "+count;});
+ root.querySelectorAll('[data-unit-replay-svg="'+key+'"]').forEach(svg=>{svg.outerHTML=unitReplaySvg(key,d,i);});
+ const state=unitReplayState[key]||(unitReplayState[key]={index:i,timer:null});state.index=i;
 }
 function buildUnitOverview(key,d,info,m,passed,total){
  const published=unitReplaySeries(d,"publie"),latest=unitLastFinite(published),alarms=d.supervision&&d.supervision.alarmes_nominal;
@@ -652,10 +871,7 @@ function buildUnitOverview(key,d,info,m,passed,total){
  '<div class="unit-status"><div class="unit-status-row"><span>Modèle après validation</span><b>'+esc(d.retenu)+'</b></div>'+
  '<div class="unit-status-row"><span>Performance prédictive</span><b>'+passed+' / '+total+' critères atteints</b></div>'+
  '<div class="unit-status-row"><span>Fausses alarmes nominales</span><b class="'+(Number(alarms||0)===0?"":"warning-text")+'">'+esc(supervision)+'</b></div></div></div>'+
- '<div class="unit-kpis '+(key==="c4"?"c4-unit-kpis":"")+'">'+kpisFor(key,d,m)+'</div>'+
- '<div class="unit-overview-grid"><div class="panel"><div class="title"><h2>Sortie estimée & mesure analyseur</h2><small>Rejeu temporel · offline</small></div>'+trendSvg(d)+
- '<div class="dash-legend"><span><i class="legend-dot" style="background:var(--text)"></i>Vérité simulée</span><span><i class="legend-dot" style="background:var(--orange)"></i>Analyseur</span><span><i class="legend-dot" style="background:var(--blue)"></i>Soft Sensor</span></div></div>'+
- unitSamplePanel(key,d,info)+'</div>';
+ '<div class="unit-kpis">'+kpisFor(key,d,m)+'</div>'+unitReplayPanel(key,d,info);
 }
 function buildUnitView(key){
  const d=PORTAL.refineryExamples.units[unitMap[key]],info=meta[key],m=(d.tableau||{})[d.retenu]||{};
@@ -669,13 +885,33 @@ function buildUnitView(key){
  let c=buildUnitOverview(key,d,info,m,passed,total);
  out+=unitPageSection(key,"overview",c,true);
 
- c='<div class="dash-grid"><div class="panel"><h2>Schéma fonctionnel du procédé</h2><p>Vue conceptuelle des entrées, de l’équipement et des sorties.</p>'+processDiagram(key)+'</div><div class="panel"><h2>Chaîne de traitement</h2><div class="dash-flow">'+info.flow.map((v,i)=>'<div class="dash-flow-step"><b>0'+(i+1)+' · '+["DATA","PROCESS","SOFT SENSOR","OUTPUT"][i]+'</b><span>'+esc(v)+'</span></div>').join('')+'</div><div class="dash-note">Schéma conceptuel ; il ne remplace pas un P&amp;ID.</div></div></div>';
+ if(key==="nox"){
+  const rows=[["FO1–FO6","Débits fuel oil","Combustible liquide"],["FG1–FG12","Débits fuel gas","Combustible gazeux"],["Combustion","Réaction avec l’air","Formation des gaz de combustion"],["Cheminée","NOx · mg/Nm³","Sortie estimée par le MLP"]];
+  c='<div class="dash-grid"><div class="panel"><h2>Schéma fonctionnel de la cheminée</h2><p>Combustibles, combustion puis estimation de la concentration NOx.</p>'+processDiagram(key)+'</div><div class="panel"><h2>Étapes du procédé et entrées</h2>'+unitTable(["Étape / tag","Grandeur","Rôle"],rows)+'<div class="dash-note">Le cas pédagogique utilise 18 débits : FO1 à FO6 et FG1 à FG12. L’échantillonnage est horaire.</div></div></div>';
+ }else if(key==="sulfur"){
+  const rows=[["Gaz amine","MEA_GAS","Débit gaz vers la section amine"],["Air amine","AIR_MEA","Débit d’air de la section amine"],["Air de réglage","AIR_MEA_2","Entrée d’air ajustée par la boucle de trim"],["Gaz SWS","SWS_GAS_TOT","Débit total de gaz sour water stripping"],["Air SWS","AIR_SWS_TOT","Débit total d’air SWS"],["Sorties","H₂S / SO₂","Deux concentrations prédites"]];
+  c='<div class="dash-grid"><div class="panel"><h2>Schéma fonctionnel de la récupération du soufre</h2><p>Gaz acide, air, réaction, récupération et mesure H₂S / SO₂.</p>'+processDiagram(key)+'</div><div class="panel"><h2>Flux et boucle de réglage</h2>'+unitTable(["Flux","Tag","Rôle"],rows)+'<div class="dash-note">AIR_MEA_2 est ajusté en boucle fermée à partir de l’erreur mesurée H₂S − 2 × SO₂. Le schéma reste conceptuel.</div></div></div>';
+ }else{
+  c='<div class="dash-grid"><div class="panel"><h2>Schéma fonctionnel du procédé</h2><p>Vue conceptuelle des entrées, de l’équipement et des sorties.</p>'+processDiagram(key)+'</div><div class="panel"><h2>Chaîne de traitement</h2><div class="dash-flow">'+info.flow.map((v,i)=>'<div class="dash-flow-step"><b>0'+(i+1)+' · '+["DATA","PROCESS","SOFT SENSOR","OUTPUT"][i]+'</b><span>'+esc(v)+'</span></div>').join('')+'</div><div class="dash-note">Schéma conceptuel ; il ne remplace pas un P&amp;ID.</div></div></div>';
+ };
  out+=unitPageSection(key,"process",c);
 
- c='<div class="panel"><h2>Prédiction et suivi temporel</h2><p>Rejeu du cas de référence. La vérité simulée est affichée uniquement pour l’évaluation hors ligne.</p>'+trendSvg(d)+'<div class="dash-meta" style="margin-top:10px"><div><label>Horizon du rejeu</label><b>'+fmt((d.rejeu?.t_h||[]).slice(-1)[0],0)+' h</b></div><div><label>Points</label><b>'+fmt((d.rejeu?.t_h||[]).length,0)+'</b></div><div><label>Sorties</label><b>'+esc((d.sorties||[]).join(" / "))+'</b></div><div><label>Unité</label><b>'+esc(info.unit)+'</b></div></div></div>';
+ c=unitReplayPanel(key,d,info);
  out+=unitPageSection(key,"prediction",c);
 
- c='<div class="dash-grid"><div class="panel"><h2>Variables et capteurs</h2><div class="dash-meta"><div><label>Cible</label><b>'+esc(info.target)+' · '+esc(info.unit)+'</b></div><div><label>Sorties simulateur</label><b>'+esc((d.sorties||[]).join(" / "))+'</b></div><div><label>Entrées</label><b>'+esc(info.inputs)+'</b></div><div><label>Échantillonnage</label><b>'+fmt(d.Ts_min,0)+' min</b></div></div><div class="dash-note">Les identifiants individuels des tags sont à confirmer dans le simulateur ; aucun tag n’est inventé ici.</div></div><div class="panel"><h2>Structure du modèle</h2><div class="module-code">'+esc(d.structure)+'</div><p style="margin-top:10px">Les entrées, les retards et les sorties sont spécifiques à chaque procédé.</p></div></div>';
+ if(key==="nox"){
+  const tags=[["FO1","Fuel oil 1"],["FO2","Fuel oil 2"],["FO3","Fuel oil 3"],["FO4","Fuel oil 4"],["FO5","Fuel oil 5"],["FO6","Fuel oil 6"],["FG1","Fuel gas 1"],["FG2","Fuel gas 2"],["FG3","Fuel gas 3"],["FG4","Fuel gas 4"],["FG5","Fuel gas 5"],["FG6","Fuel gas 6"],["FG7","Fuel gas 7"],["FG8","Fuel gas 8"],["FG9","Fuel gas 9"],["FG10","Fuel gas 10"],["FG11","Fuel gas 11"],["FG12","Fuel gas 12"]];
+  c='<div class="dash-grid"><div class="panel"><h2>Les 18 débits d’entrée</h2>'+unitTable(["Tag","Grandeur"],tags)+'<div class="dash-note">La structure est statique : y(k) = f(u1(k), …, u18(k)). Aucun historique de sortie n’est utilisé.</div></div><div class="panel"><h2>Configuration d’acquisition</h2>'+unitTable(["Paramètre","Valeur"],[["Cible","NOx · mg/Nm³"],["Entrées","18 débits fuel oil / fuel gas"],["Échantillonnage","60 min"],["Apprentissage",fmt(sizes.apprentissage,0)],["Validation",fmt(sizes.validation,0)],["Contrôle final",fmt(sizes.controle,0)],["Modèle retenu",d.retenu]])+'<div class="module-code">'+esc(d.structure)+'</div></div></div>';
+ }else if(key==="sulfur"){
+  const tags=[["MEA_GAS","Débit de gaz amine"],["AIR_MEA","Débit d’air amine"],["AIR_MEA_2","Débit d’air de trim"],["SWS_GAS_TOT","Débit total gaz SWS"],["AIR_SWS_TOT","Débit total air SWS"]];
+  const corr=d.extra?.correlation_air_so2||{},corrRows=Object.entries(corr).map(([lag,value])=>[esc(lag),fmt(value,6)]);
+  c='<div class="dash-grid"><div class="panel"><h2>Les cinq tags d’entrée</h2>'+unitTable(["Tag","Grandeur"],tags)+'<h2 style="margin-top:12px">Sorties</h2>'+unitTable(["Sortie","Unité"],[["H₂S","% mol"],["SO₂","% mol"]])+'</div>'+
+  '<div class="panel"><h2>Retards candidats</h2>'+unitTable(["Retard","Valeur"],[["k","0"],["k−5","5 échantillons"],["k−7","7 échantillons"],["k−9","9 échantillons"]])+
+  '<div class="module-code">'+esc(d.structure)+'</div><div class="dash-note">Ts = 1 min. La boucle de trim d’AIR_MEA_2 utilise l’analyseur précédent : H₂S − 2 × SO₂.</div></div></div>'+
+  '<div class="panel"><h2>Corrélation temporelle air / SO₂</h2>'+unitTable(["Retard","Corrélation"],corrRows)+'<div class="dash-note warning">Le maximum est faible (0,096827 au retard 5). Il ne faut pas interpréter cette corrélation comme une relation causale forte.</div></div>';
+ }else{
+  c='<div class="dash-grid"><div class="panel"><h2>Variables et capteurs</h2><div class="dash-meta"><div><label>Cible</label><b>'+esc(info.target)+' · '+esc(info.unit)+'</b></div><div><label>Sorties simulateur</label><b>'+esc((d.sorties||[]).join(" / "))+'</b></div><div><label>Entrées</label><b>'+esc(info.inputs)+'</b></div><div><label>Échantillonnage</label><b>'+fmt(d.Ts_min,0)+' min</b></div></div><div class="dash-note">Les variables et retards sont spécifiques à cette unité.</div></div><div class="panel"><h2>Structure du modèle</h2><div class="module-code">'+esc(d.structure)+'</div></div></div>';
+ };
  out+=unitPageSection(key,"variables",c);
 
  c='<div class="panel"><div class="dash-chart-controls"><div><h2>Comparaison des modèles</h2><p>Métriques du bloc de contrôle de l’archive.</p></div><label>Indicateur <select data-model-metric="'+key+'">'+chartOptions(key)+'</select></label></div><div class="model-bars" data-model-bars="'+key+'"></div></div><div class="panel" style="margin-top:12px"><h2>Tableau comparatif</h2>'+modelTable(key,d)+'</div>';
@@ -703,10 +939,23 @@ function buildUnitView(key){
  if(monthly.taux_acquisition!==undefined)quality.push(["Taux d’acquisition",fmt(Number(monthly.taux_acquisition)*100,2)+"%"]);
  if(monthly.erreur_avec_mlp_pct!==undefined)quality.push(["Erreur mensuelle avec MLP",fmt(monthly.erreur_avec_mlp_pct,3)+"%"]);
  if(monthly.erreur_sans_modele_pct!==undefined)quality.push(["Erreur mensuelle sans modèle",fmt(monthly.erreur_sans_modele_pct,3)+"%"]);
+ if(key==="sulfur"){
+  const validation=d.extra?.rmse_validation||{};
+  quality.push(["RMSE validation · MLP NMA",fmt(validation["MLP NMA 20-8-2"],5)]);
+  quality.push(["RMSE validation · empilement moyen",fmt(validation["Empilement de 10 MLP (moyenne)"],5)]);
+  quality.push(["RMSE validation · cible log",fmt(validation["Empilement de 10 MLP (cible log)"],5)]);
+  quality.push(["Rejeu temporel disponible","H₂S uniquement · 500 points"]);
+  quality.push(["Fausses alarmes nominales",fmt(sup.alarmes_nominal,0)+" · critère non atteint"]);
+ }
+ if(key==="nox"){
+  quality.push(["Moyenne réelle mensuelle",fmt(monthly.vraie_moyenne,3)+" mg/Nm³"]);
+  quality.push(["Taux d’acquisition",fmt(Number(monthly.taux_acquisition)*100,3)+"%"]);
+  quality.push(["Entraînement MLP",fmt(d.extra?.epoques,0)+" époques"]);
+ }
  c='<div class="dash-grid"><div class="panel"><h2>Qualité des données</h2>'+unitTable(["Indicateur","Valeur"],quality)+'</div><div class="panel"><h2>Règles de lecture</h2><div class="checks"><div class="check"><i>01</i><div><b>Découpage chronologique</b><span>Apprentissage, validation et contrôle séparés.</span></div></div><div class="check"><i>02</i><div><b>Vérité simulée</b><span>Réservée à l’évaluation hors ligne.</span></div></div><div class="check"><i>03</i><div><b>Provenance</b><span>Archive pédagogique, graine 0.</span></div></div></div></div></div>';
  out+=unitPageSection(key,"quality",c);
 
- c='<div class="dash-grid"><div class="panel"><h2>Rapports & exports</h2><p>Exports des références simulées, graine 0.</p><div class="export-actions"><button class="tool" type="button" data-unit-export="'+key+'" data-kind="json">⇩ Métriques JSON</button><button class="tool" type="button" data-unit-export="'+key+'" data-kind="csv">⇩ Rejeu CSV</button><button class="tool" type="button" data-unit-export="'+key+'" data-kind="print">Imprimer</button></div><div class="dash-note">Le CSV comprend la vérité simulée pour l’analyse offline ; ce n’est pas une télémétrie industrielle.</div></div><div class="panel"><h2>Fiche de référence</h2><div class="dash-meta"><div><label>Cas</label><b>'+esc(unitMap[key].toUpperCase())+'</b></div><div><label>Graine</label><b>0</b></div><div><label>Modèle</label><b>'+esc(d.retenu)+'</b></div><div><label>Statut</label><b>'+(good?'Critères atteints':'À améliorer')+'</b></div></div></div></div>';
+ c='<div class="dash-grid"><div class="panel"><h2>Rapports & exports</h2><p>Exports des références simulées, graine 0.</p><div class="export-actions"><button class="tool" type="button" data-unit-export="'+key+'" data-kind="json">⇩ Métriques JSON</button><button class="tool" type="button" data-unit-export="'+key+'" data-kind="csv">⇩ Rejeu CSV</button><button class="tool" type="button" data-unit-export="'+key+'" data-kind="campaign-json">⇩ Campagne JSON</button><button class="tool" type="button" data-unit-export="'+key+'" data-kind="campaign-csv">⇩ Campagne CSV</button><button class="tool" type="button" data-unit-export="'+key+'" data-kind="print">Imprimer</button></div><div class="dash-note">Le CSV comprend la vérité simulée pour l’analyse offline ; ce n’est pas une télémétrie industrielle.</div></div><div class="panel"><h2>Fiche de référence</h2><div class="dash-meta"><div><label>Cas</label><b>'+esc(unitMap[key].toUpperCase())+'</b></div><div><label>Graine</label><b>0</b></div><div><label>Modèle</label><b>'+esc(d.retenu)+'</b></div><div><label>Statut</label><b>'+(good?'Critères atteints':'À améliorer')+'</b></div></div></div></div>';
  out+=unitPageSection(key,"exports",c);
  out+='</div>';
  return out;
@@ -714,7 +963,7 @@ function buildUnitView(key){
 
 function teacher4PlotPanel(key,d){
  const plots=PORTAL.teacher4Plots||{},src=plots[key];
- if(!src)return buildResidual4plot(d,meta[key],key);
+ if(!src)return '<div class="panel"><h2>4-plot original du professeur</h2><div class="dash-note warning">Le PNG original est absent. Ajoute teacher_4plot_'+(key==="sulfur"?"sulfur":key)+'.png dans src/ronx/data/teacher_4plots/ puis reconstruis le portail. Aucun tracé du rejeu ne sera présenté à sa place.</div></div>';
  const config={
   nox:{title:"Cheminées de raffinerie (NOx)",caption:"MLP 18-11-1 · figure originale du professeur · graine 0"},
   sulfur:{title:"Récupération du soufre (H₂S / SO₂)",caption:"Empilement de 10 MLP (moyenne) · figure originale du professeur"},
@@ -733,10 +982,12 @@ function c4ProcessPanel(d,info){
 }
 function c4PredictionPanel(d){
  const analyzer=d.tableau?.["Analyseur seul (valeur retardée)"]||{},narx=d.tableau?.[d.retenu]||{},nma=d.tableau?.["MLP NMA, sélection VIP-PLS"]||{};
- const rows=[["Transport analyseur","30 min","Temps de transport du simulateur"],["Cycle d’analyseur","15 min","Nouvelle valeur publiée par cycle"],["Retard opérationnel","≈ 45 min","Valeur décrite dans l’énoncé"],["Alignement modèle","6 × 6 = 36 min","Arrondi du retard moyen (30 + 7,5) / 6"],["Historique NARX","y_pub(k), y_pub(k−3), y_pub(k−6)","Sorties analyseur déjà publiées"]];
- return '<div class="panel"><div class="title"><h2>Courbe temporelle · vérité, analyseur et Soft Sensor</h2><small>Rejeu supervision · 800 points · 0–80 h</small></div>'+trendSvg(d)+'<div class="dash-legend"><span>Vérité simulée · offline</span><span>Analyseur retardé</span><span>Estimation publiée</span></div></div>'+
- '<div class="dash-grid"><div class="panel"><h2>Origine du retard</h2>'+unitTable(["Paramètre","Valeur","Interprétation"],rows)+'</div>'+
- '<div class="panel"><h2>Résultats sur le contrôle</h2><div class="dash-diagnostics">'+[['NARX · R',fmt(narx.R,4)],['NARX · RMSE',fmt(narx.RMSE,5)],['NMA · RMSE',fmt(nma.RMSE,5)],['Analyseur · RMSE',fmt(analyzer.RMSE,5)]].map(x=>'<div class="dash-diag"><label>'+x[0]+'</label><b>'+x[1]+'</b></div>').join('')+'</div><div class="dash-note">Le NARX exploite les dernières valeurs publiées. Le NMA est conservé en secours indépendant de l’analyseur.</div></div></div>';
+ const rows=[["Transport dans le simulateur","30 min","Retard du transport d’échantillon"],["Cycle de publication","15 min","L’analyseur publie par cycle"],["Retard moyen annoncé","≈ 45 min","30 min + demi-cycle moyen de 7,5 min"],["Retard aligné par le modèle","6 échantillons = 36 min","Arrondi de 37,5 / 6 à Ts = 6 min"],["Historique NARX","y_pub(k), y_pub(k−3), y_pub(k−6)","Dernières valeurs déjà publiées"]];
+ return unitReplayPanel("c4",d,meta.c4)+
+ '<div class="dash-grid"><div class="panel"><h2>Origine du retard analyseur</h2>'+unitTable(["Paramètre","Valeur","Interprétation"],rows)+'</div>'+
+ '<div class="panel"><h2>Résultats sur le bloc de contrôle · n = '+fmt(narx.n,0)+'</h2><div class="dash-diagnostics">'+
+ [['NARX · R',fmt(narx.R,4)],['NARX · RMSE',fmt(narx.RMSE,5)],['NMA · RMSE',fmt(nma.RMSE,5)],['Analyseur retardé · RMSE',fmt(analyzer.RMSE,5)]].map(x=>'<div class="dash-diag"><label>'+x[0]+'</label><b>'+x[1]+'</b></div>').join('')+
+ '</div><div class="dash-note">Le NARX utilise les sorties analyseur disponibles. Le NMA de secours est indépendant de cette mesure et sert à la supervision.</div></div></div>';
 }
 function c4VariablesPanel(d){
  const tags=[["u1_T_tete","Température de tête","Mesure thermique"],["u2_P_tete","Pression de tête","Pression de colonne"],["u3_reflux","Débit de reflux","Recyclage du distillat"],["u4_vers_aval","Débit vers l’aval","Flux produit"],["u5_T_plateau6","Température du plateau 6","Température interne"],["u6_T_pied","Température de pied 1","Fusionnée dans u67"],["u7_T_pied","Température de pied 2","Fusionnée dans u67"],["u8_charge","Débit de charge","Alimentation"],["u9_T_eau","Température d’eau","Tag lent, corrélation simple potentiellement trompeuse"]];
@@ -754,7 +1005,7 @@ function c4ModelsPanel(d){
 }
 function c4DiagnosticPanel(d){
  const q=d.diagnostic||{},summary=[["Autocorrélation lag 1",fmt(q.autocorrelation_lag1,5)],["Dérive moyenne",fmt(q.derive_moyenne,5)],["Asymétrie",fmt(q.asymetrie,4)],["Kurtosis excédentaire",fmt(q.kurtosis_exces,3)]];
- const image=(PORTAL.teacher4Plots?.c4||PORTAL.c4DiagnosticPlot)?'<img class="teacher-4plot-image" src="'+(PORTAL.teacher4Plots?.c4||PORTAL.c4DiagnosticPlot)+'" alt="4-plot original C4 du professeur, NARX, bloc de contrôle, graine 0">':'<div class="dash-note warning">La figure originale du professeur n’est pas disponible dans ce build.</div>';
+ const image=PORTAL.teacher4Plots?.c4?'<img class="teacher-4plot-image" src="'+PORTAL.teacher4Plots.c4+'" alt="4-plot original C4 du professeur, NARX, bloc de contrôle, graine 0">':'<div class="dash-note warning">Le PNG original du professeur manque : ajoute teacher_4plot_c4.png dans src/ronx/data/teacher_4plots/ puis reconstruis le portail.</div>';
  return '<div class="panel"><div class="title"><h2>4-plot original · bloc de contrôle</h2><small>Graine 0 · n = 1 134</small></div>'+image+'<div class="dash-note">Figure issue de l’archive pédagogique. Elle correspond au bloc de contrôle final, et non au rejeu de supervision de 800 échantillons.</div></div>'+
  '<div class="dash-grid"><div class="panel"><h2>Indicateurs des résidus du contrôle</h2><div class="dash-diagnostics">'+summary.map(x=>'<div class="dash-diag"><label>'+x[0]+'</label><b>'+x[1]+'</b></div>').join('')+'</div><div class="dash-note warning">Autocorrélation retard 1 = 0,79328 et kurtosis excédentaire = 61,337 : les résidus ne sont pas assimilables à un bruit blanc normal.</div></div>'+
  '<div class="panel"><h2>Diagnostic secondaire · rejeu supervision</h2><p>Fenêtre distincte : 800 points, 0–80 h.</p>'+buildResidual4plot(d,meta.c4,"c4")+'</div></div>';
@@ -776,16 +1027,7 @@ function c4FaultsPanel(d){
  return '<div class="dash-grid"><div class="panel"><h2>Résultats des quatre scénarios</h2>'+unitTable(["Défaut injecté","Détecté","Délai","Fausses alarmes avant","Continuité","RMSE analyseur seul","RMSE publié"],rows)+'<div class="dash-note good">Dans le cas de référence (graine 0), les quatre défauts sont détectés et la continuité publiée reste à 100 %.</div></div>'+
  '<div class="panel"><h2>Lecture du basculement</h2><div class="checks"><div class="check"><i>01</i><div><b>Absence / maintenance</b><span>L’analyseur n’est pas disponible ; la valeur publiée est assurée par le Soft Sensor.</span></div></div><div class="check"><i>02</i><div><b>Biais et dérive</b><span>Le CUSUM repère l’écart persistant par rapport à l’estimation indépendante.</span></div></div><div class="check"><i>03</i><div><b>Valeur gelée</b><span>Le détecteur de gel repère une mesure qui ne varie plus.</span></div></div></div><div class="dash-note warning">Tests artificiels hors ligne : ils ne certifient pas la détection de toutes les pannes industrielles.</div></div></div>';
 }
-function c4CampaignPanel(){
- const campaign=PORTAL.c4Campaign;
- if(!campaign||!campaign.synthese)return '<div class="panel"><h2>Campagne C4</h2><div class="dash-note warning">Le fichier campagne C4 n’est pas intégré à ce build.</div></div>';
- const c=campaign.synthese,summary=[["Cas valides",fmt(c.valides,0)+" / "+fmt(c.n,0)],["R moyen",fmt(c.R_moyen,5)],["R minimal",fmt(c.R_min,5)],["RMSE moyen",fmt(c.RMSE_moyen,5)],["RMSE linéaire moyen",fmt(c.RMSE_lineaire_moyen,5)],["Fausses alarmes",fmt(c.fausses_alarmes,0)],["Délai médian du biais",fmt(c.delai_biais_median_min,0)+" min"]];
- const rates=Object.entries(c.taux_par_critere||{}).map(([name,value])=>[esc(name),fmt(value*100,0)+"%"]);
- const rows=(campaign.lignes||[]).map(x=>[fmt(x.graine,0),x.valide?'<span class="dash-status good">VALIDE</span>':'<span class="dash-status bad">NON</span>',fmt(x.R,4),fmt(x.RMSE,5),fmt(x.MAE,5),fmt(x.RMSE_lineaire,5),fmt(x.alarmes_nominal,0),fmt(Number(x.delais?.biais)*6,0),fmt(Number(x.delais?.derive)*6,0),fmt(Number(x.delais?.gel)*6,0)]);
- return '<div class="dash-grid"><div class="panel"><h2>Synthèse de la campagne · graines 100–119</h2><div class="dash-diagnostics">'+summary.map(x=>'<div class="dash-diag"><label>'+x[0]+'</label><b>'+x[1]+'</b></div>').join('')+'</div><div class="dash-note warning">15/20 cas sont valides. Les quatre cas invalides pour fausses alarmes nominales sont 100, 102, 109 et 112 ; la graine 101 échoue aux deux gains de RMSE.</div></div>'+
- '<div class="panel"><h2>Taux de réussite par critère</h2>'+unitTable(["Critère","Taux sur 20 graines"],rates)+'<div class="dash-note">Le MLP NARX (entrées + y publié) a été retenu dans les vingt graines.</div></div></div>'+
- '<div class="panel"><h2>Détail des vingt graines</h2>'+unitTable(["Graine","Statut","R","RMSE","MAE","RMSE linéaire","Fausses alarmes","Délai biais","Délai dérive","Délai gel"],rows)+'<p class="section-note">Les délais sont convertis en minutes à partir des pas de 6 minutes.</p></div>';
-}
+function c4CampaignPanel(){return teacherCampaignPanel("c4");}
 function c4ReliabilityPanel(d){
  const criteria=(d.criteres||[]).map(x=>[esc(x.nom),fmt(x.valeur,5)+(x.unite?" "+esc(x.unite):""),esc(x.sens)+" "+fmt(x.seuil,4),x.ok?'<span class="dash-status good">ATTEINT</span>':'<span class="dash-status bad">NON</span>']);
  const steps=(d.physique||[]).map(x=>[esc(x.essai),fmt(x.reel,5),fmt(x.modele,5),fmt(x.ratio,4),x.ok?'<span class="dash-status good">CONFORME</span>':'<span class="dash-status bad">NON</span>']);
@@ -831,6 +1073,8 @@ function initUnitDashboards(){
   const model=(d.tableau||{})[d.retenu]||{};
   const passed=(d.criteres||[]).filter(c=>c.ok).length,total=(d.criteres||[]).length;
   mount.innerHTML=key==="c4"?buildC4UnitView(d,meta[key],model,passed,total):buildUnitView(key);
+  bindUnitReplayPanels(mount,key);
+  drawUnitSample(key,0);
   drawModelBars(key);
   updateUnitGuide(key,"overview");
   const sampleCount=unitReplaySeries(d,"publie").length;
@@ -839,6 +1083,7 @@ function initUnitDashboards(){
 }
 function showView(name){
  if(!labels[name])return;
+ Object.keys(unitReplayState).forEach(stopUnitReplay);
  document.querySelectorAll(".view").forEach(el=>el.classList.toggle("active",el.id==="view-"+name));
  document.querySelectorAll("header nav button[data-view]").forEach(el=>el.classList.toggle("active",el.dataset.view===name));
  $("crumb").textContent=labels[name];
@@ -922,6 +1167,8 @@ document.addEventListener("click",event=>{
   const active=b===tab;
   b.classList.toggle("active",active);
   b.setAttribute("aria-selected",active?"true":"false");
+  b.setAttribute("tabindex",active?"0":"-1");
+  b.setAttribute("tabindex",active?"0":"-1");
  });
  root.querySelectorAll("[data-unit-panel]").forEach(p=>p.classList.toggle("active",p.dataset.unitPanel===panel));
  updateUnitGuide(key,panel);
@@ -934,31 +1181,78 @@ document.addEventListener("change",event=>{
 });
 document.addEventListener("input",event=>{
  const slider=event.target.closest("[data-unit-scrubber]");
- if(slider)drawUnitSample(slider.dataset.unitScrubber,Number(slider.value));
+ if(slider){stopUnitReplay(slider.dataset.unitScrubber);drawUnitSample(slider.dataset.unitScrubber,Number(slider.value));}
+});
+document.addEventListener("click",event=>{
+ const play=event.target.closest("[data-unit-replay-toggle]");
+ if(play){startUnitReplay(play.dataset.unitReplayToggle);return;}
+ const reset=event.target.closest("[data-unit-replay-reset]");
+ if(reset){const key=reset.dataset.unitReplayReset;stopUnitReplay(key);drawUnitSample(key,0);return;}
+});
+document.addEventListener("input",event=>{
+ const slider=event.target.closest("[data-unit-scrubber]");
+ if(!slider)return;
+ stopUnitReplay(slider.dataset.unitScrubber);
+ drawUnitSample(slider.dataset.unitScrubber,Number(slider.value));
+});
+document.addEventListener("keydown",event=>{
+ const tab=event.target.closest("[data-unit-tab]");if(!tab)return;
+ const nav=tab.closest("[data-unit-subnav]");if(!nav)return;
+ const tabs=[...nav.querySelectorAll("[data-unit-tab]")],index=tabs.indexOf(tab);let next=index;
+ if(event.key==="ArrowRight")next=(index+1)%tabs.length;
+ else if(event.key==="ArrowLeft")next=(index-1+tabs.length)%tabs.length;
+ else if(event.key==="Home")next=0;
+ else if(event.key==="End")next=tabs.length-1;
+ else return;
+ event.preventDefault();tabs[next].focus();tabs[next].click();
 });
 document.addEventListener("click",event=>{
  const btn=event.target.closest("[data-unit-export]");
  if(!btn)return;
- const key=btn.dataset.unitExport,kind=btn.dataset.kind,d=PORTAL.refineryExamples.units[unitMap[key]];
+ const key=btn.dataset.unitExport,kind=btn.dataset.kind;
+ const d=PORTAL.refineryExamples.units[unitMap[key]];
  if(!d)return;
- if(kind==="campaign-json"&&key==="c4"){
-  const blob=new Blob([JSON.stringify(PORTAL.c4Campaign,null,2)],{type:"application/json;charset=utf-8"});
-  const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="c4_campaign_seeds_100_119.json";a.click();URL.revokeObjectURL(url);
- }else if(kind==="campaign-csv"&&key==="c4"){
-  const campaign=PORTAL.c4Campaign||{},fields=["graine","valide","R","RMSE","MAE","RMSE_lineaire","alarmes_nominal"];
+ const campaign=PORTAL.teacherCampaign;
+ const campaignSummary=(campaign?.synthese||[]).find(item=>item.nom===key);
+ const campaignDetail=campaign?.detail?.[key];
+ if(kind==="campaign-json"&&campaignDetail){
+  const data={graines:campaign.graines,synthese:campaignSummary,detail:{[key]:campaignDetail}};
+  const blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json;charset=utf-8"});
+  const url=URL.createObjectURL(blob),a=document.createElement("a");
+  a.href=url;a.download=key+"_campaign_seeds_100_119.json";a.click();URL.revokeObjectURL(url);
+ }else if(kind==="campaign-csv"&&campaignDetail){
+  const fields=["graine","valide","retenu","R","RMSE","MAE","RMSE_lineaire","alarmes_nominal","duree_s"];
   const rows=[fields.join(";")];
-  for(const row of campaign.lignes||[])rows.push(fields.map(k=>String(row[k]??"").replaceAll(";"," ")).join(";"));
-  const blob=new Blob(["\\ufeff"+rows.join("\\n")],{type:"text/csv;charset=utf-8"});
-  const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="c4_campaign_seeds_100_119.csv";a.click();URL.revokeObjectURL(url);
+  for(const row of campaignDetail.lignes||[]){
+   const values=fields.map(name=>String(row[name]??"").replaceAll(";"," ").replaceAll("\n"," "));
+   values.push(["biais","derive","gel"].map(name=>row.delais?.[name]===null||row.delais?.[name]===undefined?"":String(Number(row.delais[name])*Number(campaignDetail.Ts_min||1))).join("|"));
+   values.push((row.echecs||[]).join(" | "));
+   rows.push(values.join(";"));
+  }
+  rows[0]+=";delai_biais_min|delai_derive_min|delai_gel_min;criteres_echoues";
+  const blob=new Blob(["\ufeff"+rows.join("\n")],{type:"text/csv;charset=utf-8"});
+  const url=URL.createObjectURL(blob),a=document.createElement("a");
+  a.href=url;a.download=key+"_campaign_seeds_100_119.csv";a.click();URL.revokeObjectURL(url);
+ }else if(kind==="campaign-json"&&key==="c4"&&PORTAL.c4Campaign){
+  const blob=new Blob([JSON.stringify(PORTAL.c4Campaign,null,2)],{type:"application/json;charset=utf-8"});
+  const url=URL.createObjectURL(blob),a=document.createElement("a");
+  a.href=url;a.download="c4_campaign_seeds_100_119.json";a.click();URL.revokeObjectURL(url);
+ }else if(kind==="campaign-csv"&&key==="c4"&&PORTAL.c4Campaign){
+  const campaign=PORTAL.c4Campaign,fields=["graine","valide","retenu","R","RMSE","MAE","RMSE_lineaire","alarmes_nominal"];
+  const rows=[fields.join(";")];
+  for(const row of campaign.lignes||[])rows.push(fields.map(field=>String(row[field]??"").replaceAll(";"," ")).join(";"));
+  const blob=new Blob(["\ufeff"+rows.join("\n")],{type:"text/csv;charset=utf-8"});
+  const url=URL.createObjectURL(blob),a=document.createElement("a");
+  a.href=url;a.download="c4_campaign_seeds_100_119.csv";a.click();URL.revokeObjectURL(url);
  }else if(kind==="json"){
   const exportData=key==="c4"?{...d,campaign:PORTAL.c4Campaign}:d;
   const blob=new Blob([JSON.stringify(exportData,null,2)],{type:"application/json;charset=utf-8"});
   const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download=key+"_reference_seed0.json";a.click();URL.revokeObjectURL(url);
  }else if(kind==="csv"){
-  const r=d.rejeu||{},fields=["t_h","vrai","analyseur","publie","etat"],n=Math.max(0,...fields.map(k=>(r[k]||[]).length));
+  const r=d.rejeu||{},fields=["t_h","vrai","analyseur","publie","etat","source"],n=Math.max(0,...fields.map(k=>(r[k]||[]).length));
   const rows=[fields.join(";")];
   for(let i=0;i<n;i++)rows.push(fields.map(k=>String((r[k]||[])[i]??"").replaceAll(";"," ")).join(";"));
-  const blob=new Blob(["\\ufeff"+rows.join("\\n")],{type:"text/csv;charset=utf-8"});
+  const blob=new Blob(["\ufeff"+rows.join("\n")],{type:"text/csv;charset=utf-8"});
   const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download=key+"_rejeu_seed0.csv";a.click();URL.revokeObjectURL(url);
  }else if(kind==="print"){window.print();}
 });

@@ -62,3 +62,22 @@ Ouvrir `results/refinery_intelligence/index.html`. Le générateur incorpore le 
 Les tableaux de référence prouvent que les trois autres vues peuvent présenter le même niveau de détail que RON-X. Pour revendiquer des résultats propres au groupe, il faudra exécuter ou reconstruire les chaînes d'apprentissage sur les graines convenues, puis comparer les résultats avec cette référence. La supervision SRU devra notamment être réglée afin de réduire les fausses alarmes nominales à zéro.
 
 Les schémas de procédé sont conceptuels, pas des P&ID d'ingénierie.
+
+## Données de campagne et figures de référence
+
+La campagne complète des graines 100–119 est lue depuis `src/ronx/data/teacher_campaign_100_119.json`. Elle contient les résultats individuels, critères manqués, alarmes nominales et délais de détection pour les quatre contextes. Le générateur l’embarque dans la page HTML lorsque le fichier est présent.
+
+Les 4-plot des trois nouvelles unités sont chargés depuis les PNG originaux de l’archive du professeur :
+- `src/ronx/data/teacher_4plots/teacher_4plot_nox.png`
+- `src/ronx/data/teacher_4plots/teacher_4plot_sulfur.png`
+- `src/ronx/data/teacher_4plots/teacher_4plot_c4.png`
+
+Les PNG sont embarqués sans conversion avec perte. Si les figures ne sont pas présentes, l’interface affiche leur absence au lieu de présenter un diagnostic du rejeu comme s’il s’agissait du bloc de contrôle officiel.
+
+## Rejeu interactif et qualité des références
+
+Les pages NOx, SRU et C4 utilisent le même rejeu interactif : bouton Rejouer/Pause, remise à zéro, curseur temporel et tooltip synchronisé (temps, vérité simulée, analyseur, valeur publiée, état et source). Les courbes sont dessinées progressivement, les données manquantes restent des interruptions et les valeurs extrêmes de l’analyseur sont écrêtées uniquement pour l’échelle du tracé ; la valeur brute reste disponible au tooltip.
+
+La campagne complète de 20 graines est exportée pour les trois unités. La vue distingue le nombre de graines ayant une fausse alarme du nombre total d’alarmes nominales.
+
+Les figures de référence attendues sont les PNG originaux du professeur dans `src/ronx/data/teacher_4plots/`. Aucun WebP n’est accepté comme remplacement. La campagne complète est `src/ronx/data/teacher_campaign_100_119.json`.
