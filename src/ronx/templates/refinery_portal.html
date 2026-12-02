@@ -138,6 +138,17 @@ body.ron-mode{overflow:hidden}
 @media(max-width:760px){.dash-grid{grid-template-columns:1fr}.dash-banner{padding:13px}.dash-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.dash-state{align-items:flex-start}.dash-flow{grid-template-columns:repeat(2,minmax(0,1fr))}.dash-banner{flex-direction:column}.dash-kpis .dash-kpi:last-child{grid-column:span 2}.ron-subnav{height:43px}.ron-shell{height:calc(100% - 43px)}}
 @media(max-width:430px){.dash-kpi{padding:9px}.dash-kpi strong{font-size:16px}.dash-kpi label{font-size:9px}.model-bar{grid-template-columns:95px 1fr 48px;gap:5px}.model-bar-name{font-size:9px}.model-bar-value{font-size:9px}}
 
+
+.dash-tabs{position:sticky;top:var(--head-h,76px);z-index:12;display:flex;flex-wrap:nowrap;gap:5px;overflow-x:auto;overflow-y:hidden;border:1px solid var(--line);border-radius:4px;padding:7px;background:var(--panel);scrollbar-width:thin;box-shadow:0 3px 10px #00000008}
+.dash-tabs button{flex:0 0 auto;border:1px solid var(--line);background:var(--bg);color:var(--muted);padding:7px 9px;border-radius:3px;white-space:nowrap;font-size:10px;font-weight:600;transition:.15s}
+.dash-tabs button:hover{border-color:var(--blue);color:var(--text)}
+.dash-tabs button.active{background:var(--text);color:var(--panel);border-color:var(--text)}
+.dash-tabs button:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.dash-4plots{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:12px}
+.dash-4plots h3{font-size:11px;margin:0 0 6px;color:var(--muted)}
+.export-actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:12px}
+@media(max-width:760px){.dash-tabs{top:var(--head-h,120px)}.dash-4plots{grid-template-columns:1fr}}
+
 </style>
 </head>
 <body>
@@ -291,32 +302,80 @@ function drawModelBars(key){
   return '<div class="model-bar"><div class="model-bar-name">'+esc(name)+(name===d.retenu?' · retenu':'')+'</div><div class="model-bar-track"><div class="model-bar-fill '+(name===d.retenu?'selected':'')+'" style="width:'+width.toFixed(1)+'%"></div></div><div class="model-bar-value">'+fmt(v,4)+'</div></div>';
  }).join("");
 }
+
+function unitTable(headers,rows){
+ return '<div class="dash-table-wrap"><table class="dash-table"><thead><tr>'+headers.map(x=>'<th>'+esc(x)+'</th>').join('')+'</tr></thead><tbody>'+
+ (rows.length?rows.map(r=>'<tr>'+r.map((v,i)=>'<td class="'+(i?'numeric':'')+'">'+v+'</td>').join('')+'</tr>').join(''):'<tr><td colspan="'+headers.length+'">Données non disponibles dans l’archive.</td></tr>')+
+ '</tbody></table></div>';
+}
+function campaignPanel(key){
+ const c=(PORTAL.refineryExamples.campagne?.synthese||[]).find(x=>x.nom===unitMap[key]);
+ if(!c)return '<div class="panel"><h2>Campagne multi-graines</h2><p>Aucune synthèse disponible dans l’archive.</p></div>';
+ const rates=Object.entries(c.taux_par_critere||{}).map(([n,v])=>[esc(n),fmt(Number(v)*100,1)+'%']);
+ const models=Object.entries(c.modeles_retenus||{}).map(([n,v])=>[esc(n),fmt(v,0)]);
+ const seeds=PORTAL.refineryExamples.campagne?.graines||[];
+ return '<div class="dash-grid"><div class="panel"><h2>Campagne de confirmation · 20 graines</h2><p>Référence pédagogique, graines '+(seeds.length?esc(seeds[0])+'–'+esc(seeds[seeds.length-1]):'—')+'.</p><div class="dash-diagnostics">'+
+ [['Cas valides',fmt(c.valides,0)+' / '+fmt(c.n,0)],['R moyen',fmt(c.R_moyen,4)],['R minimal',fmt(c.R_min,4)],['RMSE moyen',fmt(c.RMSE_moyen,4)],['RMSE linéaire moyen',fmt(c.RMSE_lineaire_moyen,4)],['Fausses alarmes',fmt(c.fausses_alarmes,0)],['Délai médian de biais',fmt(c.delai_biais_median_min,0)+' min']].map(x=>'<div class="dash-diag"><label>'+x[0]+'</label><b>'+x[1]+'</b></div>').join('')+
+ '</div><div class="dash-note">Ces statistiques proviennent de l’exemple de l’enseignant ; elles ne sont pas recalculées avec les graines du groupe.</div></div><div class="panel"><h2>Taux par critère</h2>'+unitTable(["Critère","Taux atteint"],rates)+'</div></div><div class="panel" style="margin-top:12px"><h2>Modèles retenus</h2>'+unitTable(["Modèle","Nombre de graines"],models)+'</div>';
+}
 function buildUnitView(key){
- const d=PORTAL.refineryExamples.units[unitMap[key]],m=d.tableau[d.retenu],info=meta[key];
+ const d=PORTAL.refineryExamples.units[unitMap[key]],info=meta[key],m=(d.tableau||{})[d.retenu]||{};
  const passed=(d.criteres||[]).filter(c=>c.ok).length,total=(d.criteres||[]).length,good=!!d.valide;
- const status=good?'<span class="dash-status good">VALIDÉ · '+passed+'/'+total+'</span>':'<span class="dash-status bad">À AMÉLIORER · '+passed+'/'+total+'</span>';
- const delay=key==="c4"?"≈ 45 min":(key==="sulfur"?"retards 0 / 5 / 7 / 9 min":"sortie en moyenne horaire");
- const tabs=[["overview","Vue générale"],["models","Modèles"],["diagnostics","Diagnostics"],["supervision","Supervision"],["validation","Validation"]];
+ const sup=d.supervision||{},cal=sup.calibration||{},faults=sup.pannes||{},diag=d.diagnostic||{},sizes=d.tailles||{},monthly=d.extra?.mensuel||{};
+ const tabs=[
+  ["overview","◈ Vue générale"],["process","⌁ Procédé"],["prediction","◎ Prédiction"],
+  ["variables","◉ Variables & tags"],["models","⌘ Modèles & critères"],["diagnostics","▤ 4-plot"],
+  ["supervision","⬡ Supervision"],["faults","◎ Pannes analyseur"],["campaign","▦ 20 graines"],
+  ["reliability","◇ Fiabilité"],["quality","▤ Qualité données"],["exports","⇩ Rapports & exports"]
+ ];
  let out='<div class="unit-dashboard" data-unit-dashboard="'+key+'">';
- out+='<div class="banner card dash-banner"><div><span class="eyebrow">'+info.eyebrow+'</span><h1>'+info.title+' — '+info.code+'</h1><p>'+esc(d.finalite)+'. <strong>'+esc(d.structure)+'</strong></p></div><div class="dash-state">'+status+'<span class="dash-source">EXEMPLE PÉDAGOGIQUE · SEED 0</span><span class="dash-source">TS = '+fmt(d.Ts_min,0)+' MIN</span></div></div>';
+ out+='<div class="banner card dash-banner"><div><span class="eyebrow">'+info.eyebrow+'</span><h1>'+info.title+' — '+info.code+'</h1><p>'+esc(d.finalite)+'. <strong>'+esc(d.structure)+'</strong></p></div><div class="dash-state">'+(good?'<span class="dash-status good">VALIDÉ · '+passed+'/'+total+'</span>':'<span class="dash-status bad">À AMÉLIORER · '+passed+'/'+total+'</span>')+'<span class="dash-source">EXEMPLE PÉDAGOGIQUE · SEED 0</span><span class="dash-source">TS = '+fmt(d.Ts_min,0)+' MIN</span></div></div>';
  out+='<div class="dash-kpis">'+kpisFor(key,d,m)+'</div>';
- out+='<div class="dash-tabs" role="tablist">'+tabs.map((t,i)=>'<button type="button" class="'+(i===0?'active':'')+'" data-unit-tab="'+key+'" data-panel="'+t[0]+'">'+t[1]+'</button>').join("")+'</div>';
- out+='<section class="dash-panel active" data-unit-panel="overview"><div class="dash-grid"><div class="panel"><h2>Vue du procédé · schéma fonctionnel</h2><p>Configuration conceptuelle et variables cibles de l’unité.</p>'+processDiagram(key)+'<div class="dash-meta" style="margin-top:9px"><div><label>Variable cible</label><b>'+info.target+' · '+info.unit+'</b></div><div><label>Entrées simulées</label><b>'+info.inputs+'</b></div><div><label>Échantillonnage</label><b>'+info.period+'</b></div><div><label>Défi procédé</label><b>'+info.challenge+'</b></div></div></div><div class="panel"><h2>Réjeu du procédé · prédiction publiée</h2><p>Extrait simulé archivé, graine 0. La vérité terrain sert uniquement à l’évaluation hors ligne.</p>'+trendSvg(d)+'<div class="dash-legend"><span><i class="legend-dot" style="background:var(--text)"></i>Vérité simulée · offline</span><span><i class="legend-dot" style="background:var(--orange)"></i>Analyseur</span><span><i class="legend-dot" style="background:var(--blue)"></i>Valeur publiée</span></div></div></div><div class="panel" style="margin-top:12px"><h2>Chaîne de traitement</h2><div class="dash-flow">'+info.flow.map((v,i)=>'<div class="dash-flow-step"><b>0'+(i+1)+' · '+["DATA","PROCESS","SOFT SENSOR","OUTPUT"][i]+'</b><span>'+esc(v)+'</span></div>').join("")+'</div></div></section>';
- out+='<section class="dash-panel" data-unit-panel="models"><div class="panel"><div class="dash-chart-controls"><div><h2>Comparaison des modèles</h2><p>Évaluation sur le bloc de contrôle du jeu de démonstration.</p></div><label>Indicateur <select data-model-metric="'+key+'">'+chartOptions(key)+'</select></label></div><div class="model-bars" data-model-bars="'+key+'"></div></div><div class="panel" style="margin-top:12px"><h2>Tableau comparatif détaillé</h2>'+modelTable(key,d)+'</div></section>';
- const diag=d.diagnostic||{};
- out+='<section class="dash-panel" data-unit-panel="diagnostics"><div class="panel"><h2>Diagnostics des résidus</h2><p>Indicateurs calculés sur la période de contrôle, après sélection du modèle.</p><div class="dash-diagnostics">'+
-  [['Autocorrélation lag 1',fmt(diag.autocorrelation_lag1,4)],['Dérive moyenne',fmt(diag.derive_moyenne,4)],['Asymétrie',fmt(diag.asymetrie,3)],['Kurtosis excès',fmt(diag.kurtosis_exces,3)]].map(x=>'<div class="dash-diag"><label>'+x[0]+'</label><b>'+x[1]+'</b></div>').join("")+
-  '</div><div class="dash-grid" style="margin-top:12px"><div><h2>Autocorrélation résiduelle</h2>'+smallLineSvg(diag.phi_ee||[],"PHI_EE")+'</div><div><h2>Corrélation entrée / résidu</h2>'+smallLineSvg(diag.phi_ue||[],"PHI_UE")+'</div></div><div class="dash-note">Un résidu qui conserve une structure temporelle peut signaler une dynamique non modélisée. Ces diagnostics ne constituent pas une garantie de performance industrielle.</div></div></section>';
- const sup=d.supervision||{},faults=sup.pannes||{},faultRows=Object.entries(faults).map(x=>{
-  const p=x[1],delaySamples=p.delai_echantillons,delayMin=delaySamples===null?null:Number(delaySamples)*Number(d.Ts_min);
-  return '<tr><td>'+esc(({maintenance:"Maintenance",biais:"Biais analyseur",derive:"Dérive analyseur",gel:"Valeur gelée"}[x[0]]||x[0]))+'</td><td>'+statusTag(!!p.detectee)+'</td><td class="numeric">'+(delayMin===null?"—":fmt(delayMin,0)+" min")+'</td><td class="numeric">'+fmt(p.fausses_alarmes_avant,0)+'</td><td class="numeric">'+fmt(p.rmse_publie,4)+'</td><td class="numeric">'+(p.rmse_analyseur_seul===null?"—":fmt(p.rmse_analyseur_seul,4))+'</td></tr>';
- }).join("");
- const falseAlarm=Number(sup.alarmes_nominal||0);
- out+='<section class="dash-panel" data-unit-panel="supervision"><div class="dash-grid"><div class="panel"><h2>Scénarios de panne analyseur</h2><p>Rejeu hors ligne : maintenance, biais, dérive progressive et gel de la mesure.</p><div class="dash-table-wrap"><table class="dash-table"><thead><tr><th>Scénario</th><th>Détecté</th><th>Délai</th><th>Fausses alarmes avant panne</th><th>RMSE publié</th><th>RMSE analyseur seul</th></tr></thead><tbody>'+faultRows+'</tbody></table></div></div><div class="panel"><h2>Supervision nominale</h2><div class="dash-diag"><label>Fausses alarmes sur le rejeu sans panne</label><b>'+fmt(falseAlarm,0)+'</b></div><div class="dash-diag" style="margin-top:8px"><label>Part hors domaine</label><b>'+fmt(Number(sup.part_hors_domaine||0)*100,2)+'%</b></div><div class="dash-diag" style="margin-top:8px"><label>Continuité pendant maintenance</label><b>'+fmt((faults.maintenance?.continuite_service||0)*100,1)+'%</b></div>'+(good?'<div class="dash-note good">La configuration de référence satisfait ses critères de supervision.</div>':'<div class="dash-note warning"><strong>Point à corriger :</strong> le rejeu nominal produit '+fmt(falseAlarm,0)+' fausses alarmes ; le seuil d’acceptation est zéro. Le module n’est pas déclaré validé.</div>')+'</div></div></section>';
- const criteriaRows=(d.criteres||[]).map(c=>'<tr><td>'+esc(c.nom)+'</td><td class="numeric">'+fmt(c.valeur,4)+' '+esc(c.unite||"")+'</td><td class="numeric">'+esc(c.sens)+' '+fmt(c.seuil,4)+'</td><td>'+statusTag(!!c.ok)+'</td></tr>').join("");
- const physicsRows=(d.physique||[]).map(p=>'<tr><td>'+esc(p.essai)+'</td><td class="numeric">'+fmt(p.reel,4)+'</td><td class="numeric">'+fmt(p.modele,4)+'</td><td class="numeric">'+fmt(p.ratio,3)+'</td><td>'+statusTag(!!p.ok)+'</td></tr>').join("");
- out+='<section class="dash-panel" data-unit-panel="validation"><div class="panel"><h2>Critères d’acceptation</h2><p>'+passed+' critère(s) atteint(s) sur '+total+' dans l’archive de démonstration.</p><div class="dash-table-wrap"><table class="dash-table"><thead><tr><th>Critère</th><th>Valeur observée</th><th>Seuil</th><th>Verdict</th></tr></thead><tbody>'+criteriaRows+'</tbody></table></div></div><div class="panel" style="margin-top:12px"><h2>Vérifications physiques · essais en échelon</h2><div class="dash-table-wrap"><table class="dash-table"><thead><tr><th>Essai</th><th>Réponse procédé</th><th>Réponse modèle</th><th>Ratio</th><th>Verdict</th></tr></thead><tbody>'+physicsRows+'</tbody></table></div></div><div class="panel" style="margin-top:12px"><h2>Découpage chronologique</h2><div class="dash-meta"><div><label>Apprentissage</label><b>'+fmt(d.tailles.apprentissage,0)+' échantillons</b></div><div><label>Validation</label><b>'+fmt(d.tailles.validation,0)+' échantillons</b></div><div><label>Contrôle indépendant</label><b>'+fmt(d.tailles.controle,0)+' échantillons</b></div><div><label>Modèle sélectionné</label><b>'+esc(d.retenu)+'</b></div></div><div class="dash-note">Les résultats affichés proviennent de l’archive pédagogique fournie par l’enseignant (graine 0). Ils servent de référence d’interface et ne remplacent pas l’exécution avec les graines des membres du groupe.</div></div></section>';
- out+='</div>';
+ out+='<nav class="dash-tabs" role="tablist" aria-label="Navigation du module '+esc(info.title)+'">'+tabs.map((t,i)=>'<button type="button" role="tab" aria-selected="'+(i===0?'true':'false')+'" class="'+(i===0?'active':'')+'" data-unit-tab="'+key+'" data-panel="'+t[0]+'">'+t[1]+'</button>').join('')+'</nav>';
+
+ let c='<div class="dash-grid"><div class="panel"><h2>Résumé du Soft Sensor</h2><p>'+esc(d.finalite)+'</p><div class="dash-meta"><div><label>Sortie(s)</label><b>'+esc((d.sorties||[]).join(" / "))+'</b></div><div><label>Modèle retenu</label><b>'+esc(d.retenu)+'</b></div><div><label>Échantillons contrôle</label><b>'+fmt(sizes.controle,0)+'</b></div><div><label>Critères atteints</label><b>'+passed+' / '+total+'</b></div></div><div class="dash-note '+(good?'good':'warning')+'">'+(good?'Le résultat de référence atteint les critères agrégés de ce cas.':'Certains critères ne sont pas atteints. Consulter les sections Supervision et Fiabilité.')+'</div></div><div class="panel"><h2>Réjeu temporel · graine 0</h2><p>Vérité simulée offline, analyseur et estimation publiée.</p>'+trendSvg(d)+'<div class="dash-legend"><span><i class="legend-dot" style="background:var(--text)"></i>Vérité · offline</span><span><i class="legend-dot" style="background:var(--orange)"></i>Analyseur</span><span><i class="legend-dot" style="background:var(--blue)"></i>Soft Sensor</span></div></div></div>';
+ out+='<section class="dash-panel active" data-unit-panel="overview">'+c+'</section>';
+
+ c='<div class="dash-grid"><div class="panel"><h2>Schéma fonctionnel du procédé</h2><p>Vue conceptuelle des entrées, de l’équipement et des sorties.</p>'+processDiagram(key)+'</div><div class="panel"><h2>Chaîne de traitement</h2><div class="dash-flow">'+info.flow.map((v,i)=>'<div class="dash-flow-step"><b>0'+(i+1)+' · '+["DATA","PROCESS","SOFT SENSOR","OUTPUT"][i]+'</b><span>'+esc(v)+'</span></div>').join('')+'</div><div class="dash-note">Schéma conceptuel ; il ne remplace pas un P&amp;ID.</div></div></div>';
+ out+='<section class="dash-panel" data-unit-panel="process">'+c+'</section>';
+
+ c='<div class="panel"><h2>Prédiction et suivi temporel</h2><p>Rejeu du cas de référence. La vérité simulée est affichée uniquement pour l’évaluation hors ligne.</p>'+trendSvg(d)+'<div class="dash-meta" style="margin-top:10px"><div><label>Horizon du rejeu</label><b>'+fmt((d.rejeu?.t_h||[]).slice(-1)[0],0)+' h</b></div><div><label>Points</label><b>'+fmt((d.rejeu?.t_h||[]).length,0)+'</b></div><div><label>Sorties</label><b>'+esc((d.sorties||[]).join(" / "))+'</b></div><div><label>Unité</label><b>'+esc(info.unit)+'</b></div></div></div>';
+ out+='<section class="dash-panel" data-unit-panel="prediction">'+c+'</section>';
+
+ c='<div class="dash-grid"><div class="panel"><h2>Variables et capteurs</h2><div class="dash-meta"><div><label>Cible</label><b>'+esc(info.target)+' · '+esc(info.unit)+'</b></div><div><label>Sorties simulateur</label><b>'+esc((d.sorties||[]).join(" / "))+'</b></div><div><label>Entrées</label><b>'+esc(info.inputs)+'</b></div><div><label>Échantillonnage</label><b>'+fmt(d.Ts_min,0)+' min</b></div></div><div class="dash-note">Les identifiants individuels des tags sont à confirmer dans le simulateur ; aucun tag n’est inventé ici.</div></div><div class="panel"><h2>Structure du modèle</h2><div class="module-code">'+esc(d.structure)+'</div><p style="margin-top:10px">Les entrées, les retards et les sorties sont spécifiques à chaque procédé.</p></div></div>';
+ out+='<section class="dash-panel" data-unit-panel="variables">'+c+'</section>';
+
+ c='<div class="panel"><div class="dash-chart-controls"><div><h2>Comparaison des modèles</h2><p>Métriques du bloc de contrôle de l’archive.</p></div><label>Indicateur <select data-model-metric="'+key+'">'+chartOptions(key)+'</select></label></div><div class="model-bars" data-model-bars="'+key+'"></div></div><div class="panel" style="margin-top:12px"><h2>Tableau comparatif</h2>'+modelTable(key,d)+'</div>';
+ out+='<section class="dash-panel" data-unit-panel="models">'+c+'</section>';
+
+ const diagCharts=[["φee · autocorrélation résidu",diag.phi_ee||[]],["φue · entrée / résidu",diag.phi_ue||[]],["φu²e",diag.phi_u2e||[]],["φu²e²",diag.phi_u2e2||[]]];
+ c='<div class="panel"><h2>Diagnostic 4-plot</h2><div class="dash-diagnostics">'+[['Autocorrélation lag 1',fmt(diag.autocorrelation_lag1,4)],['Dérive moyenne',fmt(diag.derive_moyenne,4)],['Asymétrie',fmt(diag.asymetrie,3)],['Kurtosis excès',fmt(diag.kurtosis_exces,3)]].map(x=>'<div class="dash-diag"><label>'+x[0]+'</label><b>'+x[1]+'</b></div>').join('')+'</div><div class="dash-4plots">'+diagCharts.map(x=>'<div><h3>'+x[0]+'</h3>'+smallLineSvg(x[1],x[0])+'</div>').join('')+'</div><div class="dash-note">Une structure résiduelle persistante peut révéler une dynamique non modélisée.</div></div>';
+ out+='<section class="dash-panel" data-unit-panel="diagnostics">'+c+'</section>';
+
+ const calRows=[["Moyenne résidu",fmt(cal.moyenne_residu,5)],["Écart-type résidu",fmt(cal.ecart_residu,5)],["Centre d’estimation",fmt(cal.centre_estimation,5)],["Pente de l’écart",fmt(cal.pente_ecart,6)],["Seuil CUSUM h",fmt(cal.h_cusum,3)],["Référence CUSUM k",fmt(cal.k_cusum,3)],["Seuil z",fmt(cal.z_max,3)]];
+ c='<div class="dash-grid"><div class="panel"><h2>Supervision nominale</h2><div class="dash-diagnostics">'+[['Fausses alarmes',fmt(sup.alarmes_nominal,0)],['Hors domaine',fmt(Number(sup.part_hors_domaine||0)*100,2)+'%'],['Sigma',fmt(sup.sigma,3)],['Seuil h',fmt(sup.h,3)]].map(x=>'<div class="dash-diag"><label>'+x[0]+'</label><b>'+x[1]+'</b></div>').join('')+'</div><div class="dash-note '+(Number(sup.alarmes_nominal||0)===0?'good':'warning')+'">'+(Number(sup.alarmes_nominal||0)===0?'Aucune fausse alarme nominale dans le rejeu.':'Le rejeu nominal présente '+fmt(sup.alarmes_nominal,0)+' fausses alarmes ; objectif zéro non atteint.')+'</div></div><div class="panel"><h2>Calibration du superviseur</h2>'+unitTable(["Paramètre","Valeur"],calRows)+'</div></div>';
+ out+='<section class="dash-panel" data-unit-panel="supervision">'+c+'</section>';
+
+ const faultRows=Object.entries(faults).map(x=>{const p=x[1],delay=p.delai_echantillons===null?null:Number(p.delai_echantillons)*Number(d.Ts_min);return [esc(({maintenance:"Maintenance / absence",biais:"Biais analyseur",derive:"Dérive progressive",gel:"Valeur gelée"}[x[0]]||x[0])),p.detectee?'<span class="dash-status good">OUI</span>':'<span class="dash-status bad">NON</span>',delay===null?"—":fmt(delay,0)+" min",fmt(p.fausses_alarmes_avant,0),fmt(p.rmse_publie,4),p.rmse_analyseur_seul===null?"—":fmt(p.rmse_analyseur_seul,4)];});
+ c='<div class="panel"><h2>Scénarios de panne analyseur</h2><p>Maintenance, biais, dérive progressive et gel de la mesure.</p>'+unitTable(["Scénario","Détecté","Délai","Fausses alarmes avant","RMSE publié","RMSE analyseur seul"],faultRows)+'</div>';
+ out+='<section class="dash-panel" data-unit-panel="faults">'+c+'</section>';
+
+ out+='<section class="dash-panel" data-unit-panel="campaign">'+campaignPanel(key)+'</section>';
+
+ const criteria=(d.criteres||[]).map(x=>[esc(x.nom),fmt(x.valeur,4)+(x.unite?" "+esc(x.unite):""),esc(x.sens)+" "+fmt(x.seuil,4),x.ok?'<span class="dash-status good">OK</span>':'<span class="dash-status bad">NON</span>']);
+ const physical=(d.physique||[]).map(x=>[esc(x.essai),fmt(x.reel,4),fmt(x.modele,4),fmt(x.ratio,3),x.ok?'<span class="dash-status good">OK</span>':'<span class="dash-status bad">NON</span>']);
+ c='<div class="panel"><h2>Critères d’acceptation</h2><p>'+passed+' critères atteints sur '+total+'.</p>'+unitTable(["Critère","Valeur","Seuil","Verdict"],criteria)+'</div><div class="panel" style="margin-top:12px"><h2>Essais physiques · échelons</h2>'+unitTable(["Essai","Réponse procédé","Réponse modèle","Ratio","Verdict"],physical)+'</div>';
+ out+='<section class="dash-panel" data-unit-panel="reliability">'+c+'</section>';
+
+ let quality=[["Apprentissage",fmt(sizes.apprentissage,0)],["Validation",fmt(sizes.validation,0)],["Contrôle",fmt(sizes.controle,0)],["Total après prétraitement",fmt(Number(sizes.apprentissage||0)+Number(sizes.validation||0)+Number(sizes.controle||0),0)],["Échantillonnage",fmt(d.Ts_min,0)+" min"]];
+ if(monthly.taux_acquisition!==undefined)quality.push(["Taux d’acquisition",fmt(Number(monthly.taux_acquisition)*100,2)+"%"]);
+ if(monthly.erreur_avec_mlp_pct!==undefined)quality.push(["Erreur mensuelle avec MLP",fmt(monthly.erreur_avec_mlp_pct,3)+"%"]);
+ if(monthly.erreur_sans_modele_pct!==undefined)quality.push(["Erreur mensuelle sans modèle",fmt(monthly.erreur_sans_modele_pct,3)+"%"]);
+ c='<div class="dash-grid"><div class="panel"><h2>Qualité des données</h2>'+unitTable(["Indicateur","Valeur"],quality)+'</div><div class="panel"><h2>Règles de lecture</h2><div class="checks"><div class="check"><i>01</i><div><b>Découpage chronologique</b><span>Apprentissage, validation et contrôle séparés.</span></div></div><div class="check"><i>02</i><div><b>Vérité simulée</b><span>Réservée à l’évaluation hors ligne.</span></div></div><div class="check"><i>03</i><div><b>Provenance</b><span>Archive pédagogique, graine 0.</span></div></div></div></div></div>';
+ out+='<section class="dash-panel" data-unit-panel="quality">'+c+'</section>';
+
+ c='<div class="dash-grid"><div class="panel"><h2>Rapports & exports</h2><p>Exports des références simulées, graine 0.</p><div class="export-actions"><button class="tool" type="button" data-unit-export="'+key+'" data-kind="json">⇩ Métriques JSON</button><button class="tool" type="button" data-unit-export="'+key+'" data-kind="csv">⇩ Rejeu CSV</button><button class="tool" type="button" data-unit-export="'+key+'" data-kind="print">Imprimer</button></div><div class="dash-note">Le CSV comprend la vérité simulée pour l’analyse offline ; ce n’est pas une télémétrie industrielle.</div></div><div class="panel"><h2>Fiche de référence</h2><div class="dash-meta"><div><label>Cas</label><b>'+esc(unitMap[key].toUpperCase())+'</b></div><div><label>Graine</label><b>0</b></div><div><label>Modèle</label><b>'+esc(d.retenu)+'</b></div><div><label>Statut</label><b>'+(good?'Critères atteints':'À améliorer')+'</b></div></div></div></div>';
+ out+='<section class="dash-panel" data-unit-panel="exports">'+c+'</section></div>';
  return out;
 }
 function initUnitDashboards(){
@@ -410,6 +469,22 @@ document.addEventListener("click",event=>{
 document.addEventListener("change",event=>{
  const select=event.target.closest("[data-model-metric]");
  if(select)drawModelBars(select.dataset.modelMetric.replace("unit-",""));
+});
+document.addEventListener("click",event=>{
+ const btn=event.target.closest("[data-unit-export]");
+ if(!btn)return;
+ const key=btn.dataset.unitExport,kind=btn.dataset.kind,d=PORTAL.refineryExamples.units[unitMap[key]];
+ if(!d)return;
+ if(kind==="json"){
+  const blob=new Blob([JSON.stringify(d,null,2)],{type:"application/json;charset=utf-8"});
+  const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download=key+"_reference_seed0.json";a.click();URL.revokeObjectURL(url);
+ }else if(kind==="csv"){
+  const r=d.rejeu||{},fields=["t_h","vrai","analyseur","publie","etat"],n=Math.max(0,...fields.map(k=>(r[k]||[]).length));
+  const rows=[fields.join(";")];
+  for(let i=0;i<n;i++)rows.push(fields.map(k=>String((r[k]||[])[i]??"").replaceAll(";"," ")).join(";"));
+  const blob=new Blob(["\\ufeff"+rows.join("\\n")],{type:"text/csv;charset=utf-8"});
+  const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download=key+"_rejeu_seed0.csv";a.click();URL.revokeObjectURL(url);
+ }else if(kind==="print"){window.print();}
 });
 document.documentElement.style.setProperty("--head-h",document.querySelector("header").getBoundingClientRect().height+"px");
 window.addEventListener("resize",()=>document.documentElement.style.setProperty("--head-h",document.querySelector("header").getBoundingClientRect().height+"px"));
