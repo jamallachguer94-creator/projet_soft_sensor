@@ -32,6 +32,15 @@ La page C4 reprend les douze sections de navigation de RON-X, mais avec le conte
 
 Les métriques graine 0 et la campagne 100–119 viennent des fichiers du professeur. Elles sont des résultats de référence pédagogique, pas des résultats recalculés avec les graines des membres du groupe. La figure 4-plot intégrée est la figure originale du bloc de contrôle ; elle n'est pas recalculée à partir du rejeu de 800 points.
 
+## Images originales 4-plot du professeur
+
+Les graphiques 4-plot NOx, C4 et SRU sont chargés depuis `src/ronx/data/teacher_4plots/` :
+- `teacher_4plot_nox.webp`
+- `teacher_4plot_c4.webp`
+- `teacher_4plot_sulfur.webp`
+
+Lorsqu’ils sont présents, le générateur les intègre sans redessin dans le HTML autonome. Les visuels de référence restent les figures du professeur, distinctes des diagnostics calculés sur le rejeu.
+
 ## Générer le portail
 
 Générer d'abord le dashboard RON-X :

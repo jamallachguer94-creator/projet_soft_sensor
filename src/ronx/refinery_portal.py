@@ -12,6 +12,11 @@ _TEMPLATE = Path(__file__).with_name("templates") / "refinery_portal.html"
 _EXAMPLE_DATA = Path(__file__).with_name("data") / "refinery_examples_seed0.json.gz"
 _C4_CAMPAIGN = Path(__file__).with_name("data") / "c4_campaign_100_119.json"
 _C4_4PLOT_B64 = Path(__file__).with_name("data") / "c4_4plot_reference.webp.b64"
+_TEACHER_4PLOTS = {
+    "nox": Path(__file__).with_name("data") / "teacher_4plots" / "teacher_4plot_nox.webp",
+    "c4": Path(__file__).with_name("data") / "teacher_4plots" / "teacher_4plot_c4.webp",
+    "sulfur": Path(__file__).with_name("data") / "teacher_4plots" / "teacher_4plot_sulfur.webp",
+}
 
 
 def build_refinery_portal(output: Path, ron_dashboard: Path) -> bool:
@@ -40,6 +45,12 @@ def build_refinery_portal(output: Path, ron_dashboard: Path) -> bool:
         base64.b64decode(encoded_plot, validate=True)
         c4_plot_data_uri = "data:image/webp;base64," + encoded_plot
 
+    teacher_4plots = {}
+    for unit, image_path in _TEACHER_4PLOTS.items():
+        if image_path.is_file():
+            encoded_image = base64.b64encode(image_path.read_bytes()).decode("ascii")
+            teacher_4plots[unit] = "data:image/webp;base64," + encoded_image
+
     payload = json.dumps(
         {
             "ronDashboardAvailable": ron_available,
@@ -48,6 +59,7 @@ def build_refinery_portal(output: Path, ron_dashboard: Path) -> bool:
             "refineryExamples": examples,
             "c4Campaign": c4_campaign,
             "c4DiagnosticPlot": c4_plot_data_uri,
+            "teacher4Plots": teacher_4plots,
         },
         ensure_ascii=False,
         separators=(",", ":"),

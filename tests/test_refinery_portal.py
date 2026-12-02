@@ -22,6 +22,11 @@ def test_portal_embeds_four_unit_reference_dashboards_and_ron(tmp_path: Path):
     assert '"c4Campaign":' in html
     assert '"graines":[100,101,102,103,104,105,106,107,108,109,110,111,112,113,114,115,116,117,118,119]' in html
     assert '"c4DiagnosticPlot":"data:image/webp;base64,' in html
+    assert '"teacher4Plots":{}' in html
+    assert 'function teacher4PlotPanel(key,d)' in html
+    assert 'c=teacher4PlotPanel(key,d);' in html
+    assert 'PORTAL.teacher4Plots?.c4' in html
+    assert 'teacher-4plot-image' in html
     assert 'function buildC4UnitView(d,info,m,passed,total)' in html
     assert 'function c4ProcessPanel(d,info)' in html
     assert 'function c4PredictionPanel(d)' in html

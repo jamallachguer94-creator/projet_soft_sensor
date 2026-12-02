@@ -69,6 +69,7 @@ body.ron-mode{overflow:hidden}
 #ronMissing{margin:18px}
 .unit-dashboard{display:grid;gap:12px}
 .unit-kpis.c4-unit-kpis{grid-template-columns:repeat(5,minmax(0,1fr))}
+.teacher-4plot-image{display:block;width:100%;height:auto;max-height:760px;object-fit:contain;background:#fff;border-radius:3px;border:1px solid var(--line)}
 .c4-control-4plot{display:block;width:100%;height:auto;max-height:620px;object-fit:contain;background:#fff;border-radius:3px;border:1px solid var(--line)}
 .c4-equation{white-space:normal;line-height:1.9;padding:12px;background:var(--bg);border:1px solid var(--line);border-radius:3px}
 @media(max-width:1050px){.unit-kpis.c4-unit-kpis{grid-template-columns:repeat(3,minmax(0,1fr))}}
@@ -680,7 +681,7 @@ function buildUnitView(key){
  c='<div class="panel"><div class="dash-chart-controls"><div><h2>Comparaison des modèles</h2><p>Métriques du bloc de contrôle de l’archive.</p></div><label>Indicateur <select data-model-metric="'+key+'">'+chartOptions(key)+'</select></label></div><div class="model-bars" data-model-bars="'+key+'"></div></div><div class="panel" style="margin-top:12px"><h2>Tableau comparatif</h2>'+modelTable(key,d)+'</div>';
  out+=unitPageSection(key,"models",c);
 
- c=buildResidual4plot(d,info,key);
+ c=teacher4PlotPanel(key,d);
  out+=unitPageSection(key,"diagnostics",c);
 
  const calRows=[["Moyenne résidu",fmt(cal.moyenne_residu,5)],["Écart-type résidu",fmt(cal.ecart_residu,5)],["Centre d’estimation",fmt(cal.centre_estimation,5)],["Pente de l’écart",fmt(cal.pente_ecart,6)],["Seuil CUSUM h",fmt(cal.h_cusum,3)],["Référence CUSUM k",fmt(cal.k_cusum,3)],["Seuil z",fmt(cal.z_max,3)]];
@@ -711,6 +712,18 @@ function buildUnitView(key){
  return out;
 }
 
+function teacher4PlotPanel(key,d){
+ const plots=PORTAL.teacher4Plots||{},src=plots[key];
+ if(!src)return buildResidual4plot(d,meta[key],key);
+ const config={
+  nox:{title:"Cheminées de raffinerie (NOx)",caption:"MLP 18-11-1 · figure originale du professeur · graine 0"},
+  sulfur:{title:"Récupération du soufre (H₂S / SO₂)",caption:"Empilement de 10 MLP (moyenne) · figure originale du professeur"},
+  c4:{title:"Colonne de débutanisation (C4)",caption:"MLP NARX (entrées + y publié) · figure originale du professeur · graine 0"}
+ }[key]||{title:"4-plot original",caption:"Figure issue de l’archive pédagogique"};
+ return '<div class="panel"><div class="title"><h2>4-plot original · '+esc(config.title)+'</h2><small>'+esc(config.caption)+'</small></div>'+
+ '<img class="teacher-4plot-image" src="'+src+'" alt="4-plot original '+esc(config.title)+'">'+
+ '<div class="dash-note">Image du professeur utilisée sans reconstruction ni compression supplémentaire. Les diagnostics affichés sont ceux du visuel de référence.</div></div>';
+}
 function c4ProcessPanel(d,info){
  const rows=[["u8_charge","Débit de charge","Alimentation"],["u3_reflux","Débit de reflux","Recyclage du distillat"],["u2_P_tete","Pression de tête","Pression de colonne"],["u5_T_plateau6","Température plateau 6","Température interne"],["u67_T_pied","Température de pied fusionnée","Moyenne de u6 et u7"]];
  const data=rows.map(x=>[x[0],x[1],x[2]]);
@@ -741,7 +754,7 @@ function c4ModelsPanel(d){
 }
 function c4DiagnosticPanel(d){
  const q=d.diagnostic||{},summary=[["Autocorrélation lag 1",fmt(q.autocorrelation_lag1,5)],["Dérive moyenne",fmt(q.derive_moyenne,5)],["Asymétrie",fmt(q.asymetrie,4)],["Kurtosis excédentaire",fmt(q.kurtosis_exces,3)]];
- const image=PORTAL.c4DiagnosticPlot?'<img class="c4-control-4plot" src="'+PORTAL.c4DiagnosticPlot+'" alt="4-plot original C4 du bloc de contrôle, graine 0, 1 134 points">':'<div class="dash-note warning">La figure originale du professeur n’est pas disponible dans ce build.</div>';
+ const image=(PORTAL.teacher4Plots?.c4||PORTAL.c4DiagnosticPlot)?'<img class="teacher-4plot-image" src="'+(PORTAL.teacher4Plots?.c4||PORTAL.c4DiagnosticPlot)+'" alt="4-plot original C4 du professeur, NARX, bloc de contrôle, graine 0">':'<div class="dash-note warning">La figure originale du professeur n’est pas disponible dans ce build.</div>';
  return '<div class="panel"><div class="title"><h2>4-plot original · bloc de contrôle</h2><small>Graine 0 · n = 1 134</small></div>'+image+'<div class="dash-note">Figure issue de l’archive pédagogique. Elle correspond au bloc de contrôle final, et non au rejeu de supervision de 800 échantillons.</div></div>'+
  '<div class="dash-grid"><div class="panel"><h2>Indicateurs des résidus du contrôle</h2><div class="dash-diagnostics">'+summary.map(x=>'<div class="dash-diag"><label>'+x[0]+'</label><b>'+x[1]+'</b></div>').join('')+'</div><div class="dash-note warning">Autocorrélation retard 1 = 0,79328 et kurtosis excédentaire = 61,337 : les résidus ne sont pas assimilables à un bruit blanc normal.</div></div>'+
  '<div class="panel"><h2>Diagnostic secondaire · rejeu supervision</h2><p>Fenêtre distincte : 800 points, 0–80 h.</p>'+buildResidual4plot(d,meta.c4,"c4")+'</div></div>';
