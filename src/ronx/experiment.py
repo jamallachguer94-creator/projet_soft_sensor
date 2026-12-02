@@ -76,23 +76,118 @@ def _write_diagnostics(path, index, truth, prediction, lower, upper, debit, cent
 
 
 def _write_report(path, result):
+    """Generate a detailed French report from this experiment's recorded metrics."""
     m, base = result["control_metrics"], result["best_reference_control_metrics"]
+    split, criteria = result["split"], result["acceptance_criteria"]
+    cal = result["interval_calibration"]
+    cov, cov_analyzer = result["interval_control_coverage"], result["interval_control_coverage_analyzer"]
+    zone_truth = result["interval_control_coverage_by_zone"]
+    zone_measure = result["interval_control_coverage_analyzer_by_zone"]
+    models = result["model_comparison"]
+    gain_best = 100.0 * (base["RMSE"] - m["RMSE"]) / max(base["RMSE"], 1e-12)
+    def status(ok):
+        return "ATTEINT" if ok else "NON ATTEINT"
     lines = [
-        "# Rapport d'expérience RON-X", "",
-        f"- Graine : {result['seed']}",
+        "# RON-X — Rapport d'expérience",
+        "",
+        "## 1. Identification",
+        "",
+        f"- Graine : **{result['seed']}**",
+        f"- Période d'échantillonnage : **{result['sampling_period_minutes']:.1f} minutes**",
         f"- Modèle de référence : **{result['best_reference_model']}**",
-        f"- Modèle retenu : **{result['selected_model']}**", "",
-        "## Résultats sur contrôle (simulation)",
-        "| Indicateur | RON-X | Meilleure référence |", "|---|---:|---:|",
+        f"- Modèle retenu : **{result['selected_model']}**",
+        f"- CSO retenu après validation : **{'Oui' if result['cso_selected'] else 'Non'}**",
+        "- Environnement : simulateur pédagogique PowerformerRON (résultats de simulation, pas de mesure industrielle).",
+        "",
+        "## 2. Protocole et découpage chronologique",
+        "",
+        "| Bloc | Nombre d'échantillons |",
+        "|---|---:|",
+        f"| Apprentissage | {split['train']} |",
+        f"| Validation totale | {split['validation']} |",
+        f"| Arrêt anticipé | {split['validation_early_stop']} |",
+        f"| Sélection du modèle | {split['validation_model_selection']} |",
+        f"| Calibration des intervalles | {split['validation_interval_calibration']} |",
+        f"| Contrôle final | {split['control']} |",
+        "",
+        "Le bloc contrôle est séparé de l'entraînement, de la sélection du modèle et de la calibration.",
+        "",
+        "## 3. Performance prédictive sur contrôle",
+        "",
+        "| Indicateur | RON-X | Meilleure référence |",
+        "|---|---:|---:|",
         f"| R | {m['R']:.4f} | {base['R']:.4f} |",
         f"| RMSE | {m['RMSE']:.4f} | {base['RMSE']:.4f} |",
         f"| MAE | {m['MAE']:.4f} | {base['MAE']:.4f} |",
-        f"| Biais | {m['bias']:.4f} | {base['bias']:.4f} |", "",
-        f"- Couverture empirique des intervalles : {result['interval_control_coverage']:.3f}",
-        "- Attention : la dépendance temporelle empêche de revendiquer une garantie IID formelle.", "",
-        "## Limites",
+        f"| Biais | {m['bias']:.4f} | {base['bias']:.4f} |",
+        f"| Nombre de points | {m['n']} | {base['n']} |",
+        "",
+        f"Le RMSE de RON-X est inférieur de **{gain_best:.2f} %** à celui de la meilleure référence sur cette graine.",
+        "",
+        "### Comparaison des modèles",
+        "",
+        "| Modèle | RMSE | MAE | R | Biais | Sélectionné |",
+        "|---|---:|---:|---:|---:|---|",
+        *[
+            f"| {name} | {v['RMSE']:.4f} | {v['MAE']:.4f} | {v['R']:.4f} | {v['bias']:.4f} | {'Oui' if v['selected'] else 'Non'} |"
+            for name, v in sorted(models.items(), key=lambda item: item[1]["RMSE"])
+        ],
+        "",
+        "## 4. Critères d'acceptation du cas RON",
+        "",
+        "| Critère | Valeur | Seuil | Résultat |",
+        "|---|---:|---:|---|",
+        f"| R minimal | {criteria['R_min']['value']:.4f} | ≥ {criteria['R_min']['threshold']:.2f} | {status(criteria['R_min']['passed'])} |",
+        f"| RMSE maximal | {criteria['RMSE_max']['value']:.4f} | ≤ {criteria['RMSE_max']['threshold']:.2f} | {status(criteria['RMSE_max']['passed'])} |",
+        f"| Gain minimal vs linéaire global | {criteria['gain_min']['value']:.4f} | ≥ {criteria['gain_min']['threshold']:.2f} | {status(criteria['gain_min']['passed'])} |",
+        f"| Biais normalisé maximal | {criteria['biais_max']['value']:.4f} | ≤ {criteria['biais_max']['threshold']:.2f} | {status(criteria['biais_max']['passed'])} |",
+        "",
+        "Le gain du critère du sujet est calculé par rapport au modèle linéaire global. Le gain par rapport à la meilleure référence est indiqué séparément en section 3.",
+        "",
+        "## 5. Incertitude et calibration",
+        "",
+        f"- Couverture nominale visée : **{1.0-cal['alpha']:.0%}**.",
+        f"- Couverture contre la vérité simulée y_vrai : **{cov:.1%}**.",
+        f"- Couverture contre la mesure nettoyée y_mesure : **{cov_analyzer:.1%}**.",
+        f"- Quantile global : **{cal['global_quantile']:.4f}**.",
+        "",
+        "Les quantiles sont calibrés sur les résidus de la sortie nettoyée de l'analyseur y_mesure. La couverture contre y_vrai est un diagnostic rendu possible par le simulateur ; y_vrai n'est pas une entrée disponible en exploitation réelle.",
+        "",
+        "| Régime | n calibration | Quantile | n contrôle | Couverture y_mesure | Couverture y_vrai |",
+        "|---|---:|---:|---:|---:|---:|",
+        *[
+            f"| {zone} | {cal['calibration_counts'][zone]} | {cal['quantiles_by_zone'][zone]:.4f} | "
+            f"{zone_truth[zone]['n']} | "
+            f"{'n/d' if zone_measure[zone]['coverage'] is None else format(100*zone_measure[zone]['coverage'], '.1f')+' %'} | "
+            f"{'n/d' if zone_truth[zone]['coverage'] is None else format(100*zone_truth[zone]['coverage'], '.1f')+' %'} |"
+            for zone in ("low", "high", "transition")
+        ],
+        "",
+        "La dépendance temporelle limite la garantie théorique de couverture ; ces valeurs sont des couvertures empiriques mesurées sur cette simulation.",
+        "",
+        "## 6. Qualité des données",
+        "",
+        f"- Lignes simulées : {result['data_quality']['input_rows']}",
+        f"- Valeurs manquantes observées : {result['data_quality']['missing_values']}",
+        f"- Tags invalides (-9999) observés : {result['data_quality']['invalid_tags']}",
+        f"- Lignes utilisables après nettoyage et construction des retards : {result['data_quality']['usable_rows']}",
+        "",
+        "Le masque d'anomalies caché du simulateur n'est pas utilisé pour construire les variables ni sélectionner le modèle.",
+        "",
+        "## 7. Limites et précautions",
+        "",
+        *[f"- {item}" for item in result["limitations"]],
+        "- Une graine unique ne suffit pas à établir la robustesse générale ; utiliser le benchmark multi-graines.",
+        "",
+        "## 8. Reproductibilité",
+        "",
+        "Commande :",
+        "",
+        f"    python scripts/run_ronx.py --seed {result['seed']} --output results/ronx",
+        "",
+        "Les résultats détaillés sont fournis dans resultats_ronx.json ; la séquence exportée et le tableau de bord sont générés dans le même dossier.",
+        ""
     ]
-    lines.extend(f"- {v}" for v in result["limitations"])
     path.write_text("\n".join(lines), encoding="utf-8")
 
 
@@ -105,6 +200,23 @@ def run_experiment(seed: int, output_dir: str | Path | None = None,
     raw = build_regressors(x_clean)
     valid = raw.notna().all(axis=1) & y_clean["RON"].notna()
     regressors, target = raw.loc[valid], y_clean.loc[valid, "RON"]
+    # Observable data-quality counts only. The simulator's hidden anomaly mask is never consulted.
+    by_variable = {}
+    for column in data.X.columns:
+        key = "pressure" if column == "P_debut" else column.lower()
+        by_variable[key] = {
+            "missing": int(data.X[column].isna().sum()),
+            "invalid_tags": int((data.X[column] == -9999.0).sum())
+        }
+    data_quality = {
+        "input_rows": int(len(data.X)),
+        "input_columns": int(len(data.X.columns)),
+        "missing_values": int(data.X.isna().sum().sum()),
+        "invalid_tags": int((data.X == -9999.0).sum().sum()),
+        "usable_rows": int(valid.sum()),
+        "excluded_rows": int(len(data.X) - int(valid.sum())),
+        "by_variable": by_variable
+    }
     idx_train, idx_validation, idx_control = chronological_split(
         regressors.index.to_numpy(), TRAIN_FRACTION, VALIDATION_FRACTION)
     debit_col = "debit(k-1)"
@@ -177,6 +289,18 @@ def run_experiment(seed: int, output_dir: str | Path | None = None,
     coverage = float(np.mean((truth >= lower) & (truth <= upper)))
     ref_pred = best_ref.predict(regressors.loc[idx_control].to_numpy(float))
     ref_metrics = regression_metrics(truth, ref_pred)
+    analyzer_control = y_clean.loc[idx_control, "RON"].to_numpy(float)
+    coverage_analyzer = float(np.mean((analyzer_control >= lower) & (analyzer_control <= upper)))
+    model_comparison = {}
+    reference_control_x = regressors.loc[idx_control].to_numpy(float)
+    for model_name, candidate in refs.items():
+        candidate_metrics = regression_metrics(truth, candidate.predict(reference_control_x))
+        candidate_metrics["selected"] = bool((not accepted) and model_name == best_name)
+        model_comparison[model_name] = candidate_metrics
+    cso_control_metrics = regression_metrics(
+        truth, cso.predict(extended.loc[idx_control].to_numpy(float)))
+    cso_control_metrics["selected"] = bool(accepted)
+    model_comparison["CSO + MLP (13)"] = cso_control_metrics
     linear_metrics = regression_metrics(truth, refs["Global linear"].predict(
         regressors.loc[idx_control].to_numpy(float)))
     coverage_by_zone, control_by_zone = {}, {}
@@ -188,6 +312,14 @@ def run_experiment(seed: int, output_dir: str | Path | None = None,
         control_by_zone[zone] = {"n": int(mask.sum()),
             "reference_rmse": float(np.sqrt(np.mean((truth[mask]-ref_pred[mask])**2))) if mask.any() else None,
             "selected_rmse": float(np.sqrt(np.mean((truth[mask]-pred[mask])**2))) if mask.any() else None}
+    coverage_by_zone_analyzer = {}
+    for zone in ("low", "high", "transition"):
+        mask = zones == zone
+        coverage_by_zone_analyzer[zone] = {
+            "n": int(mask.sum()),
+            "coverage": float(np.mean((analyzer_control[mask] >= lower[mask]) &
+                                     (analyzer_control[mask] <= upper[mask]))) if mask.any() else None
+        }
     detected = observer_all.loc[idx_control, "regen_observer"].to_numpy(bool)
     true_events = np.asarray(data.evenements_reels[idx_control], bool)
     event_metrics = {"precision": float(precision_score(true_events, detected, zero_division=0)),
@@ -214,6 +346,9 @@ def run_experiment(seed: int, output_dir: str | Path | None = None,
         "cso_required_relative_improvement": CSO_MIN_VALIDATION_GAIN, "cso_selected": bool(accepted),
         "selected_model": selected_name, "interval_calibration": cal_info,
         "interval_control_coverage": coverage, "interval_control_coverage_by_zone": coverage_by_zone,
+        "interval_control_coverage_analyzer": coverage_analyzer,
+        "interval_control_coverage_analyzer_by_zone": coverage_by_zone_analyzer,
+        "model_comparison": model_comparison, "data_quality": data_quality,
         "control_metrics": metrics, "best_reference_control_metrics": ref_metrics,
         "control_metrics_by_zone": control_by_zone, "global_linear_control_metrics": linear_metrics,
         "regeneration_diagnostic": event_metrics, "acceptance_criteria": criteria,
@@ -228,12 +363,28 @@ def run_experiment(seed: int, output_dir: str | Path | None = None,
         (out / "resultats_ronx.json").write_text(json.dumps(result, ensure_ascii=False, indent=2, allow_nan=False), encoding="utf-8")
         items = []
         raw_control = x_clean.loc[idx_control]
+        analyzer_series = y_clean.loc[idx_control, "RON"]
+        observer_control = observer_all.loc[idx_control]
+        def number_or_none(value):
+            return float(value) if pd.notna(value) and np.isfinite(float(value)) else None
         for i, ix in enumerate(idx_control):
-            items.append({"index": int(ix), "time_hours": round(float(ix)*data.Ts_min/60,3),
-                "debit": float(raw_control.loc[ix,"debit"]), "pressure": float(raw_control.loc[ix,"P_debut"]),
+            row = raw_control.loc[ix]
+            state = observer_control.loc[ix]
+            items.append({
+                "index": int(ix), "time_hours": round(float(ix)*data.Ts_min/60,3),
+                "rx1": number_or_none(row["RX1"]), "rx2": number_or_none(row["RX2"]),
+                "rx3": number_or_none(row["RX3"]), "rx4": number_or_none(row["RX4"]),
+                "debit": number_or_none(row["debit"]), "pressure": number_or_none(row["P_debut"]),
+                "ron_analyzer": number_or_none(analyzer_series.loc[ix]),
                 "ron_estimate": float(pred[i]), "lower": float(lower[i]), "upper": float(upper[i]),
                 "regime": str(zones[i]), "confidence": confidence[i], "uncertainty_reason": reasons[i],
-                "selected_model": selected_name})
+                "cat_age_log": number_or_none(state["cat_age_log"]),
+                "regen_observer": bool(state["regen_observer"]),
+                "common_mode_residual": number_or_none(state["common_mode_residual"]),
+                "common_mode_ewma": number_or_none(state["common_mode_ewma"]),
+                "common_mode_slope": number_or_none(state["common_mode_slope"]),
+                "selected_model": selected_name
+            })
         seq = {"seed": seed, "Ts_min": float(data.Ts_min), "items": items}
         (out / "sequence_ronx.json").write_text(json.dumps(seq, ensure_ascii=False), encoding="utf-8")
         _write_diagnostics(out / "diagnostic_ronx.png", idx_control, truth, pred, lower, upper, debit_control, center)

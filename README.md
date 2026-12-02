@@ -1,4 +1,4 @@
-# RON-X — Intelligent Soft Sensor for Powerforming
+# RON-X — Powerforming Intelligence Platform
 
 Projet de capteur logiciel RON construit autour du simulateur pédagogique `PowerformerRON`. Le but est de produire une chaîne reproductible, traçable et prudente, plutôt que d'annoncer un meilleur score sans preuve.
 
@@ -16,6 +16,10 @@ Projet de capteur logiciel RON construit autour du simulateur pédagogique `Powe
 - Les retards négatifs sont interdits.
 - CSO accepté seulement si son RMSE de sélection est au moins 10 % inférieur à la meilleure référence.
 - Le contrôle est évalué après gel du modèle et de la calibration.
+
+## Interface web RON-X
+
+Après une expérience, ouvrir `results/ronx/dashboard_ronx.html` dans un navigateur. L'interface locale comprend huit espaces : vue générale, surveillance du procédé, prédiction RON, intelligence catalyseur, laboratoire IA, fiabilité, qualité des données et exports. Elle fonctionne hors ligne et lit une simulation enregistrée ; elle ne prétend pas fournir une télémétrie industrielle en direct.
 
 ## Installation (Windows PowerShell)
 ```powershell
