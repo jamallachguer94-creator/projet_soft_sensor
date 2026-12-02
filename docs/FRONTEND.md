@@ -25,3 +25,10 @@ Le dashboard est un fichier HTML autonome généré après une exécution. Il ne
 - Le score Guardian est un indice heuristique de supervision, pas une probabilité ni une alarme de sécurité.
 - La couverture contre y_mesure est également rapportée, car les intervalles sont calibrés sur cette mesure.
 - Le masque d'anomalies caché n'est pas utilisé pour le nettoyage ni l'entraînement.
+
+## Expérience visuelle et pédagogie
+- Navigation horizontale en haut de l'écran, adaptée aux écrans tactiles et aux petits écrans.
+- Guide RON-X avec une explication courte en langage simple qui change selon la rubrique sélectionnée.
+- Schéma illustré en quatre étapes : capteurs, transformation, modèle IA et résultat RON.
+- Micro-animations discrètes sur les cartes, les icônes, le guide et les transitions de navigation.
+- Les animations sont réduites automatiquement lorsque le système demande une réduction du mouvement.

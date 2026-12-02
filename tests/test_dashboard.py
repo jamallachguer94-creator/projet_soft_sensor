@@ -15,3 +15,9 @@ def test_dashboard_embeds_data_and_exposes_main_sections(tmp_path: Path):
         assert f"page-{page}" in html
     assert '"seed":107094' in html
     assert "cdnjs.cloudflare.com" not in html
+    assert 'class="guide-card"' in html
+    assert 'class="process-story card"' in html
+    assert 'data-page="guardian"' in html
+    assert "LE VOYAGE DU RON" in html
+    assert "prefers-reduced-motion:reduce" in html
+    assert "Je transforme les informations de l'usine" in html
