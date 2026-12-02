@@ -1,32 +1,42 @@
 # RON-X — Intelligent Soft Sensor for Powerforming
 
-Projet pédagogique de capteur logiciel pour estimer le Research Octane Number (RON)
-à partir des mesures disponibles du procédé Powerforming.
+Projet de capteur logiciel RON construit autour du simulateur pédagogique `PowerformerRON`. Le but est de produire une chaîne reproductible, traçable et prudente, plutôt que d'annoncer un meilleur score sans preuve.
 
-## Objectif
-Construire une chaîne reproductible, causalement correcte et vérifiable :
-données du simulateur → contrôle qualité → régresseurs retardés → modèles de référence
-→ innovations évaluées sur validation → supervision → rapport et visualisation.
+## Contributions
+1. Cinq références : linéaire global, linéaire local flou, MLP global (13 neurones), MLP locaux à commutation franche et MLP locaux à agrégation floue.
+2. **Catalyst State Observer (CSO)** : estime un état latent du catalyseur à partir de RX1–RX4 et du débit uniquement.
+3. Validation séparée en blocs distincts pour arrêt anticipé, sélection du modèle et calibration d'intervalles.
+4. Intervalles empiriques par régime et indicateur de confiance en transition / hors domaine.
+5. Exports JSON sans vérité cachée et tableau de bord HTML autonome.
 
-## Principes scientifiques
-- L'apprentissage et le choix des modèles utilisent uniquement les entrées disponibles et
-  la sortie d'analyseur autorisée.
-- La vérité terrain du simulateur, les masques d'anomalies, les événements cachés et les
-  entrées propres sont réservés à l'évaluation hors ligne.
-- Les partitions restent chronologiques : apprentissage, validation, contrôle.
-- Le bloc de contrôle n'est utilisé qu'une fois, après gel du protocole et des réglages.
-- Toute amélioration est comparée au protocole de référence sur les mêmes échantillons.
-- Les résultats ne sont jamais annoncés avant exécution reproductible.
+## Règles scientifiques
+- Apprentissage sur mesures process disponibles et sortie d'analyseur nettoyée.
+- `y_vrai`, `X_propre`, `masques` et `evenements_reels` restent réservés à l'évaluation hors ligne.
+- Découpage chronologique : 50 % apprentissage, 15 % validation, 35 % contrôle.
+- Les retards négatifs sont interdits.
+- CSO accepté seulement si son RMSE de sélection est au moins 10 % inférieur à la meilleure référence.
+- Le contrôle est évalué après gel du modèle et de la calibration.
 
-## État
-Initialisation du dépôt. Le développement se fait sur la branche `ron-x-dev`.
-Le simulateur fourni par l'enseignant sera conservé comme référence et son code ne sera
-pas modifié sans justification documentée.
+## Installation (Windows PowerShell)
+```powershell
+python -m venv .venv
+.venv\Scripts\Activate.ps1
+python -m pip install --upgrade pip
+pip install -e .[dev]
+```
 
 ## Exécution
-Les commandes d'installation et d'exécution seront ajoutées après la première version
-fonctionnelle du pipeline.
+```powershell
+python scripts/run_ronx.py --seed VOTRE_NUMERO_ETUDIANT --output results/ronx
+```
+Génère un JSON de résultats, une séquence JSON exportable, un diagnostic PNG, un dashboard HTML et un rapport Markdown.
 
-## Traçabilité
-Les inspirations tirées du dossier pédagogique seront identifiées dans les commentaires
-et la documentation. Les contributions propres au groupe seront séparées clairement.
+## Tests et benchmark
+```powershell
+python -m pytest
+python scripts/benchmark.py --kind development
+```
+Le benchmark `confirmation` doit être lancé uniquement une fois la méthode gelée. Les graines 200–219 ont déjà été explorées pendant le développement et ne sont donc pas utilisées comme contrôle final. Une nouvelle plage vierge (500–519) est configurée.
+
+## Provenance et limites
+Le dépôt conserve uniquement le générateur RON fourni avec le dossier pédagogique dans `vendor/simulateurs.py`; les trois autres procédés et solutions complètes du dossier exemple ne sont pas recopiés. Les scores sont simulés, pas une validation industrielle. L'intervalle empirique est surveillé, mais la dépendance temporelle interdit de revendiquer une garantie IID exacte.
