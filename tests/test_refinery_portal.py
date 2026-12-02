@@ -38,6 +38,12 @@ def test_portal_embeds_four_unit_reference_dashboards_and_ron(tmp_path: Path):
     assert "function residualQQSvg" in html
     assert "φee · autocorrélation résidu" not in html
     assert html.count('id="themeBtn"') == 1
+    assert 'id="noxSubnav" data-unit-subnav="nox"' in html
+    assert 'id="sulfurSubnav" data-unit-subnav="sulfur"' in html
+    assert 'id="c4Subnav" data-unit-subnav="c4"' in html
+    assert "function buildUnitSubnav(key)" in html
+    assert "data-unit-tab" in html
+    assert "dash-tabs" not in html
 
 
 def test_portal_handles_missing_ron_dashboard_without_losing_other_units(tmp_path: Path):
