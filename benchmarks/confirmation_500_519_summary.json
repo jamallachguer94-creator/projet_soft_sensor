@@ -1,0 +1,21 @@
+{
+  "kind": "confirmation",
+  "seed_range": "500-519",
+  "n": 20,
+  "cso_selected_count": 14,
+  "mean_rmse_reference": 0.311203122012488,
+  "mean_rmse_selected": 0.2583131818695042,
+  "mean_mae_reference": 0.17521914635953798,
+  "mean_mae_selected": 0.13577343070929399,
+  "mean_interval_coverage": 0.8634330430713802,
+  "coverage_below_90_count": 12,
+  "mean_rmse_gain_percent": 16.617086001531042,
+  "median_rmse_gain_percent": 21.315901530845238,
+  "bootstrap_95_percentile_ci_gain_percent": [0.05889086224118101, 29.77566320671576],
+  "wins": 12,
+  "losses": 2,
+  "ties": 6,
+  "wilcoxon_one_sided_pvalue": 0.010971832329688992,
+  "cso_selected_and_worse_on_control": 2,
+  "scope": "Pedagogical PowerformerRON simulator only; not industrial validation."
+}
