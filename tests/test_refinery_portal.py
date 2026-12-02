@@ -44,6 +44,16 @@ def test_portal_embeds_four_unit_reference_dashboards_and_ron(tmp_path: Path):
     assert "function buildUnitSubnav(key)" in html
     assert "data-unit-tab" in html
     assert "dash-tabs" not in html
+    assert "function unitPageSection(key,panel,content,active=false)" in html
+    assert "function unitGuideCard(key,panel)" in html
+    assert "function buildUnitOverview(key,d,info,m,passed,total)" in html
+    assert "unit-process-story" in html
+    assert "unit-hero" in html
+    assert "unitSamplePanel(key,d,info)" in html
+    assert "drawUnitSample(key,index)" in html
+    assert "unitPageSection(key," in html
+    assert "quality:{eyebrow:" in html
+    assert "exports:{eyebrow:" in html
 
 
 def test_portal_handles_missing_ron_dashboard_without_losing_other_units(tmp_path: Path):
