@@ -1,6 +1,7 @@
 """Build the self-contained RON-X web interface from one experiment export."""
 from __future__ import annotations
 
+import base64
 import json
 from pathlib import Path
 
@@ -37,4 +38,13 @@ def write_dashboard(path: Path, results: dict, sequence: list[dict]) -> None:
         allow_nan=False,
     ).replace("</", "<\\/")
     html = _TEMPLATE.read_text(encoding="utf-8").replace("__RONX_DATA__", payload)
+    # The unified portal embeds this HTML in srcdoc. Inline the PNG so its
+    # relative path does not resolve against the portal's directory.
+    diagnostic_path = Path(path).with_name("diagnostic_4plot.png")
+    if diagnostic_path.is_file():
+        encoded_image = base64.b64encode(diagnostic_path.read_bytes()).decode("ascii")
+        html = html.replace(
+            'src="diagnostic_4plot.png"',
+            'src="data:image/png;base64,' + encoded_image + '" data-source="diagnostic_4plot.png"',
+        )
     path.write_text(html, encoding="utf-8")

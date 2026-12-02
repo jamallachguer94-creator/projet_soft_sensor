@@ -123,6 +123,7 @@ body.ron-mode{overflow:hidden}
 .dash-diag{background:var(--bg);border:1px solid var(--line);padding:11px}
 .dash-diag label{display:block;font-size:9px;color:var(--muted)}
 .dash-diag b{font:500 18px "IBM Plex Mono",monospace;display:block;margin-top:5px}
+.plot-tick{font-size:9px;fill:var(--muted);font-family:'IBM Plex Mono',monospace}.plot-axis-label{font-size:10px;fill:var(--muted);font-family:'IBM Plex Sans',sans-serif}.residual-plot{height:auto;min-height:210px}
 .dash-note{padding:11px 13px;margin-top:10px;border:1px solid var(--line);background:var(--bg);font-size:11px;color:var(--muted)}
 .dash-note.warning{border-color:var(--orange);background:color-mix(in srgb,var(--orange) 7%,var(--panel))}
 .dash-note strong{color:var(--orange)}
@@ -249,6 +250,133 @@ function smallLineSvg(values,label){
  const nums=(values||[]).map(Number).filter(Number.isFinite),min=Math.min(0,...nums),max=Math.max(1,...nums);
  return '<svg class="dash-chart" viewBox="0 0 520 160" role="img" aria-label="'+esc(label)+'"><line class="gridline" x1="12" x2="508" y1="35" y2="35"/><line class="gridline" x1="12" x2="508" y1="78" y2="78"/><line class="gridline" x1="12" x2="508" y1="121" y2="121"/><path class="published" d="'+makePath(values,520,160,min,max)+'"/><text x="12" y="153">LAG / ÉCHANTILLON</text><text x="507" y="153" text-anchor="end">'+esc(label)+'</text></svg>';
 }
+
+function pickReplaySeries(container,names,output){
+ if(!container||typeof container!=="object")return null;
+ for(const name of names){
+  const value=container[name];
+  if(Array.isArray(value))return Array.isArray(value[0])?(value[output]||value[0]):value;
+  if(value&&typeof value==="object"){
+   if(output&&Array.isArray(value[output]))return value[output];
+   const arrays=Object.values(value).filter(Array.isArray);
+   if(arrays.length)return arrays[0];
+  }
+ }
+ if(output&&Array.isArray(container[output]))return container[output];
+ return null;
+}
+function buildResidual4plot(d,info,key){
+ const replay=d.rejeu||{},outputs=d.sorties&&d.sorties.length?d.sorties:[info.code||key.toUpperCase()],sections=[];
+ for(let ix=0;ix<outputs.length;ix++){
+  const output=String(outputs[ix]),nested=replay[output]&&typeof replay[output]==="object"?replay[output]:replay;
+  const truth=pickReplaySeries(nested,["vrai","truth","y_vrai","valeur_reelle"],output);
+  const estimate=pickReplaySeries(nested,["publie","published","prediction","pred","soft_sensor","estime"],output);
+  if(!truth||!estimate)continue;
+  const times=Array.isArray(nested.t_h)?nested.t_h:(Array.isArray(replay.t_h)?replay.t_h:[]);
+  const n=Math.min(truth.length,estimate.length),points=[];
+  for(let i=0;i<n;i++){
+   const y=Number(truth[i]),p=Number(estimate[i]);
+   if(!Number.isFinite(y)||!Number.isFinite(p))continue;
+   const suppliedTime=Number(times[i]),time=Number.isFinite(suppliedTime)?suppliedTime:i*Number(d.Ts_min||1)/60;
+   points.push({time:time,value:y-p});
+  }
+  if(points.length>8)sections.push({label:output,points:points});
+ }
+ if(!sections.length)return '<div class="panel"><h2>Diagnostic 4-plot</h2><div class="dash-note warning">Les séries de vérité simulée et d’estimation publiée ne sont pas toutes deux disponibles dans l’archive. Aucun graphique artificiel n’est affiché.</div></div>';
+ const unit=d.unite||info.unit||"sortie";
+ return sections.map(item=>{
+  const values=item.points.map(p=>p.value),stats=residualSummary(values);
+  return '<div class="panel" style="margin-bottom:12px"><h2>4-plot du résidu · '+esc(item.label)+'</h2><p>Résidu = vérité simulée − estimation publiée · exemple pédagogique, graine 0.</p>'+
+   '<div class="dash-diagnostics">'+[['Échantillons',fmt(stats.n,0)],['Moyenne',fmt(stats.mean,4)],['Écart-type',fmt(stats.sd,4)],['Autocorrélation retard 1',fmt(stats.lag1,4)]].map(x=>'<div class="dash-diag"><label>'+x[0]+'</label><b>'+x[1]+'</b></div>').join('')+'</div>'+
+   '<div class="dash-4plots">'+
+   '<div><h3>Séquence : dérive ? variance qui change ?</h3>'+residualTimeSvg(item.points,unit)+'</div>'+
+   '<div><h3>Retard 1 : mémoire du résidu ?</h3>'+residualLagSvg(values)+'</div>'+
+   '<div><h3>Histogramme : centré ? en cloche ?</h3>'+residualHistogramSvg(values,unit)+'</div>'+
+   '<div><h3>Probabilité normale : droite ?</h3>'+residualQQSvg(values,unit)+'</div>'+
+   '</div><div class="dash-note">Diagnostic hors ligne sur le bloc de contrôle ; la vérité simulée n’est pas une entrée disponible en exploitation réelle.</div></div>';
+ }).join('');
+}
+function residualSummary(v){
+ const n=v.length,mean=v.reduce((a,b)=>a+b,0)/n,sd=Math.sqrt(v.reduce((a,b)=>a+(b-mean)*(b-mean),0)/n);
+ const x=v.slice(0,-1),y=v.slice(1),xm=x.reduce((a,b)=>a+b,0)/x.length,ym=y.reduce((a,b)=>a+b,0)/y.length;
+ let num=0,dx=0,dy=0;
+ for(let i=0;i<x.length;i++){const a=x[i]-xm,b=y[i]-ym;num+=a*b;dx+=a*a;dy+=b*b;}
+ return {n:n,mean:mean,sd:sd,lag1:dx&&dy?num/Math.sqrt(dx*dy):0};
+}
+function residualRange(v){
+ let min=Math.min(...v),max=Math.max(...v);
+ if(max-min<1e-10){min-=1;max+=1;}else{const pad=(max-min)*.07;min-=pad;max+=pad;}
+ return [min,max];
+}
+function residualFrame(content,label,xLabel,yLabel){
+ return '<svg class="dash-chart residual-plot" viewBox="0 0 560 280" role="img" aria-label="'+esc(label)+'">'+content+
+ '<text class="plot-axis-label" x="305" y="270" text-anchor="middle">'+esc(xLabel)+'</text>'+
+ '<text class="plot-axis-label" transform="translate(15 135) rotate(-90)" text-anchor="middle">'+esc(yLabel)+'</text></svg>';
+}
+function residualGrid(min,max,L,T,W,H){
+ let out="";
+ for(let i=0;i<=4;i++){
+  const y=T+i*H/4,val=max-i*(max-min)/4;
+  out+='<line class="gridline" x1="'+L+'" x2="'+(L+W)+'" y1="'+y+'" y2="'+y+'"/><text class="plot-tick" x="'+(L-8)+'" y="'+(y+4)+'" text-anchor="end">'+fmt(val,2)+'</text>';
+ }
+ for(let i=0;i<=4;i++){const x=L+i*W/4;out+='<line class="gridline" x1="'+x+'" x2="'+x+'" y1="'+T+'" y2="'+(T+H)+'"/>';}
+ return out;
+}
+function residualTimeSvg(points,unit){
+ const v=points.map(p=>p.value),times=points.map(p=>p.time),ex=residualRange(v),min=ex[0],max=ex[1],tmin=Math.min(...times),tmax=Math.max(...times),L=58,T=18,W=480,H=208;
+ let content=residualGrid(min,max,L,T,W,H),path="",step=Math.max(1,Math.ceil(v.length/650));
+ for(let i=0;i<v.length;i+=step){const x=L+(times[i]-tmin)/Math.max(1e-9,tmax-tmin)*W,y=T+(max-v[i])/(max-min)*H;path+=(path?" L":"M")+x.toFixed(2)+" "+y.toFixed(2);}
+ if((v.length-1)%step!==0){const i=v.length-1,x=L+(times[i]-tmin)/Math.max(1e-9,tmax-tmin)*W,y=T+(max-v[i])/(max-min)*H;path+=" L"+x.toFixed(2)+" "+y.toFixed(2);}
+ const y0=T+max/(max-min)*H;
+ if(y0>=T&&y0<=T+H)content+='<line x1="'+L+'" x2="'+(L+W)+'" y1="'+y0+'" y2="'+y0+'" stroke="var(--orange)" stroke-width="1.2"/>';
+ content+='<path d="'+path+'" fill="none" stroke="var(--blue)" stroke-width="1.5"/><text class="plot-tick" x="'+L+'" y="244">'+fmt(tmin,1)+'</text><text class="plot-tick" x="'+(L+W)+'" y="244" text-anchor="end">'+fmt(tmax,1)+'</text>';
+ return residualFrame(content,"Résidu selon le temps","Temps (h)","Résidu ("+unit+")");
+}
+function residualLagSvg(v){
+ const ex=residualRange(v),min=ex[0],max=ex[1],L=58,T=18,W=480,H=208,step=Math.max(1,Math.ceil(v.length/600));
+ let content=residualGrid(min,max,L,T,W,H);
+ for(let i=0;i<v.length-1;i+=step){const x=L+(v[i]-min)/(max-min)*W,y=T+(max-v[i+1])/(max-min)*H;content+='<circle cx="'+x.toFixed(2)+'" cy="'+y.toFixed(2)+'" r="2" fill="var(--blue)" opacity=".48"/>';}
+ const zx=L+(0-min)/(max-min)*W,zy=T+(max-0)/(max-min)*H;
+ if(zx>=L&&zx<=L+W)content+='<line x1="'+zx+'" x2="'+zx+'" y1="'+T+'" y2="'+(T+H)+'" stroke="var(--muted)"/>';
+ if(zy>=T&&zy<=T+H)content+='<line x1="'+L+'" x2="'+(L+W)+'" y1="'+zy+'" y2="'+zy+'" stroke="var(--muted)"/>';
+ return residualFrame(content,"Résidu retard 1","e(k)","e(k+1)");
+}
+function residualHistogramSvg(v,unit){
+ const lo=Math.min(...v),hi=Math.max(...v),span=hi-lo||1,bins=32,width=span/bins,counts=Array(bins).fill(0);
+ for(const x of v){const i=Math.min(bins-1,Math.max(0,Math.floor((x-lo)/width)));counts[i]++;}
+ const mean=v.reduce((a,b)=>a+b,0)/v.length,sd=Math.sqrt(v.reduce((a,b)=>a+(b-mean)*(b-mean),0)/v.length);
+ const normal=counts.map((_,i)=>{const x=lo+(i+.5)*width;return sd>1e-12?Math.exp(-.5*((x-mean)/sd)**2)/(sd*Math.sqrt(2*Math.PI))*v.length*width:0;});
+ const ymax=Math.max(1,...counts,...normal)*1.08,L=58,T=18,W=480,H=208,bw=W/bins;
+ let content="";
+ for(let i=0;i<=4;i++){const y=T+i*H/4,val=ymax*(1-i/4);content+='<line class="gridline" x1="'+L+'" x2="'+(L+W)+'" y1="'+y+'" y2="'+y+'"/><text class="plot-tick" x="'+(L-8)+'" y="'+(y+4)+'" text-anchor="end">'+fmt(val,0)+'</text>';}
+ for(let i=0;i<bins;i++){const bh=counts[i]/ymax*H;content+='<rect x="'+(L+i*bw+.5)+'" y="'+(T+H-bh)+'" width="'+Math.max(1,bw-1)+'" height="'+bh+'" fill="var(--blue)" opacity=".78"/>';}
+ let line="";
+ for(let i=0;i<bins;i++){const x=L+(i+.5)*bw,y=T+H-normal[i]/ymax*H;line+=(line?" L":"M")+x.toFixed(2)+" "+y.toFixed(2);}
+ content+='<path d="'+line+'" fill="none" stroke="var(--orange)" stroke-width="2"/><text class="plot-tick" x="'+L+'" y="244">'+fmt(lo,2)+'</text><text class="plot-tick" x="'+(L+W)+'" y="244" text-anchor="end">'+fmt(hi,2)+'</text>';
+ return residualFrame(content,"Histogramme des résidus","Résidu ("+unit+")","Effectif");
+}
+function inverseNormal(p){
+ p=Math.min(1-1e-12,Math.max(1e-12,p));
+ const a=[-39.6968302866538,220.946098424521,-275.928510446969,138.357751867269,-30.6647980661472,2.50662827745924];
+ const b=[-54.4760987982241,161.585836858041,-155.698979859887,66.8013118877197,-13.2806815528857];
+ const c=[-.00778489400243029,-.322396458041136,-2.40075827716184,-2.54973253934373,4.37466414146497,2.93816398269878];
+ const d=[.00778469570904146,.32246712907004,2.445134137143,3.75440866190742];
+ if(p<.02425){const q=Math.sqrt(-2*Math.log(p));return (((((c[0]*q+c[1])*q+c[2])*q+c[3])*q+c[4])*q+c[5])/((((d[0]*q+d[1])*q+d[2])*q+d[3])*q+1);}
+ if(p>1-.02425){const q=Math.sqrt(-2*Math.log(1-p));return -(((((c[0]*q+c[1])*q+c[2])*q+c[3])*q+c[4])*q+c[5])/((((d[0]*q+d[1])*q+d[2])*q+d[3])*q+1);}
+ const q=p-.5,r=q*q;return (((((a[0]*r+a[1])*r+a[2])*r+a[3])*r+a[4])*r+a[5])*q/(((((b[0]*r+b[1])*r+b[2])*r+b[3])*r+b[4])*r+1);
+}
+function residualQQSvg(v,unit){
+ const sorted=v.slice().sort((a,b)=>a-b),n=sorted.length,step=Math.max(1,Math.ceil(n/450)),pts=[];
+ let sx=0,sy=0,sxx=0,sxy=0,count=0;
+ for(let i=0;i<n;i+=step){const x=inverseNormal((i+.5)/n),y=sorted[i];pts.push([x,y]);sx+=x;sy+=y;sxx+=x*x;sxy+=x*y;count++;}
+ const den=count*sxx-sx*sx,slope=den?(count*sxy-sx*sy)/den:1,intercept=(sy-slope*sx)/Math.max(1,count),ye=residualRange(sorted);
+ const xmin=-3.4,xmax=3.4,ymin=ye[0],ymax=ye[1],L=58,T=18,W=480,H=208,mx=x=>L+(x-xmin)/(xmax-xmin)*W,my=y=>T+(ymax-y)/(ymax-ymin)*H;
+ let content=residualGrid(ymin,ymax,L,T,W,H);
+ content+='<line x1="'+mx(xmin)+'" y1="'+my(intercept+slope*xmin)+'" x2="'+mx(xmax)+'" y2="'+my(intercept+slope*xmax)+'" stroke="var(--orange)" stroke-width="1.7"/>';
+ for(const p of pts)content+='<circle cx="'+mx(p[0]).toFixed(2)+'" cy="'+my(p[1]).toFixed(2)+'" r="2" fill="var(--blue)" opacity=".65"/>';
+ return residualFrame(content,"Diagramme de probabilité normale","Quantiles théoriques","Quantiles observés ("+unit+")");
+}
+
 function processDiagram(key){
  const commonStart='<svg class="dash-chart" viewBox="0 0 620 230" role="img" aria-label="Schéma conceptuel du procédé"><path class="gridline" d="M20 190H600"/>';
  let body="";
@@ -348,8 +476,7 @@ function buildUnitView(key){
  c='<div class="panel"><div class="dash-chart-controls"><div><h2>Comparaison des modèles</h2><p>Métriques du bloc de contrôle de l’archive.</p></div><label>Indicateur <select data-model-metric="'+key+'">'+chartOptions(key)+'</select></label></div><div class="model-bars" data-model-bars="'+key+'"></div></div><div class="panel" style="margin-top:12px"><h2>Tableau comparatif</h2>'+modelTable(key,d)+'</div>';
  out+='<section class="dash-panel" data-unit-panel="models">'+c+'</section>';
 
- const diagCharts=[["φee · autocorrélation résidu",diag.phi_ee||[]],["φue · entrée / résidu",diag.phi_ue||[]],["φu²e",diag.phi_u2e||[]],["φu²e²",diag.phi_u2e2||[]]];
- c='<div class="panel"><h2>Diagnostic 4-plot</h2><div class="dash-diagnostics">'+[['Autocorrélation lag 1',fmt(diag.autocorrelation_lag1,4)],['Dérive moyenne',fmt(diag.derive_moyenne,4)],['Asymétrie',fmt(diag.asymetrie,3)],['Kurtosis excès',fmt(diag.kurtosis_exces,3)]].map(x=>'<div class="dash-diag"><label>'+x[0]+'</label><b>'+x[1]+'</b></div>').join('')+'</div><div class="dash-4plots">'+diagCharts.map(x=>'<div><h3>'+x[0]+'</h3>'+smallLineSvg(x[1],x[0])+'</div>').join('')+'</div><div class="dash-note">Une structure résiduelle persistante peut révéler une dynamique non modélisée.</div></div>';
+ c=buildResidual4plot(d,info,key);
  out+='<section class="dash-panel" data-unit-panel="diagnostics">'+c+'</section>';
 
  const calRows=[["Moyenne résidu",fmt(cal.moyenne_residu,5)],["Écart-type résidu",fmt(cal.ecart_residu,5)],["Centre d’estimation",fmt(cal.centre_estimation,5)],["Pente de l’écart",fmt(cal.pente_ecart,6)],["Seuil CUSUM h",fmt(cal.h_cusum,3)],["Référence CUSUM k",fmt(cal.k_cusum,3)],["Seuil z",fmt(cal.z_max,3)]];

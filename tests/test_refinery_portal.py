@@ -31,6 +31,12 @@ def test_portal_embeds_four_unit_reference_dashboards_and_ron(tmp_path: Path):
     assert 'data-view="sulfur"' in html
     assert 'data-view="c4"' in html
     assert "À AMÉLIORER · 686 FAUSSES ALARMES" in html
+    assert "Séquence : dérive ? variance qui change ?" in html
+    assert "Retard 1 : mémoire du résidu ?" in html
+    assert "Histogramme : centré ? en cloche ?" in html
+    assert "Probabilité normale : droite ?" in html
+    assert "function residualQQSvg" in html
+    assert "φee · autocorrélation résidu" not in html
     assert html.count('id="themeBtn"') == 1
 
 

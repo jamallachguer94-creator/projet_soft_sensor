@@ -1,3 +1,4 @@
+import base64
 from pathlib import Path
 
 from ronx.dashboard import write_dashboard
@@ -5,6 +6,8 @@ from ronx.dashboard import write_dashboard
 
 def test_dashboard_embeds_data_and_exposes_main_sections(tmp_path: Path):
     destination = tmp_path / "dashboard.html"
+    diagnostic = tmp_path / "diagnostic_4plot.png"
+    diagnostic.write_bytes(base64.b64decode("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+a1WQAAAAASUVORK5CYII="))
     write_dashboard(destination, {"seed": 107094}, [{"index": 0, "ron_estimate": 98.1}])
 
     html = destination.read_text(encoding="utf-8")
@@ -23,6 +26,8 @@ def test_dashboard_embeds_data_and_exposes_main_sections(tmp_path: Path):
     assert "modelComparisonChart" in html
     assert "MLP locaux + agrégation floue" in html
     assert "diagnostic_4plot.png" in html
+    assert 'src="data:image/png;base64,' in html
+    assert 'data-source="diagnostic_4plot.png"' in html
     assert "0.98013" in html
     assert "prefers-reduced-motion:reduce" in html
     assert "Mode sombre" in html
