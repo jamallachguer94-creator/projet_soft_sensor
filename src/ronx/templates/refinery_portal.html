@@ -1043,7 +1043,7 @@ function buildUnitView(key){
 
 function teacher4PlotPanel(key,d){
  const plots=PORTAL.teacher4Plots||{},src=plots[key];
- if(!src)return '<div class="panel"><h2>4-plot original du professeur</h2><div class="dash-note warning">Le PNG original est absent. Ajoute teacher_4plot_'+(key==="sulfur"?"sulfur":key)+'.png dans resultats/graine_0/figures/ ou src/ronx/data/teacher_4plots/ puis reconstruis le portail. Aucun tracé du rejeu ne sera présenté à sa place.</div></div>';
+ if(!src)return '<div class="panel"><h2>Visualisation du procédé · '+esc((meta[key]||{}).title||key)+'</h2>'+processDiagram(key)+'<div class="dash-note">Le 4-plot original du professeur n’est pas disponible dans cette installation. Ce schéma pédagogique animé présente le procédé sans se faire passer pour un diagnostic statistique ni remplacer les données manquantes.</div></div>';
  const config={
   nox:{title:"Cheminées de raffinerie (NOx)",caption:"MLP 18-11-1 · figure originale du professeur · graine 0"},
   sulfur:{title:"Récupération du soufre (H₂S / SO₂)",caption:"Empilement de 10 MLP (moyenne) · figure originale du professeur"},
@@ -1122,7 +1122,7 @@ function c4ModelsPanel(d){
 }
 function c4DiagnosticPanel(d){
  const q=d.diagnostic||{},summary=[["Autocorrélation lag 1",fmt(q.autocorrelation_lag1,5)],["Dérive moyenne",fmt(q.derive_moyenne,5)],["Asymétrie",fmt(q.asymetrie,4)],["Kurtosis excédentaire",fmt(q.kurtosis_exces,3)]];
- const image=PORTAL.teacher4Plots?.c4?'<img class="teacher-4plot-image" src="'+PORTAL.teacher4Plots.c4+'" alt="4-plot original C4 du professeur, NARX, bloc de contrôle, graine 0">':'<div class="dash-note warning">Le PNG original du professeur manque : ajoute teacher_4plot_c4.png dans src/ronx/data/teacher_4plots/ puis reconstruis le portail.</div>';
+ const image=PORTAL.teacher4Plots?.c4?'<img class="teacher-4plot-image" src="'+PORTAL.teacher4Plots.c4+'" alt="4-plot original C4 du professeur, NARX, bloc de contrôle, graine 0">':processDiagram("c4")+'<div class="dash-note">Le PNG original du professeur n’est pas présent. Le schéma du procédé reste visible ; aucun diagnostic statistique fictif n’est affiché.</div>';
  return '<div class="panel"><div class="title"><h2>4-plot original · bloc de contrôle</h2><small>Graine 0 · n = 1 134</small></div>'+image+'<div class="dash-note">Figure issue de l’archive pédagogique. Elle correspond au bloc de contrôle final, et non au rejeu de supervision de 800 échantillons.</div></div>'+
  '<div class="dash-grid"><div class="panel"><h2>Indicateurs des résidus du contrôle</h2><div class="dash-diagnostics">'+summary.map(x=>'<div class="dash-diag"><label>'+x[0]+'</label><b>'+x[1]+'</b></div>').join('')+'</div><div class="dash-note warning">Autocorrélation retard 1 = 0,79328 et kurtosis excédentaire = 61,337 : les résidus ne sont pas assimilables à un bruit blanc normal.</div></div>'+
  '<div class="panel"><h2>Diagnostic secondaire · rejeu supervision</h2><p>Fenêtre distincte : 800 points, 0–80 h.</p>'+buildResidual4plot(d,meta.c4,"c4")+'</div></div>';
