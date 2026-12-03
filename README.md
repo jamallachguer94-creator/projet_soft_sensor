@@ -73,7 +73,9 @@ Puis ouvrir `results/refinery_intelligence/index.html`. Protocole, résultats et
 ## TP
 
 Le dossier `tp/` contient `mon_softsensor.py` (les fonctions du TP), le simulateur, le test d'autocorrection, les critères fixés à l'avance (`criteres.py`), le notebook exécuté et ses résultats.
-Le rapport est dans `rapport/` : `python rapport/generer_rapport.py` réécrit `rapport.tex` à partir des résultats, puis compiler avec `pdflatex` (deux fois).
+Innovation : `cd tp && python innovation_capteurs.py` compare un, deux et trois thermocouples par réacteur avec un vote médian (résultats dans `innovation_capteurs.json`).
+
+Le rapport est dans `rapport/` : `python rapport/generer_rapport.py` réécrit `rapport.tex` à partir des résultats, puis compiler avec `pdflatex` (deux fois). Ses figures sont déjà versionnées ; pour les refaire : `python rapport/figures.py` et `python rapport/schemas.py` (ce dernier demande Playwright et Google Chrome). La capture de l'interface (`figures/interface.png`) est faite à la main.
 
 ```powershell
 cd tp

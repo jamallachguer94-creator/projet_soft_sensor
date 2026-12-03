@@ -2,21 +2,95 @@
 \usepackage[utf8]{inputenc}
 \usepackage[T1]{fontenc}
 \usepackage[french]{babel}
-\usepackage{lmodern,geometry,graphicx,booktabs,array,float,caption,hyperref}
-\geometry{margin=2cm}
-\captionsetup{font=small,labelfont=bf}
-\setlength{\parskip}{3pt}
-\setlength{\intextsep}{6pt}
-\hypersetup{hidelinks}
+\usepackage{charter}
+\usepackage[scaled=0.92]{helvet}
+\usepackage[a4paper,margin=2cm,top=2.2cm,headheight=15pt]{geometry}
+\usepackage{microtype,graphicx,booktabs,array,tabularx,float,caption,enumitem,needspace,fancyhdr,lastpage,titlesec}
+\usepackage[table]{xcolor}
+\usepackage[most]{tcolorbox}
+\usepackage{tocloft}
+\setlength{\cftbeforesecskip}{0pt}\renewcommand{\cftsecfont}{\sffamily}\renewcommand{\cftsecpagefont}{\sffamily}
+\usepackage{hyperref}
+\definecolor{encre}{HTML}{14283C}
+\definecolor{accent}{HTML}{B4531A}
+\definecolor{fond}{HTML}{E9EEF4}
+\definecolor{gris}{HTML}{62707E}
+\definecolor{vert}{HTML}{0B6B4F}
+\definecolor{rouge}{HTML}{A8261C}
+\hypersetup{colorlinks=true,linkcolor=encre,urlcolor=accent,pdftitle={Capteurs logiciels pour une raffinerie}}
+\captionsetup{font={small},labelfont={bf,sf,color=encre},textfont={color=gris},skip=4pt}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt plus 1pt}
+\setlength{\intextsep}{7pt plus 2pt}
+\setlist{nosep,leftmargin=1.4em}
+\renewcommand{\arraystretch}{1.15}
+\titleformat{\section}{\sffamily\bfseries\Large\color{encre}}{\thesection}{0.7em}{}[{\color{accent}\titlerule[1.2pt]}]
+\titleformat{\subsection}{\sffamily\bfseries\large\color{encre}}{\thesubsection}{0.6em}{}
+\titlespacing*{\section}{0pt}{12pt plus 3pt}{6pt}
+\titlespacing*{\subsection}{0pt}{8pt plus 2pt}{3pt}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\sffamily\footnotesize\color{gris}Capteurs logiciels pour une raffinerie}
+\fancyhead[R]{\sffamily\footnotesize\color{gris}ENSAM Casablanca, M1 MIT}
+\fancyfoot[C]{\sffamily\footnotesize\color{gris}\thepage\ / \pageref{LastPage}}
+\renewcommand{\headrulewidth}{0.4pt}
+\newcommand{\titre}[1]{{\leavevmode\sffamily\bfseries\color{encre}#1}}
+\newcommand{\ok}[1]{\textbf{\textcolor{vert}{#1}}}
+\newcommand{\ko}[1]{\textbf{\textcolor{rouge}{#1}}}
+\newtcolorbox{qbox}[1]{enhanced,breakable,colback=fond!55,colframe=fond!55,boxrule=0pt,arc=0pt,
+  borderline west={2.5pt}{0pt}{encre},left=9pt,right=8pt,top=4pt,bottom=4pt,before upper={\textbf{\sffamily\color{encre}#1.}\ }}
+\newtcolorbox{okbox}{enhanced,colback=vert!6,colframe=vert!6,boxrule=0pt,arc=0pt,borderline west={2.5pt}{0pt}{vert},left=9pt,top=3pt,bottom=3pt}
+\newtcolorbox{kobox}{enhanced,colback=rouge!6,colframe=rouge!6,boxrule=0pt,arc=0pt,borderline west={2.5pt}{0pt}{rouge},left=9pt,top=3pt,bottom=3pt}
 \begin{document}
 
-\begin{center}
-{\large ENSAM Casablanca -- Master 1 MIT -- Module Smart Sensors}\\[2pt]
-{Année universitaire 2026/2027 -- Pr.~Youness Ghazi}\\[12pt]
-{\LARGE\bfseries Capteurs logiciels pour quatre mesures d'une raffinerie}\\[10pt]
-Lbah Soulaimane (26519546) \quad Jamal Lachguer (26519647) \quad Oujakka Miloud (26519751)\\[4pt]
-Code : \url{https://github.com/jamallachguer94-creator/projet_soft_sensor} (branche \texttt{refinery-intelligence-dev})
-\end{center}
+\thispagestyle{empty}
+\begin{tcolorbox}[enhanced,colback=encre,colframe=encre,arc=0pt,boxrule=0pt,left=16pt,right=16pt,top=18pt,bottom=18pt]
+\sffamily\color{white}
+{\small ENSAM Casablanca \hfill Master 1 MIT, module Smart Sensors}\\[22pt]
+{\fontsize{27}{32}\selectfont\bfseries Capteurs logiciels\\pour une raffinerie}\\[10pt]
+{\large NOx, indice d'octane, soufre et butane estimés à partir de mesures simples}
+\end{tcolorbox}
+\vspace{8pt}
+\begin{minipage}[t]{0.55\linewidth}
+{\sffamily\bfseries\color{encre}Réalisé par}\\[3pt]
+\begin{tabular}{@{}ll}
+Lbah Soulaimane & 26519546 \\
+Jamal Lachguer & 26519647 \\
+Oujakka Miloud & 26519751 \\
+\end{tabular}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.40\linewidth}
+{\sffamily\bfseries\color{encre}Encadrant}\\[3pt]
+Pr.~Youness Ghazi\\[8pt]
+{\sffamily\bfseries\color{encre}Année universitaire}\\[3pt]
+2026/2027
+\end{minipage}
+
+\vspace{14pt}
+{\sffamily\bfseries\large\color{encre}Résultats en un coup d'\oe il}\\[4pt]
+{\small\renewcommand{\arraystretch}{1.25}
+\begin{tabularx}{\linewidth}{lXccc}\toprule
+\rowcolor{fond} \titre{Sortie} & \titre{Modèle retenu} & \titre{R} & \titre{RMSE / maximum} & \titre{Verdict} \\ \midrule
+NOx & MLP (16) & 0{,}997 & 5{,}76 {\scriptsize\color{gris}/ 15{,}00} & \ok{validé} \\
+RON & MLP (13) & 0{,}988 & 0{,}190 {\scriptsize\color{gris}/ 0{,}45} & \ok{validé} \\
+H$_2$S & MLP (5) & 0{,}915 & 0{,}137 {\scriptsize\color{gris}/ 0{,}08} & \ko{non validé} \\
+SO$_2$ & MLP (8) & 0{,}934 & 0{,}074 {\scriptsize\color{gris}/ 0{,}08} & \ok{validé} \\
+C4 & NARX (8) & 0{,}937 & 0{,}063 {\scriptsize\color{gris}/ 0{,}12} & \ok{validé} \\
+\bottomrule\end{tabularx}}
+
+\vspace{8pt}
+\begin{qbox}{Notre innovation}
+Trois thermocouples par réacteur et un vote médian sur le powerforming (section~\ref{sec:inno}) : un
+thermocouple en panne n'arrête plus l'estimation du RON et la perturbe beaucoup moins.
+\end{qbox}
+
+\vspace{6pt}
+{\sffamily\bfseries\large\color{encre}Sommaire}\par\vspace{2pt}
+{\small\setcounter{tocdepth}{1}\makeatletter\@starttoc{toc}\makeatother}
+\vfill
+{\footnotesize\color{gris}Données simulées avec le simulateur du cours. Code :
+\url{https://github.com/jamallachguer94-creator/projet_soft_sensor} (branche \texttt{refinery-intelligence-dev}).}
+\newpage
 
 \section{Le problème et notre démarche}
 Une raffinerie a quatre mesures importantes faites par des analyseurs chers, lents ou fragiles. Un
@@ -33,15 +107,22 @@ validation, contrôle), estimation, validation puis mise en service. Deux règle
 Les résultats détaillés sont ceux du numéro 26519546 (choisi avant les calculs).
 Les deux autres numéros du groupe servent de contrôle de robustesse (section~\ref{sec:robustesse}).
 \begin{table}[H]\centering\small
+\caption{Données simulées pour le numéro 26519546.}
 \begin{tabular}{llcccc}\toprule
-Contexte & Sortie & Entrées & $T_s$ & Échantillons & Codes $-9999$ \\ \midrule
+\rowcolor{fond} \titre{Contexte} & \titre{Sortie} & \titre{Entrées} & \titre{$T_s$} & \titre{Échantillons} & \titre{Codes $-9999$} \\ \midrule
 Cheminées & NOx & 18 & 60 min & 4300 & 106 \\
 Powerforming & RON & 6 & 3 min & 8000 & 123 \\
 Récupération du soufre & H$_2$S, SO$_2$ & 5 & 1 min & 8000 & 13 \\
 Débutaniseur & C4 & 9 & 6 min & 4000 & 68 \\
 \bottomrule\end{tabular}
-\caption{Données simulées pour le numéro 26519546.}
 \end{table}
+\begin{figure}[H]\centering\sffamily\footnotesize
+\begin{minipage}{0.49\linewidth}\includegraphics[width=\linewidth]{figures/schema_nox}\\\centering Cheminées (NOx)\end{minipage}\hfill
+\begin{minipage}{0.49\linewidth}\includegraphics[width=\linewidth]{figures/schema_ron}\\\centering Powerforming (RON)\end{minipage}\\[8pt]
+\begin{minipage}{0.49\linewidth}\includegraphics[width=\linewidth]{figures/schema_sulfur}\\\centering Récupération du soufre (H$_2$S, SO$_2$)\end{minipage}\hfill
+\begin{minipage}{0.49\linewidth}\includegraphics[width=\linewidth]{figures/schema_c4}\\\centering Débutaniseur (C4)\end{minipage}
+\caption{Schémas simplifiés des quatre procédés : en vert les variables d'entrée, en orange ce que l'on estime.}
+\end{figure}
 
 \section{Phase 0 : critères fixés à l'avance}
 Nous avons écrit les critères dans \texttt{tp/criteres.py} avant de lancer les calculs sur nos numéros.
@@ -49,27 +130,27 @@ Les seuils de R, RMSE, gain et biais reprennent ceux du tutoriel du cours. Le ra
 tolérance de l'essai en échelon sont nos propres choix. Nous avions déjà fait des essais sur d'autres
 graines pendant la mise au point.
 \begin{table}[H]\centering\small
+\caption{Critères d'acceptation, fixés avant les calculs sur nos numéros.}
 \begin{tabular}{lcccl}\toprule
-Sortie & R min & RMSE max & Gain min & Référence à battre \\ \midrule
+\rowcolor{fond} \titre{Sortie} & \titre{R min} & \titre{RMSE max} & \titre{Gain min} & \titre{Référence à battre} \\ \midrule
 NOx & 0{,}90 & 15{,}00 mg/Nm$^3$ & 1{,}05 & linéaire \\
 RON & 0{,}90 & 0{,}45 points & 1{,}05 & linéaire \\
 H$_2$S & 0{,}90 & 0{,}08 \% mol & 1{,}05 & linéaire \\
 SO$_2$ & 0{,}90 & 0{,}08 \% mol & 1{,}05 & linéaire \\
 C4 & 0{,}90 & 0{,}12 \% mol & 1{,}20 & analyseur seul \\
 \bottomrule\end{tabular}
-\caption{Critères d'acceptation, fixés avant les calculs sur nos numéros.}
 \end{table}
 En plus, pour toutes les sorties : $|$biais$|$ inférieur à 0{,}2 fois l'écart-type de la sortie, et à
 l'essai en échelon un gain du modèle de même signe que celui du procédé, entre 0{,}5 et 1{,}5 fois sa
-valeur. Pour H$_2$S, au moins 70~\% des pics doivent être vus.
-
-Pourquoi ces choix : le NOx et le RON remplacent un analyseur arrêté ; pour le soufre, les experts
-regardent surtout les pics ; le capteur C4 doit faire nettement mieux que d'attendre l'analyseur.
-
-\paragraph{Q0 : peut-on utiliser les sorties passées ?}
-NOx et RON : non, car le capteur doit marcher quand l'analyseur est en maintenance. SRU : non pour la
-même raison (les gaz acides abîment l'analyseur). C4 : oui pour compenser le retard, car l'analyseur
-fonctionne ; mais ce modèle ne peut pas servir de secours pendant une longue panne.
+valeur. Pour H$_2$S, au moins 70~\% des pics doivent être vus. Le NOx et le RON remplacent un analyseur
+arrêté ; pour le soufre, les experts regardent surtout les pics ; le capteur C4 doit faire nettement mieux
+que d'attendre l'analyseur.
+\begin{qbox}{Q0}
+Peut-on utiliser les sorties passées ? NOx et RON : non, car le capteur doit marcher quand
+l'analyseur est en maintenance. SRU : non pour la même raison (les gaz acides abîment l'analyseur). C4 : oui
+pour compenser le retard, car l'analyseur fonctionne ; mais ce modèle ne peut pas servir de secours pendant
+une longue panne.
+\end{qbox}
 
 \section{Phase 1 : nettoyage}
 Les codes $-9999$ sont remplacés par des valeurs vides. Les valeurs aberrantes sont cherchées avec un
@@ -77,16 +158,17 @@ filtre de Hampel sur une fenêtre glissante de 41 points (seuil 6), et les trous
 interpolés. Ce nettoyage est fait après coup sur tout l'historique : il utilise aussi des points futurs,
 donc il n'est pas utilisable tel quel en temps réel.
 \begin{table}[H]\centering\small
+\caption{Comparaison des détecteurs sur la sortie du débutaniseur.}
 \begin{tabular}{lccc}\toprule
-Détecteur & Points signalés & Vrais outliers trouvés & Points d'incidents réels effacés \\ \midrule
+\rowcolor{fond} \titre{Détecteur} & \titre{Points signalés} & \titre{Vrais outliers trouvés} & \titre{Incidents réels effacés} \\ \midrule
 3 $\sigma$ & 39 & 12/12 & 11/193 \\
 Hampel & 163 & 12/12 & 34/193 \\
 \bottomrule\end{tabular}
-\caption{Comparaison des détecteurs sur la sortie du débutaniseur.}
 \end{table}
-\paragraph{Q1.} Les deux détecteurs trouvent les mêmes vrais outliers, mais Hampel (ici calculé sur
+\begin{qbox}{Q1} Les deux détecteurs trouvent les mêmes vrais outliers, mais Hampel (ici calculé sur
 toute la série) efface plus de points qui sont de vrais incidents. D'après le livre (§3.3), l'algorithme
 ne fait que proposer : la décision finale revient à une personne, avec les experts du site.
+\end{qbox}
 
 \section{Phase 2 : régresseurs et découpage}
 Nous avons pris les retards du livre : aucun retard pour le NOx (modèle statique), retards 1 à 3 pour le
@@ -94,74 +176,78 @@ RON, retards 0, 5, 7 et 9 pour le soufre, 0, 4 et 8 pour le C4. Les deux tempér
 débutaniseur, presque identiques, sont remplacées par leur moyenne \texttt{x67}. Pour le C4, l'analyseur
 publie avec environ 6 échantillons de retard : la cible est donc la mesure décalée de 6 échantillons.
 \begin{table}[H]\centering\small
+\caption{Taille des trois blocs, dans l'ordre du temps.}
 \begin{tabular}{lccc}\toprule
-Sortie & Apprentissage & Validation & Contrôle (noté) \\ \midrule
+\rowcolor{fond} \titre{Sortie} & \titre{Apprentissage} & \titre{Validation} & \titre{Contrôle (noté)} \\ \midrule
 NOx & 1882 & 836 & 1471 \\
 RON & 3926 & 1177 & 2773 \\
 H$_2$S & 2958 & 986 & 3816 \\
 SO$_2$ & 2958 & 986 & 3859 \\
 C4 & 1921 & 756 & 1153 \\
 \bottomrule\end{tabular}
-\caption{Taille des trois blocs, dans l'ordre du temps.}
 \end{table}\begin{figure}[H]\centering
-\includegraphics[width=0.92\linewidth]{figures/correlations.png}
+\includegraphics[width=0.92\linewidth]{figures/correlations}
 \caption{Les 10 régresseurs les plus corrélés à la sortie (SRU : H$_2$S).}
 \end{figure}
-\paragraph{Q2.} Pour le C4, c'est cohérent : \texttt{x67} aux retards 4 et 8 est le mieux corrélé. Pour le
+\begin{qbox}{Q2} Pour le C4, c'est cohérent : \texttt{x67} aux retards 4 et 8 est le mieux corrélé. Pour le
 H$_2$S, les retards 5 à 9 de \texttt{AIR\_MEA\_2} ressortent, mais cet air est réglé par une boucle à
 partir de l'analyseur : la corrélation vient en partie de cette boucle et pas d'une cause. \texttt{AIR\_MEA}
 a une corrélation très faible alors que l'excès d'air agit fortement sur le H$_2$S. La corrélation ne
 mesure qu'un lien linéaire entre deux variables : elle manque un effet exponentiel qui dépend du rapport
 air/gaz.
+\end{qbox}
 
 \section{Phase 3 : estimation}
 Pour chaque sortie, nous avons essayé le modèle linéaire (moindres carrés) et des réseaux MLP à une
 couche (tangente hyperbolique, arrêt anticipé), avec 5, le nombre du livre et 16 neurones. Le modèle
 retenu est celui qui a la plus petite erreur sur la \textbf{validation}, par rapport à la sortie mesurée.
 \begin{table}[H]\centering\small
-\begin{tabular}{lp{0.82\linewidth}}\toprule
-Sortie & RMSE sur la validation (en gras : modèle retenu) \\ \midrule
-NOx & linéaire : 16{,}413, MLP (5) : 9{,}222, MLP (11) : 9{,}453, \textbf{MLP (16) : 8{,}693} \\
-RON & linéaire : 0{,}5936, MLP (5) : 0{,}3882, \textbf{MLP (13) : 0{,}3763}, MLP (16) : 0{,}3891, 2 MLP flous : 0{,}4653 \\
-H$_2$S & linéaire : 0{,}0503, \textbf{MLP (5) : 0{,}0470}, MLP (8) : 0{,}0479, MLP (16) : 0{,}0542 \\
-SO$_2$ & linéaire : 0{,}0346, MLP (5) : 0{,}0288, \textbf{MLP (8) : 0{,}0270}, MLP (16) : 0{,}0293 \\
-C4 & \textbf{NARX (8) : 0{,}0646}, linéaire : 0{,}0895, MLP (5) : 0{,}0726, MLP (8) : 0{,}0840, MLP (16) : 0{,}0907 \\
-\bottomrule\end{tabular}
 \caption{Choix du modèle sur le bloc de validation.}
+\begin{tabular}{l>{\raggedright\arraybackslash}p{0.84\linewidth}}\toprule
+\rowcolor{fond} \titre{Sortie} & \titre{RMSE sur la validation (en couleur : modèle retenu)} \\ \midrule
+NOx & linéaire : 16{,}413 \quad MLP (5) : 9{,}222 \quad MLP (11) : 9{,}453 \quad \textbf{\textcolor{accent}{MLP (16) : 8{,}693}} \\
+RON & linéaire : 0{,}5936 \quad MLP (5) : 0{,}3882 \quad \textbf{\textcolor{accent}{MLP (13) : 0{,}3763}} \quad MLP (16) : 0{,}3891 \quad 2 MLP flous : 0{,}4653 \\
+H$_2$S & linéaire : 0{,}0503 \quad \textbf{\textcolor{accent}{MLP (5) : 0{,}0470}} \quad MLP (8) : 0{,}0479 \quad MLP (16) : 0{,}0542 \\
+SO$_2$ & linéaire : 0{,}0346 \quad MLP (5) : 0{,}0288 \quad \textbf{\textcolor{accent}{MLP (8) : 0{,}0270}} \quad MLP (16) : 0{,}0293 \\
+C4 & \textbf{\textcolor{accent}{NARX (8) : 0{,}0646}} \quad linéaire : 0{,}0895 \quad MLP (5) : 0{,}0726 \quad MLP (8) : 0{,}0840 \quad MLP (16) : 0{,}0907 \\
+\bottomrule\end{tabular}
 \end{table}
-\paragraph{Q3.} Sur le contrôle, le gain du modèle retenu par rapport au linéaire est le plus grand pour
+\begin{qbox}{Q3} Sur le contrôle, le gain du modèle retenu par rapport au linéaire est le plus grand pour
 le RON (0{,}603 $\to$ 0{,}190) et le NOx (16{,}14 $\to$ 5{,}76 mg/Nm$^3$) :
 ces procédés ne sont pas linéaires (seuils sur le NOx, effet courbe de la température sur le RON). Il est
 plus petit pour le H$_2$S, le SO$_2$ et surtout le C4 (linéaire sans sortie passée : 0{,}0764,
 MLP du livre sans sortie passée : 0{,}0667). Pour le C4, la composition de la charge n'est pas
 mesurée : aucun modèle ne peut retrouver son effet avec ces entrées seules.
+\end{qbox}
 \begin{table}[H]\centering\small
+\caption{Q4 : un MLP global contre deux MLP locaux.}
 \begin{tabular}{lcc}\toprule
-Structure (RON) & RMSE totale & RMSE en transition \\ \midrule
+\rowcolor{fond} \titre{Structure (RON)} & \titre{RMSE totale} & \titre{RMSE en transition} \\ \midrule
 MLP global & 0{,}191 & 0{,}163 \\
 Commutation franche & 0{,}202 & 0{,}228 \\
 Agrégation floue & 0{,}200 & 0{,}208 \\
 \bottomrule\end{tabular}
-\caption{Q4 : un MLP global contre deux MLP locaux.}
 \end{table}
-\paragraph{Q4.} Nous ne retrouvons pas le gain du livre : le MLP global a la plus petite erreur, au total
+\begin{qbox}{Q4} Nous ne retrouvons pas le gain du livre : le MLP global a la plus petite erreur, au total
 comme en transition. Chaque MLP local n'apprend que sur une partie des données (2083 et 1843 points),
 et un seul réseau suffit ici à représenter les deux points de fonctionnement. Avec les deux autres
 numéros, le MLP global reste meilleur au total (0{,}288 contre 0{,}485 ; 0{,}289 contre 0{,}306), mais en transition le résultat dépend du jeu.
+\end{qbox}
 \begin{table}[H]\centering\small
+\caption{Q5 : analyseur seul, NMA et NARX sur le bloc de contrôle.}
 \begin{tabular}{lccc}\toprule
-Option (C4) & R & RMSE & MAE \\ \midrule
+\rowcolor{fond} \titre{Option (C4)} & \titre{R} & \titre{RMSE} & \titre{MAE} \\ \midrule
 Analyseur seul & 0{,}907 & 0{,}0786 & 0{,}0549 \\
 NMA & 0{,}932 & 0{,}0667 & 0{,}0505 \\
 NARX & 0{,}937 & 0{,}0634 & 0{,}0444 \\
 \bottomrule\end{tabular}
-\caption{Q5 : analyseur seul, NMA et NARX sur le bloc de contrôle.}
 \end{table}
-\paragraph{Q5.} L'analyseur seul ne coûte rien de plus : un capteur logiciel qui ne fait pas mieux que lui
+\begin{qbox}{Q5} L'analyseur seul ne coûte rien de plus : un capteur logiciel qui ne fait pas mieux que lui
 est inutile, c'est donc la vraie référence. Le NARX est le meilleur ici car il utilise les dernières
 valeurs publiées. Mais si l'analyseur tombe en panne longtemps, ces entrées disparaissent. Pour surveiller
 l'analyseur, un NARX recopie aussi ses erreurs : un biais de l'analyseur entre dans l'estimation et l'écart
 entre les deux reste petit.
+\end{qbox}
 
 \section{Phase 4 : validation sur le bloc de contrôle}
 \subsection{Un point important sur la notation}\label{sec:notation}
@@ -174,152 +260,89 @@ qui est la plus honnête. Cette correction a été faite après avoir vu le cont
 modèle ni aucun critère, et elle rend le résultat moins bon. La validation, elle, reste calculée sur la
 mesure nettoyée : les pics effacés n'ont donc pas non plus servi à apprendre.
 \begin{table}[H]\centering\small
-\begin{tabular}{llccccc}\toprule
-Sortie & Modèle retenu & R & RMSE & RMSE réf. & Gain & Verdict \\ \midrule
-NOx & MLP (16) & 0{,}997 & 5{,}76 & 16{,}14 & 2{,}80 & validé \\
-RON & MLP (13) & 0{,}988 & 0{,}190 & 0{,}603 & 3{,}17 & validé \\
-H$_2$S & MLP (5) & 0{,}915 & 0{,}137 & 0{,}165 & 1{,}20 & \textbf{non validé} \\
-SO$_2$ & MLP (8) & 0{,}934 & 0{,}074 & 0{,}102 & 1{,}38 & validé \\
-C4 & NARX (8) & 0{,}937 & 0{,}063 & 0{,}079 & 1{,}24 & validé \\
-\bottomrule\end{tabular}
 \caption{Performances sur le bloc de contrôle (comparaison à la valeur vraie du simulateur).}
+\begin{tabular}{llccccc}\toprule
+\rowcolor{fond} \titre{Sortie} & \titre{Modèle retenu} & \titre{R} & \titre{RMSE} & \titre{RMSE réf.} & \titre{Gain} & \titre{Verdict} \\ \midrule
+NOx & MLP (16) & 0{,}997 & 5{,}76 & 16{,}14 & 2{,}80 & \ok{validé} \\
+RON & MLP (13) & 0{,}988 & 0{,}190 & 0{,}603 & 3{,}17 & \ok{validé} \\
+H$_2$S & MLP (5) & 0{,}915 & 0{,}137 & 0{,}165 & 1{,}20 & \ko{non validé} \\
+SO$_2$ & MLP (8) & 0{,}934 & 0{,}074 & 0{,}102 & 1{,}38 & \ok{validé} \\
+C4 & NARX (8) & 0{,}937 & 0{,}063 & 0{,}079 & 1{,}24 & \ok{validé} \\
+\bottomrule\end{tabular}
+\end{table}\begin{table}[H]\centering\footnotesize\setlength{\tabcolsep}{4pt}
+\caption{Tous les critères d'un coup d'\oe il (entre parenthèses : l'exigence ; en rouge : non respecté).}
+\begin{tabular}{lccccc}\toprule
+\rowcolor{fond} \titre{Critère} & \titre{NOx} & \titre{RON} & \titre{H$_2$S} & \titre{SO$_2$} & \titre{C4} \\ \midrule
+R & 0{,}997 {\scriptsize\color{gris}($\geq$ 0{,}9)} & 0{,}988 {\scriptsize\color{gris}($\geq$ 0{,}9)} & 0{,}915 {\scriptsize\color{gris}($\geq$ 0{,}9)} & 0{,}934 {\scriptsize\color{gris}($\geq$ 0{,}9)} & 0{,}937 {\scriptsize\color{gris}($\geq$ 0{,}9)} \\
+RMSE & 5{,}76 {\scriptsize\color{gris}($\leq$ 15{,}0)} & 0{,}190 {\scriptsize\color{gris}($\leq$ 0{,}45)} & \ko{0{,}137} {\scriptsize\color{gris}($\leq$ 0{,}08)} & 0{,}074 {\scriptsize\color{gris}($\leq$ 0{,}08)} & 0{,}063 {\scriptsize\color{gris}($\leq$ 0{,}12)} \\
+Gain & 2{,}80 {\scriptsize\color{gris}($\geq$ 1{,}05)} & 3{,}17 {\scriptsize\color{gris}($\geq$ 1{,}05)} & 1{,}20 {\scriptsize\color{gris}($\geq$ 1{,}05)} & 1{,}38 {\scriptsize\color{gris}($\geq$ 1{,}05)} & 1{,}24 {\scriptsize\color{gris}($\geq$ 1{,}2)} \\
+$|$biais$|$/écart-type & 0{,}045 {\scriptsize\color{gris}($\leq$ 0{,}2)} & 0{,}051 {\scriptsize\color{gris}($\leq$ 0{,}2)} & 0{,}044 {\scriptsize\color{gris}($\leq$ 0{,}2)} & 0{,}036 {\scriptsize\color{gris}($\leq$ 0{,}2)} & 0{,}028 {\scriptsize\color{gris}($\leq$ 0{,}2)} \\
+Échelon modèle/réel & 1{,}08 {\scriptsize\color{gris}(0{,}5 à 1{,}5)} & 1{,}04 {\scriptsize\color{gris}(0{,}5 à 1{,}5)} & 1{,}03 {\scriptsize\color{gris}(0{,}5 à 1{,}5)} & 0{,}968 {\scriptsize\color{gris}(0{,}5 à 1{,}5)} & 1{,}20 {\scriptsize\color{gris}(0{,}5 à 1{,}5)} \\
+Rappel des pics & -- & -- & 0{,}963 {\scriptsize\color{gris}($\geq$ 0{,}7)} & -- & -- \\
+\bottomrule\end{tabular}
 \end{table}
 
 \subsection{NOx}
+\begin{figure}[H]\centering
+\includegraphics[width=0.84\linewidth]{figures/suivi_nox}\\[1pt]
+\includegraphics[width=0.84\linewidth]{figures/4plot_nox}
+\caption{NOx : suivi au début du contrôle (en haut) et 4-plot du résidu, vrai moins estimé (en bas).}
+\end{figure}
 Modèle retenu sur la validation : \textbf{MLP (16)}. Sur le contrôle : R $=$ 0{,}997, RMSE $=$ 5{,}76 mg/Nm$^3$, biais $=$ 2{,}739.
-\begin{figure}[H]\centering
-\includegraphics[width=0.74\linewidth]{figures/suivi_nox.png}
-\caption{NOx : valeur vraie, modèle linéaire et modèle retenu (début du contrôle).}
-\end{figure}
-\begin{figure}[H]\centering
-\includegraphics[width=0.7\linewidth]{figures/4plot_nox.png}
-\caption{NOx : 4-plot du résidu (vrai moins estimé).}
-\end{figure}
 Le suivi est bon. Le résidu est à peu près centré (petit biais), mais il n'est pas blanc : le nuage au retard 1 est allongé. Le simulateur du NOx est statique ; comme les débits changent lentement, une erreur d'approximation du réseau se répète d'une heure à la suivante.
-\textbf{Essai en échelon} (+10 \% sur les 18 débits, modèle MLP (16)) : le procédé change de 63{,}047 et le modèle de 68{,}002 (rapport 1{,}08).
-Autocorrélation du résidu aux retards 1, 5 et 20 : 0{,}86 ; 0{,}62 ; 0{,}24.
-\begin{table}[H]\centering\small
-\begin{tabular}{lccc}\toprule
-Critère & Valeur & Exigence & Respecté \\ \midrule
-R & 0{,}997 & $\geq$ 0{,}9 & oui \\
-RMSE & 5{,}758 & $\leq$ 15{,}0 & oui \\
-gain vs linéaire & 2{,}803 & $\geq$ 1{,}05 & oui \\
-$|$biais$|$/écart-type & 0{,}045 & $\leq$ 0{,}2 & oui \\
-échelon modèle/réel & 1{,}079 & entre 0,5 et 1,5 & oui \\
-\bottomrule\end{tabular}
-\caption{Critères pour NOx.}
-\end{table}
-\textbf{Verdict :} les critères sont respectés. Un essai sur site est possible en parallèle de l'analyseur, pas à sa place. Avant cela il faut des données réelles, surveiller les points hors du domaine appris et recaler le modèle régulièrement avec l'analyseur.
+\textbf{Essai en échelon} (+10 \% sur les 18 débits, modèle MLP (16)) : le procédé change de 63{,}047 et le modèle de 68{,}002 (rapport 1{,}08). Autocorrélation du résidu aux retards 1, 5 et 20 : 0{,}86 ; 0{,}62 ; 0{,}24.
+\begin{okbox}\textbf{Verdict :} les critères sont respectés. Un essai sur site est possible en parallèle de l'analyseur, pas à sa place. Avant cela il faut des données réelles, surveiller les points hors du domaine appris et recaler le modèle régulièrement avec l'analyseur.\end{okbox}
 
 \subsection{RON}
-Modèle retenu sur la validation : \textbf{MLP (13)}. Sur le contrôle : R $=$ 0{,}988, RMSE $=$ 0{,}190 points, biais $=$ -0{,}0599.
 \begin{figure}[H]\centering
-\includegraphics[width=0.74\linewidth]{figures/suivi_ron.png}
-\caption{RON : valeur vraie, modèle linéaire et modèle retenu (début du contrôle).}
+\includegraphics[width=0.84\linewidth]{figures/suivi_ron}\\[1pt]
+\includegraphics[width=0.84\linewidth]{figures/4plot_ron}
+\caption{RON : suivi au début du contrôle (en haut) et 4-plot du résidu, vrai moins estimé (en bas).}
 \end{figure}
-\begin{figure}[H]\centering
-\includegraphics[width=0.7\linewidth]{figures/4plot_ron.png}
-\caption{RON : 4-plot du résidu (vrai moins estimé).}
-\end{figure}
+Modèle retenu sur la validation : \textbf{MLP (13)}. Sur le contrôle : R $=$ 0{,}988, RMSE $=$ 0{,}190 points, biais $=$ $-$0{,}0599.
 Le réseau suit les changements de point de fonctionnement, alors que le linéaire garde un écart. Le résidu a quelques grandes valeurs isolées et des périodes plus agitées ; ses queues s'écartent de la loi normale. L'activité du catalyseur n'est pas mesurée.
-\textbf{Essai en échelon} (+4 °C sur les 4 réacteurs, modèle MLP (13)) : le procédé change de 0{,}689 et le modèle de 0{,}719 (rapport 1{,}04).
-Autocorrélation du résidu aux retards 1, 5 et 20 : 0{,}89 ; 0{,}67 ; 0{,}32.
-\begin{table}[H]\centering\small
-\begin{tabular}{lccc}\toprule
-Critère & Valeur & Exigence & Respecté \\ \midrule
-R & 0{,}988 & $\geq$ 0{,}9 & oui \\
-RMSE & 0{,}190 & $\leq$ 0{,}45 & oui \\
-gain vs linéaire & 3{,}175 & $\geq$ 1{,}05 & oui \\
-$|$biais$|$/écart-type & 0{,}051 & $\leq$ 0{,}2 & oui \\
-échelon modèle/réel & 1{,}045 & entre 0,5 et 1,5 & oui \\
-\bottomrule\end{tabular}
-\caption{Critères pour RON.}
-\end{table}
-\textbf{Verdict :} les critères sont respectés. Avant un essai sur site : vérifier le comportement pendant les régénérations du catalyseur et prévoir un recalage dans le temps.
+\textbf{Essai en échelon} (+4 °C sur les 4 réacteurs, modèle MLP (13)) : le procédé change de 0{,}689 et le modèle de 0{,}719 (rapport 1{,}04). Autocorrélation du résidu aux retards 1, 5 et 20 : 0{,}89 ; 0{,}67 ; 0{,}32.
+\begin{okbox}\textbf{Verdict :} les critères sont respectés. Avant un essai sur site : vérifier le comportement pendant les régénérations du catalyseur et prévoir un recalage dans le temps.\end{okbox}
 
 \subsection{H$_2$S}
+\begin{figure}[H]\centering
+\includegraphics[width=0.84\linewidth]{figures/suivi_h2s}\\[1pt]
+\includegraphics[width=0.84\linewidth]{figures/4plot_h2s}
+\caption{H$_2$S : suivi au début du contrôle (en haut) et 4-plot du résidu, vrai moins estimé (en bas).}
+\end{figure}
 Modèle retenu sur la validation : \textbf{MLP (5)}. Sur le contrôle : R $=$ 0{,}915, RMSE $=$ 0{,}137 \% mol, biais $=$ 0{,}0132.
-\begin{figure}[H]\centering
-\includegraphics[width=0.74\linewidth]{figures/suivi_h2s.png}
-\caption{H$_2$S : valeur vraie, modèle linéaire et modèle retenu (début du contrôle).}
-\end{figure}
-\begin{figure}[H]\centering
-\includegraphics[width=0.7\linewidth]{figures/4plot_h2s.png}
-\caption{H$_2$S : 4-plot du résidu (vrai moins estimé).}
-\end{figure}
 Le résidu est faible la plupart du temps mais très grand pendant les pics : leur hauteur est mal estimée. Le modèle voit pourtant 96~\% des instants de pic (linéaire : 86~\%).
-\textbf{Essai en échelon} (+3 \% sur l'air MEA, modèle MLP (5)) : le procédé change de -0{,}176 et le modèle de -0{,}181 (rapport 1{,}03).
-Autocorrélation du résidu aux retards 1, 5 et 20 : 0{,}90 ; 0{,}63 ; 0{,}04.
-\begin{table}[H]\centering\small
-\begin{tabular}{lccc}\toprule
-Critère & Valeur & Exigence & Respecté \\ \midrule
-R & 0{,}915 & $\geq$ 0{,}9 & oui \\
-RMSE & 0{,}137 & $\leq$ 0{,}08 & \textbf{non} \\
-gain vs linéaire & 1{,}198 & $\geq$ 1{,}05 & oui \\
-$|$biais$|$/écart-type & 0{,}044 & $\leq$ 0{,}2 & oui \\
-échelon modèle/réel & 1{,}026 & entre 0,5 et 1,5 & oui \\
-rappel des pics & 0{,}963 & $\geq$ 0{,}7 & oui \\
-\bottomrule\end{tabular}
-\caption{Critères pour H$_2$S.}
-\end{table}
-\textbf{Verdict :} \textbf{non validé} : la RMSE (0{,}137) dépasse 0{,}08. La cause probable est le nettoyage, qui retire des pics de la mesure (section \ref{sec:notation}). Amélioration à tester sur la validation : ne pas appliquer le filtre de Hampel à la sortie du soufre, puis refaire l'apprentissage et juger sur de nouvelles données. Pas d'essai sur site dans l'état actuel.
+\textbf{Essai en échelon} (+3 \% sur l'air MEA, modèle MLP (5)) : le procédé change de $-$0{,}176 et le modèle de $-$0{,}181 (rapport 1{,}03). Autocorrélation du résidu aux retards 1, 5 et 20 : 0{,}90 ; 0{,}63 ; 0{,}04.
+\begin{kobox}\textbf{Verdict :} \textbf{non validé} : la RMSE (0{,}137) dépasse 0{,}08. La cause probable est le nettoyage, qui retire des pics de la mesure (section \ref{sec:notation}). Amélioration à tester sur la validation : ne pas appliquer le filtre de Hampel à la sortie du soufre, puis refaire l'apprentissage et juger sur de nouvelles données. Pas d'essai sur site dans l'état actuel.\end{kobox}
 
 \subsection{SO$_2$}
+\begin{figure}[H]\centering
+\includegraphics[width=0.84\linewidth]{figures/suivi_so2}\\[1pt]
+\includegraphics[width=0.84\linewidth]{figures/4plot_so2}
+\caption{SO$_2$ : suivi au début du contrôle (en haut) et 4-plot du résidu, vrai moins estimé (en bas).}
+\end{figure}
 Modèle retenu sur la validation : \textbf{MLP (8)}. Sur le contrôle : R $=$ 0{,}934, RMSE $=$ 0{,}074 \% mol, biais $=$ 0{,}0068.
-\begin{figure}[H]\centering
-\includegraphics[width=0.74\linewidth]{figures/suivi_so2.png}
-\caption{SO$_2$ : valeur vraie, modèle linéaire et modèle retenu (début du contrôle).}
-\end{figure}
-\begin{figure}[H]\centering
-\includegraphics[width=0.7\linewidth]{figures/4plot_so2.png}
-\caption{SO$_2$ : 4-plot du résidu (vrai moins estimé).}
-\end{figure}
 Le comportement est proche de celui du H$_2$S. Là aussi des pics sont absents de la mesure nettoyée : 111 instants du contrôle.
-\textbf{Essai en échelon} (+3 \% sur l'air MEA, modèle MLP (8)) : le procédé change de 0{,}117 et le modèle de 0{,}113 (rapport 0{,}97).
-Autocorrélation du résidu aux retards 1, 5 et 20 : 0{,}89 ; 0{,}62 ; 0{,}04.
-\begin{table}[H]\centering\small
-\begin{tabular}{lccc}\toprule
-Critère & Valeur & Exigence & Respecté \\ \midrule
-R & 0{,}934 & $\geq$ 0{,}9 & oui \\
-RMSE & 0{,}074 & $\leq$ 0{,}08 & oui \\
-gain vs linéaire & 1{,}377 & $\geq$ 1{,}05 & oui \\
-$|$biais$|$/écart-type & 0{,}036 & $\leq$ 0{,}2 & oui \\
-échelon modèle/réel & 0{,}968 & entre 0,5 et 1,5 & oui \\
-\bottomrule\end{tabular}
-\caption{Critères pour SO$_2$.}
-\end{table}
-\textbf{Verdict :} les critères sont respectés mais la marge sur la RMSE est faible (0{,}074 pour 0{,}08 au plus). Avant un essai, il faut traiter le même problème de nettoyage que pour le H$_2$S.
+\textbf{Essai en échelon} (+3 \% sur l'air MEA, modèle MLP (8)) : le procédé change de 0{,}117 et le modèle de 0{,}113 (rapport 0{,}97). Autocorrélation du résidu aux retards 1, 5 et 20 : 0{,}89 ; 0{,}62 ; 0{,}04.
+\begin{okbox}\textbf{Verdict :} les critères sont respectés mais la marge sur la RMSE est faible (0{,}074 pour 0{,}08 au plus). Avant un essai, il faut traiter le même problème de nettoyage que pour le H$_2$S.\end{okbox}
 
 \subsection{C4}
+\begin{figure}[H]\centering
+\includegraphics[width=0.84\linewidth]{figures/suivi_c4}\\[1pt]
+\includegraphics[width=0.84\linewidth]{figures/4plot_c4}
+\caption{C4 : suivi au début du contrôle (en haut) et 4-plot du résidu, vrai moins estimé (en bas).}
+\end{figure}
 Modèle retenu sur la validation : \textbf{NARX (8)}. Sur le contrôle : R $=$ 0{,}937, RMSE $=$ 0{,}063 \% mol, biais $=$ 0{,}0051.
-\begin{figure}[H]\centering
-\includegraphics[width=0.74\linewidth]{figures/suivi_c4.png}
-\caption{C4 : valeur vraie, modèle linéaire et modèle retenu (début du contrôle).}
-\end{figure}
-\begin{figure}[H]\centering
-\includegraphics[width=0.7\linewidth]{figures/4plot_c4.png}
-\caption{C4 : 4-plot du résidu (vrai moins estimé).}
-\end{figure}
 Le modèle suit la tendance mais sous-estime les grandes montées. L'essai en échelon est fait sur le modèle sans sortie passée, car un NARX a besoin de mesures d'analyseur.
-\textbf{Essai en échelon} (+2 °C en pied (le plateau 6 suit : +1,1 °C), modèle MLP (5)) : le procédé change de -0{,}090 et le modèle de -0{,}108 (rapport 1{,}20).
-Autocorrélation du résidu aux retards 1, 5 et 20 : 0{,}84 ; 0{,}56 ; 0{,}32.
-\begin{table}[H]\centering\small
-\begin{tabular}{lccc}\toprule
-Critère & Valeur & Exigence & Respecté \\ \midrule
-R & 0{,}937 & $\geq$ 0{,}9 & oui \\
-RMSE & 0{,}063 & $\leq$ 0{,}12 & oui \\
-gain vs analyseur seul & 1{,}240 & $\geq$ 1{,}2 & oui \\
-$|$biais$|$/écart-type & 0{,}028 & $\leq$ 0{,}2 & oui \\
-échelon modèle/réel & 1{,}198 & entre 0,5 et 1,5 & oui \\
-\bottomrule\end{tabular}
-\caption{Critères pour C4.}
-\end{table}
-\textbf{Verdict :} les critères sont respectés de justesse (gain 1{,}24 pour 1{,}20 au moins). Avec le numéro 26519647, le C4 n'est pas validé (gain 1{,}12). Nous ne proposons pas encore d'essai sur site : il faut d'abord vérifier le gain sur plusieurs périodes.
+\textbf{Essai en échelon} (+2 °C en pied (le plateau 6 suit : +1,1 °C), modèle MLP (5)) : le procédé change de $-$0{,}090 et le modèle de $-$0{,}108 (rapport 1{,}20). Autocorrélation du résidu aux retards 1, 5 et 20 : 0{,}84 ; 0{,}56 ; 0{,}32.
+\begin{okbox}\textbf{Verdict :} les critères sont respectés de justesse (gain 1{,}24 pour 1{,}20 au moins). Avec le numéro 26519647, le C4 n'est pas validé (gain 1{,}12). Nous ne proposons pas encore d'essai sur site : il faut d'abord vérifier le gain sur plusieurs périodes.\end{okbox}
 
-\paragraph{Q6.} Aucun résidu n'est blanc : l'autocorrélation au retard 1 va de 0{,}84 à 0{,}90.
+\begin{qbox}{Q6} Aucun résidu n'est blanc : l'autocorrélation au retard 1 va de
+0{,}84 à 0{,}90.
 Le modèle ne voit pas tout : des variables non mesurées (activité du catalyseur, composition de la charge)
 et une partie de la dynamique. Un R élevé ne suffit pas : le H$_2$S a R $=$ 0{,}91 et échoue quand même sur
 la RMSE.
+\end{qbox}
 
 \section{Phase 5 : mise en service}
 Le capteur logiciel tourne à côté de l'analyseur. Un CUSUM ($k=1$) cumule l'écart normalisé entre les
@@ -327,46 +350,126 @@ deux ; au-delà d'un seuil $h$, on déclare l'analyseur en défaut et on publie 
 logiciel. La moyenne et l'écart-type de l'écart sont calculés sur la validation. Nous testons sur le NOx un
 biais de 5 écarts-types ajouté à l'analyseur.
 \begin{figure}[H]\centering
-\includegraphics[width=0.86\linewidth]{figures/supervision.png}
+\includegraphics[width=0.86\linewidth]{figures/supervision}
 \caption{Après l'alarme, la valeur publiée vient du capteur logiciel.}
-\end{figure}\begin{table}[H]\centering\small
-\begin{tabular}{cccc}\toprule
-$h$ & Délai de détection (h) & Fausse alarme avant la panne & Alarme sans aucune panne \\ \midrule
-5 & 2 & non & oui (à $k=974$) \\
-10 & 5 & non & oui (à $k=1007$) \\
+\end{figure}
+\begin{figure}[H]\centering\footnotesize
+\begin{minipage}[c]{0.65\linewidth}\centering\setlength{\tabcolsep}{3pt}
+\begin{tabular}{cccc}\toprule\rowcolor{fond} \titre{$h$} & \titre{Délai (h)} & \titre{Fausse alarme avant} & \titre{Alarme sans panne} \\ \midrule
+5 & 2 & non & oui ($k=974$) \\
+10 & 5 & non & oui ($k=1007$) \\
 20 & 10 & non & non \\
 40 & 20 & non & non \\
 80 & 40 & non & non \\
 120 & 60 & non & non \\
 200 & 106 & non & non \\
-\bottomrule\end{tabular}
-\caption{Q7 : effet du seuil $h$ (NOx, biais injecté à $k=400$).}
-\end{table}\begin{figure}[H]\centering
-\includegraphics[width=0.58\linewidth]{figures/delai_h.png}
-\caption{Le délai augmente avec $h$.}
+\bottomrule\end{tabular}\end{minipage}\hfill
+\begin{minipage}[c]{0.33\linewidth}\includegraphics[width=\linewidth]{figures/delai_h}\end{minipage}
+\caption{Q7 : effet du seuil $h$ (NOx, biais injecté à $k=400$). Le délai augmente avec $h$.}
 \end{figure}
-\paragraph{Q7.} Un petit $h$ détecte vite mais peut donner une fausse alarme sur un signal sans panne ; un
+\begin{qbox}{Q7} Un petit $h$ détecte vite mais peut donner une fausse alarme sur un signal sans panne ; un
 grand $h$ évite les fausses alarmes mais détecte tard. On ne peut pas gagner sur les deux. Le délai vaut
 ici environ $h/2$ : l'écart normalisé est limité à 3, donc la somme augmente d'environ $3-k=2$ par heure.
 Le résidu seul ne dit pas \emph{qui} se trompe : une dérive du modèle donne le même signal qu'un biais de
 l'analyseur. Il faut une troisième information, par exemple une analyse de laboratoire.
+\end{qbox}
 
-\paragraph{Q8.} Avec 30~\% d'heures perdues ajoutées, il reste 68~\% d'heures valides : le mois
+\begin{qbox}{Q8} Avec 30~\% d'heures perdues ajoutées, il reste
+68~\% d'heures valides : le mois
 n'est pas valide (il faut 80~\%). L'erreur sur la moyenne mensuelle est de 3{,}61~\% sans modèle et de
 0{,}65~\% en complétant les trous avec le capteur logiciel. Sur une vraie usine, il faudrait que ce
 remplacement soit accepté par la réglementation.
+\end{qbox}
 
+\section{Innovation : des capteurs ajoutés et un vote}\label{sec:inno}
+\subsection{Le problème}
+Le capteur logiciel surveille l'analyseur, mais \emph{rien ne surveille les thermocouples} RX1 à RX4 qui
+l'alimentent. Un thermocouple qui dérive fausse le RON estimé sans alerte ; un thermocouple perdu arrête
+l'estimation.
+
+\subsection{Ce que nous avons ajouté}
+Un ou deux thermocouples en plus sur chaque réacteur, et le capteur logiciel reçoit la \textbf{médiane} des
+mesures. Avec trois thermocouples, une mesure fausse est simplement ignorée. Nous n'avons pas inventé une
+nouvelle grandeur physique : le simulateur ne la fournit pas, et il aurait fallu écrire nous-mêmes sa
+relation avec le RON, donc le gain n'aurait rien prouvé. Les capteurs ajoutés mesurent la même température,
+avec le même bruit (0{,}05~\%) et des anomalies tirées indépendamment. Le code est dans
+\texttt{tp/innovation\_capteurs.py} ; le simulateur n'est pas modifié. Le vote tient en quelques lignes
+(une mesure perdue, codée $-9999$, est écartée avant la médiane) :
+{\footnotesize\begin{verbatim}
+def voter(m):
+    """Médiane des mesures valides à chaque instant (n'utilise pas le futur)."""
+    return pd.DataFrame(np.where(m == ms.TAG_INVALIDE, np.nan, m)).median(axis=1).to_numpy()
+\end{verbatim}}
+
+
+\subsection{Choix sur la validation}
+Règle écrite dans le code : sous toute panne simple, l'erreur augmente d'au plus 25~\% et l'estimation reste
+disponible au moins 90~\% du temps. On prend la configuration conforme la moins chère.
+\begin{table}[H]\centering\footnotesize\setlength{\tabcolsep}{4pt}
+\caption{Choix sur la \emph{validation} : toute panne simple (4 types sur 4 réacteurs).}
+\begin{tabular}{lcccc}\toprule
+\rowcolor{fond} \titre{Thermocouples par réacteur} & \titre{Capteurs ajoutés} & \titre{Pire erreur (panne / sain)} & \titre{Disponibilité minimale} & \titre{Règle respectée} \\ \midrule
+1 (actuel) & 0 & $\times$ 2{,}85 & 0~\% & \ko{non} \\
+2 (duplex) & 4 & $\times$ 1{,}81 & 97~\% & \ko{non} \\
+3 (triplex) & 8 & $\times$ 1{,}03 & 100~\% & \ok{oui} \\
+\bottomrule\end{tabular}
+\end{table}
+Deux thermocouples ne suffisent pas : quand les deux ne sont pas d'accord, on ne sait pas lequel croire.
+Seuls \textbf{trois thermocouples} respectent la règle, et c'est le cas pour les trois numéros.
+
+\subsection{Verdict sur le contrôle}
+La panne est placée sur un thermocouple pendant 40~\% du bloc de contrôle.
+\begin{table}[H]\centering\small
+\caption{Verdict sur le \emph{contrôle} : RMSE du RON pendant la panne d'un thermocouple (moyenne sur les 4 réacteurs).}
+\begin{tabular}{lccccc}\toprule
+\rowcolor{fond} \titre{Thermocouples} & \titre{Sans panne} & \titre{Biais +5 °C} & \titre{Dérive} & \titre{Valeur gelée} & \titre{Capteur perdu} \\ \midrule
+1 (actuel) & 0{,}202 & 0{,}417 & 0{,}438 & 0{,}440 & \ko{arrêt} \\
+2 (duplex) & 0{,}207 & 0{,}362 & 0{,}369 & 0{,}268 & 0{,}207 \\
+3 (triplex) & 0{,}201 & 0{,}204 & 0{,}204 & 0{,}200 & 0{,}202 \\
+\bottomrule\end{tabular}
+\end{table}\begin{figure}[H]\centering
+\includegraphics[width=1\linewidth]{figures/innovation}
+\caption{Un thermocouple de RX4 est en biais dans la zone colorée : avec un seul capteur l'estimation se décale, avec le vote elle reste proche du RON vrai.}
+\end{figure}Avec un biais, la RMSE passe de 0{,}417 (un thermocouple) à 0{,}204 (trois). Quand un thermocouple est perdu, l'estimation s'arrêtait ; elle continue maintenant avec une RMSE de 0{,}202.
+\begin{table}[H]\centering\small
+\caption{Innovation sur les trois numéros du groupe (RMSE du RON sur le contrôle).}
+\begin{tabular}{lcccc}\toprule
+\rowcolor{fond} \titre{Numéro} & \titre{Sans panne : 1 TC} & \titre{Sans panne : 3 TC} & \titre{Pire panne : 1 TC} & \titre{Pire panne : 3 TC} \\ \midrule
+26519546 & 0{,}190 & 0{,}193 & 0{,}440 (+ arrêt) & 0{,}204 \\
+26519647 & 0{,}288 & 0{,}308 & 1{,}614 (+ arrêt) & 0{,}547 \\
+26519751 & 0{,}281 & 0{,}255 & 0{,}705 (+ arrêt) & 0{,}303 \\
+\bottomrule\end{tabular}
+\end{table}
+\subsection{Ce que cela n'apporte pas, et son coût}
+\begin{itemize}
+\item \textbf{Aucun gain de précision sans panne} : 0{,}190 avant, 0{,}193 après. L'apport est la tolérance aux pannes.
+\item Avec le numéro 26519647, la RMSE pendant la valeur gelée reste à 0{,}547, au-dessus du critère de 0{,}45 (la même période sans panne donne déjà 0{,}429).
+\item Coût : \textbf{8 thermocouples de plus}, leur câblage et leurs voies d'acquisition. Le calcul d'une médiane est négligeable.
+\item Hypothèse forte : les pannes sont indépendantes. Une cause commune (même doigt de gant, même câble) ou
+deux thermocouples d'un même réacteur en panne en même temps font échouer le vote.
+\end{itemize}
+
+\subsection{Deuxième extension : une interface web}
+L'équipe a aussi développé une interface (\texttt{src/}, un seul fichier HTML) : schémas animés des quatre
+unités, rejeu des séquences, comparaison de modèles et affichage des échecs. Elle utilise un \textbf{autre
+protocole} que ce rapport : ses chiffres ne sont pas ceux des tableaux ci-dessus.
+\begin{figure}[H]\centering
+\includegraphics[width=0.72\linewidth]{figures/interface.png}
+\caption{L'interface web : extrait de la vue générale de l'unité NOx.}
+\end{figure}
+
+\needspace{16\baselineskip}
 \section{Robustesse sur les trois numéros}\label{sec:robustesse}
 \begin{table}[H]\centering\small
+\caption{RMSE de contrôle et validation (oui/non) pour les trois numéros du groupe.}
 \begin{tabular}{lccc}\toprule
-Sortie & 26519546 & 26519647 & 26519751 \\ \midrule
+\rowcolor{fond} \titre{Sortie} & \titre{26519546} & \titre{26519647} & \titre{26519751} \\ \midrule
 NOx & 5{,}76 (oui) & 3{,}20 (oui) & 5{,}21 (oui) \\
 RON & 0{,}190 (oui) & 0{,}288 (oui) & 0{,}281 (oui) \\
 H$_2$S & 0{,}137 (\textbf{non}) & 0{,}082 (\textbf{non}) & 0{,}074 (oui) \\
 SO$_2$ & 0{,}074 (oui) & 0{,}047 (oui) & 0{,}060 (oui) \\
 C4 & 0{,}063 (oui) & 0{,}087 (\textbf{non}) & 0{,}054 (oui) \\
 \bottomrule\end{tabular}
-\caption{RMSE de contrôle et validation (oui/non) pour les trois numéros du groupe.}
 \end{table}
 Le modèle est rechoisi sur la validation pour chaque numéro. Les résultats changent d'un jeu à l'autre :
 un capteur validé sur un seul jeu n'est pas forcément robuste. Le H$_2$S échoue sur 2 jeux sur 3 et le
@@ -379,13 +482,16 @@ C4 sur 1 sur 3.
 \item Les résidus ne sont pas blancs : il reste de l'information non modélisée.
 \item Nous avons essayé peu de tailles de réseau et un seul découpage par jeu.
 \item La supervision n'est testée ici que sur le NOx et sur un biais.
+\item Les capteurs ajoutés sont simulés avec des pannes indépendantes.
 \end{itemize}
 Avec le numéro 26519546, 4 sorties sur 5 respectent les critères. Le NOx et le RON sont les plus
 convaincants. Le H$_2$S n'est pas prêt et le C4 reste fragile. La suite logique est de corriger le
 nettoyage du soufre, puis de juger sur de nouvelles données.
 
-\paragraph{Pour relancer.} Aller dans le dossier \texttt{tp/}, lancer
-\texttt{python -m pytest test\_autocorrection.py}, puis exécuter le notebook avec le numéro voulu. Le dépôt contient aussi une interface web
-d'essai (dossier \texttt{src/}) avec un autre protocole : ses chiffres ne sont pas ceux de ce rapport.
+\paragraph{Pour relancer.}\sloppy Aller dans le dossier \texttt{tp/}, lancer
+\texttt{python -m pytest test\_autocorrection.py}, exécuter le notebook avec le numéro voulu, puis
+\texttt{python innovation\_capteurs.py}.
+Les figures et ce rapport sont produits par \texttt{rapport/schemas.py}, \texttt{rapport/figures.py} puis
+\texttt{rapport/generer\_rapport.py}.
 
 \end{document}
