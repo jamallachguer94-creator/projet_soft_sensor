@@ -381,11 +381,16 @@ function pickReplaySeries(container,names,output,outputIndex=0){
 }
 function buildResidual4plot(d,info,key){
  const replay=d.rejeu||{},outputs=d.sorties&&d.sorties.length?d.sorties:[info.code||key.toUpperCase()],sections=[];
+ const usedSeriesPairs=[];
  for(let ix=0;ix<outputs.length;ix++){
   const output=String(outputs[ix]),nested=replay[output]&&typeof replay[output]==="object"?replay[output]:replay;
   const truth=pickReplaySeries(nested,["vrai","truth","y_vrai","valeur_reelle"],output,ix)||pickReplaySeries(replay,["vrai","truth","y_vrai","valeur_reelle"],output,ix);
   const estimate=pickReplaySeries(nested,["publie","published","prediction","pred","soft_sensor","estime"],output,ix)||pickReplaySeries(replay,["publie","published","prediction","pred","soft_sensor","estime"],output,ix);
   if(!truth||!estimate)continue;
+  // A single-output replay can be reused as the fallback for every declared
+  // output. Do not render that same H2S data again under the SO2 heading.
+  if(usedSeriesPairs.some(pair=>pair.truth===truth&&pair.estimate===estimate))continue;
+  usedSeriesPairs.push({truth:truth,estimate:estimate});
   const times=Array.isArray(nested.t_h)?nested.t_h:(Array.isArray(replay.t_h)?replay.t_h:[]);
   const n=Math.min(truth.length,estimate.length),points=[];
   for(let i=0;i<n;i++){
