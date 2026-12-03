@@ -20,6 +20,11 @@ def chart_assets() -> tuple[str, str]:
             (_TEMPLATES / "charts.css").read_text(encoding="utf-8"))
 
 
+def skin_style() -> str:
+    """Embedded fonts and the common look, applied after each page's own rules."""
+    return "".join((_TEMPLATES / name).read_text(encoding="utf-8") for name in ("fonts.css", "skin.css"))
+
+
 def _load(path: Path):
     if not path.is_file():
         raise FileNotFoundError(f"{path} manquant : lancez d'abord python scripts/run_units.py")
@@ -58,6 +63,7 @@ def build_refinery_portal(output: Path, ron_dashboard: Path, experiments: Path |
     script, style = chart_assets()
     page = (_TEMPLATE.read_text(encoding="utf-8")
             .replace("__CHARTS_CSS__", style)
+            .replace("</style>", skin_style() + "</style>", 1)
             .replace("__CHARTS_JS__", script)
             .replace("__PORTAL_DATA__", payload))
     output.parent.mkdir(parents=True, exist_ok=True)

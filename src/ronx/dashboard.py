@@ -5,7 +5,7 @@ import base64
 import json
 from pathlib import Path
 
-from .refinery_portal import chart_assets
+from .refinery_portal import chart_assets, skin_style
 
 _TEMPLATE = Path(__file__).with_name("templates") / "dashboard.html"
 _REPO_ROOT = Path(__file__).resolve().parents[2]
@@ -52,6 +52,7 @@ def write_dashboard(path: Path, results: dict, sequence: list[dict]) -> None:
     script, style = chart_assets()
     html = (_TEMPLATE.read_text(encoding="utf-8")
             .replace("__CHARTS_CSS__", style)
+            .replace("</style>", skin_style() + "</style>", 1)
             .replace("__CHARTS_JS__", script)
             .replace("__RONX_DATA__", payload))
     # The unified portal embeds this HTML in srcdoc. Inline the PNG so its

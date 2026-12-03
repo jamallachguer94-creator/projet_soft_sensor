@@ -1,7 +1,7 @@
 :root{--c-ours:#257de0;--c-selected:#f47230;--c-ref:#00b894}
 :root[data-theme=dark]{--c-ours:#338ced;--c-selected:#e76624;--c-ref:#00a888}
 .ri-scroll{overflow-x:auto;max-width:100%}
-.ri-svg{display:block;font-family:"IBM Plex Mono",Consolas,monospace}
+.ri-svg{display:block;font-family:"Barlow Semi Condensed","Barlow",sans-serif}
 .ri-svg.fluid{width:100%;height:auto;min-width:640px}
 .ri-grid{stroke:currentColor;opacity:.11;stroke-width:1}
 .ri-zero{stroke:currentColor;opacity:.55;stroke-width:1.2}
@@ -20,6 +20,32 @@
 .ri-legend{display:flex;flex-wrap:wrap;gap:14px;margin:4px 0 8px;font-size:11px}
 .ri-legend span{display:inline-flex;align-items:center;gap:6px}
 .ri-legend i{width:11px;height:11px;display:inline-block}
-.ri-tip{position:fixed;z-index:1000;pointer-events:none;max-width:320px;padding:7px 9px;border:1px solid #59636d;background:#15191d;color:#fff;font:11px/1.45 "IBM Plex Mono",Consolas,monospace;border-radius:2px;box-shadow:0 6px 18px #0004}
+.ri-tip{position:fixed;z-index:1000;pointer-events:none;max-width:320px;padding:7px 9px;border:1px solid #59636d;background:#15191d;color:#fff;font:11px/1.45 "Barlow Semi Condensed","Barlow",sans-serif;border-radius:2px;box-shadow:0 6px 18px #0004}
 .ri-tip[hidden]{display:none}
 .ri-empty{font-size:12px;opacity:.7}
+/* Synoptique de procédé : un écran de conduite, sombre dans les deux thèmes. */
+.mm-scroll{overflow-x:auto;border-radius:14px;background:radial-gradient(120% 90% at 50% 0%,#1b2530 0%,#10161d 70%)}
+.mm{display:block;width:100%;height:auto;min-width:760px;font-family:"Barlow","Segoe UI",Arial,sans-serif}
+.mm-body{stroke:#8a9db1;stroke-width:1.2}
+.mm-tray{fill:none;stroke:#93a7bb;stroke-width:1;opacity:.55}
+.mm-pipe{fill:none;stroke-width:5;stroke-linecap:round;stroke-linejoin:round}
+.mm-pipe.feed{stroke:#2f6fae}.mm-pipe.gas{stroke:#a9592f}.mm-pipe.product{stroke:#1d8a6e}
+.mm-pipe.signal{stroke:#77889a;stroke-width:1.2;stroke-dasharray:4 4}
+.mm-flow{fill:none;stroke:#dbeafe;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1 15;opacity:.75}
+.mm.playing .mm-flow{animation:mm-move .8s linear infinite}
+@keyframes mm-move{to{stroke-dashoffset:-32}}
+.mm-flame{fill:#f59e45;opacity:.85}
+.mm-smoke{fill:#8a9db1;opacity:.25}
+.mm-name{fill:#c3cfdb;font-size:11px;font-weight:500;paint-order:stroke;stroke:#10161d;stroke-width:3px}
+.mm-tag rect{fill:#0b1015;stroke:#334252}
+.mm-tag.estimate rect{stroke:#f47230;stroke-width:1.8}
+.mm-tag.analyser rect{stroke:#8fa3b8}
+.mm-label{fill:#93a4b5;font-size:10px}
+.mm-value{fill:#7ee0c3;font:500 15px "Barlow Semi Condensed","Barlow",sans-serif}
+.mm-tag.estimate .mm-value{fill:#ffb08a}.mm-tag.analyser .mm-value{fill:#e8eef5}
+.mm-unit{fill:#6f8091;font-size:9.5px}
+.mm-track{fill:#0b1015;stroke:#26323f}
+.mm-bar{fill:#3d86cf}.mm-bar.gas{fill:#cf7a45}
+/* Guide en mots simples (toutes les unités) */
+.ri-guide-bot{width:48px;height:48px;flex:0 0 48px;display:grid;place-items:center;border-radius:14px;background:color-mix(in srgb,#2a78d6 14%,transparent)}
+@media(prefers-reduced-motion:reduce){.mm.playing .mm-flow{animation:none}}

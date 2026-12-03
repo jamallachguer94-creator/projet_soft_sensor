@@ -1,0 +1,132 @@
+/* Habillage commun au portail et à RON-X : un pupitre de conduite.
+   Fond neutre, feuilles à filet fin sans ombre, mesures séparées par des traits, couleur réservée aux procédés et aux états. */
+:root,:root[data-theme=light]{--bg:#e6e9ed;--panel:#fcfdfe;--panel2:#fcfdfe;--p:#fcfdfe;--p2:#fcfdfe;--tile:#eef1f4;--line:#cdd4dc;--grid:#dfe4ea;--text:#0f1a24;--t:#0f1a24;--muted:#52606e;--m:#52606e;--blue:#1668bd;--b:#1668bd;--c:#1668bd;--soft:#e4eefa;--green:#05735a;--g:#05735a;--orange:#b84e12;--a:#b84e12;--r:#b3261e}
+:root[data-theme=dark]{--bg:#0b1015;--panel:#141b22;--panel2:#141b22;--p:#141b22;--p2:#141b22;--tile:#1b242d;--line:#28343f;--grid:#232e38;--text:#e8eef3;--t:#e8eef3;--muted:#91a0ae;--m:#91a0ae;--blue:#5aa5ee;--b:#5aa5ee;--c:#5aa5ee;--soft:#17293b;--green:#46c9a2;--g:#46c9a2;--orange:#f38b52;--a:#f38b52;--r:#f2857d}
+body{font-family:"Barlow","Segoe UI",Arial,sans-serif;font-size:15px;font-variant-numeric:tabular-nums}
+button,select,input,.ri-svg,.ri-tip,.mm,code,.mono{font-family:"Barlow","Segoe UI",Arial,sans-serif}
+code,pre,code.block{font-family:Consolas,"Cascadia Mono",monospace}
+h1,h2,h3,.head h1,.brand strong,.ov-title h1{font-family:"Barlow Semi Condensed","Barlow","Segoe UI",sans-serif;font-weight:600;letter-spacing:0;text-wrap:balance}
+.kpi strong,.val,.herov,.point b,.sensor b,.cov b,.guardian-score,.ov-number strong,.metric b,.statusrow b,.ov-row b,.n,td{font-family:"Barlow Semi Condensed","Barlow","Segoe UI",sans-serif;font-variant-numeric:tabular-nums;letter-spacing:0}
+:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+
+/* Feuilles */
+.card,.panel,.panneau,.process-story,.heromain,.unit-head,.hero-copy,.hero-visual,.ron-shell .card{background:var(--panel);border:1px solid var(--line);border-left-width:1px;border-left-color:var(--line);border-radius:14px;box-shadow:none}
+.panel,.card,.panneau,.process-story{padding:18px 20px}
+.panel h2,.title h2,.panneau h2,.story-head h2{font-size:19px;margin-top:0}
+.title small,.title div small{font-size:12.5px}
+
+/* Bandeaux de mesures : une seule feuille, des traits entre les valeurs */
+.kpis,.grid.kpis,.ov-kpis,.grid.three,#sensorCards{gap:0;background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.kpis>*,.grid.kpis>*,.ov-kpis>*,.grid.three>*,#sensorCards>*{border:0;border-radius:0;background:transparent;box-shadow:0 0 0 .5px var(--line);margin:0;padding:15px 18px}
+#sensorCards:empty,.kpis:empty{display:none}
+.kpi label,.kt,.point label,.sensor label,.metric label{color:var(--muted);font-size:13px}
+.kpi strong,.val{display:block;font-size:30px;font-weight:600;line-height:1.1;margin:5px 0 2px}
+.kpi.bad{background:color-mix(in srgb,var(--orange) 9%,transparent);border:0}
+.points,.sensorgrid,.ov-points{gap:0;border-radius:10px;overflow:hidden;background:var(--tile)}
+.points>*,.sensorgrid>*,.ov-points>*,.ov-points .kpi{background:transparent;border:0;border-radius:0;box-shadow:0 0 0 .5px var(--line);padding:10px 14px}
+.point b,.sensor b,.ov-points .kpi strong{font-size:21px;font-weight:600}
+.coverage{gap:22px}.cov{background:transparent;border:0;padding:2px 0}.cov b{font-size:30px}.bar{height:6px;border-radius:6px}
+
+/* États : liste à voyants */
+.status,.ov-status{gap:0;align-content:stretch;background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden;padding:0}
+.status>.statusrow,.ov-status>.ov-row{flex:1}
+.statusrow,.ov-row{background:transparent;border:0;border-bottom:1px solid var(--line);border-radius:0;box-shadow:none;padding:12px 18px;min-height:46px}
+.statusrow:last-child,.ov-row:last-child{border-bottom:0}
+.statusrow span,.ov-row span{font-size:13.5px}.statusrow b,.ov-row b{font-size:16px;font-weight:600}
+.ov-row b.good::before,.ov-row b.warn::before,.statusrow b.good::before,.statusrow b.warn::before{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;background:currentColor;margin-right:8px}
+.statusrow b.good,.statusrow b.warn{background:transparent;border:0}
+span.status{display:inline-block;background:transparent}
+
+/* Navigation : onglets soulignés, sélecteur d'unité en segments */
+header,.unit-subnav,.ron-subnav,aside{background:var(--panel);backdrop-filter:none}
+header nav{background:var(--tile);border-radius:12px;padding:4px;gap:2px;flex:0 1 auto;margin-right:auto}
+header nav button{border:1px solid transparent;border-radius:9px;background:transparent;color:var(--muted);padding:7px 13px;font:500 14px "Barlow",sans-serif}
+header nav button.active{background:var(--panel);color:var(--text);border-color:var(--line)}
+header nav button .code{font-family:"Barlow Semi Condensed",sans-serif;font-weight:600;color:var(--blue)}
+.unit-subnav,.ron-subnav{gap:2px;border-bottom:1px solid var(--line)}
+.unit-subnav button,.ron-subnav button,.nav button{border:0;border-bottom:3px solid transparent;border-radius:0;background:transparent;color:var(--muted);padding:0 11px;align-self:stretch;font:500 13.5px "Barlow",sans-serif}
+.unit-subnav button:hover,.ron-subnav button:hover,.nav button:hover{color:var(--text);border-color:transparent transparent var(--line)}
+.unit-subnav button.active,.ron-subnav button.active,.nav button.active{background:transparent;color:var(--text);border-color:transparent transparent var(--blue);font-weight:600}
+.nav button{align-self:center;min-height:44px}
+.tool,.btn,.select,.controls button,.controls select,.switch button,select{border-radius:8px;font-size:13.5px}
+.tool,.btn,.controls button{border:1px solid var(--line);background:var(--panel);color:var(--text);padding:7px 14px}
+.btn:hover,.controls button:hover,.tool:hover{border-color:var(--muted)}
+.btn.primary,#playBtn,#ovPlay,#replayPlay{background:var(--blue);border-color:var(--blue);color:#fff}
+:root[data-theme=dark] .btn.primary,:root[data-theme=dark] #playBtn,:root[data-theme=dark] #ovPlay,:root[data-theme=dark] #replayPlay{color:#07131f}
+.switch{background:var(--tile);border-radius:10px;padding:3px;gap:2px}.switch button{border:0;background:transparent;color:var(--muted);padding:6px 16px}.switch button.active{background:var(--panel);color:var(--text)}
+input[type=range]{accent-color:var(--blue)}
+.pill,.tag{border-radius:7px;font:500 12.5px "Barlow",sans-serif;letter-spacing:0;text-transform:none}
+.crumb{font-size:13px;text-transform:none;letter-spacing:0;font-family:"Barlow",sans-serif}
+
+/* Titres de page */
+.head h1{font-size:clamp(28px,3.2vw,36px)}.head p{font-size:14.5px}
+.unit-head{background:transparent;border:0;padding:4px 2px 2px}.unit-head h1{font-size:clamp(26px,3vw,34px)}
+.eyebrow{display:none}
+
+/* Notes */
+.note,.notice{border-radius:10px;border:0;background:var(--tile);padding:12px 16px;font-size:13.5px;color:var(--muted)}
+.note b{color:var(--text)}
+.note.warning,.notice{background:color-mix(in srgb,var(--orange) 11%,var(--panel));color:var(--text)}
+.play{background:var(--tile);border:0;border-radius:10px;flex-wrap:wrap}.play small{font:500 13px "Barlow",sans-serif}
+
+/* Tableaux */
+.table-wrap,.tablewrap{border:0;border-radius:0}
+table{font-size:13.5px}
+th{background:var(--panel);color:var(--muted);font:600 12.5px "Barlow",sans-serif;letter-spacing:0;text-transform:none;border-bottom:2px solid var(--line)}
+td{font-size:14.5px;border-bottom:1px solid var(--grid)}
+tbody tr:hover td{background:var(--tile)}
+tr.sel td,tr.selected td{background:color-mix(in srgb,var(--blue) 12%,var(--panel))}
+
+/* Étapes : une vraie chaîne, reliée par un trait */
+.ov-steps,.story-steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px}
+.ov-steps li,.story-step{display:flex;flex-direction:column;align-items:flex-start;gap:10px;padding:0;border:0;border-radius:0;background:transparent;position:relative;animation:none;min-width:0}
+.story-step:hover{transform:none}
+.ov-icon,.story-icon{width:52px;height:52px;flex:0 0 52px;border-radius:50%;border:0;background:#121a22;display:grid;place-items:center;margin:0;position:relative;z-index:1}
+.ov-icon svg,.story-icon svg{width:36px;height:36px}
+.ov-steps li:not(:last-child)::after,.story-step:not(:last-child)::after{content:"";position:absolute;left:60px;right:-10px;top:26px;width:auto;border-top:2px solid var(--line)}
+.ov-steps b,.story-step b{font-size:15px}.ov-steps small,.story-step small{font-size:13px;line-height:1.45;color:var(--muted)}
+.story-head p{font-size:13px}
+
+/* Guide en mots simples */
+.guide-card,.ov-guide{display:flex;align-items:center;gap:14px;background:var(--tile);border:0;border-radius:14px;padding:10px 16px;animation:none}
+.guide-bot,.ri-guide-bot{animation:none;border:0;background:var(--panel);border-radius:12px}
+.guide-copy b,.ov-guide b{font-size:15px}.guide-copy p,.ov-guide p{font-size:14px;margin:0}
+
+/* Valeur principale */
+.heromain{padding:20px 24px;background:var(--panel)}.heromain::after{content:none}
+.herot{font:500 13.5px "Barlow",sans-serif;text-transform:none;letter-spacing:0}
+.herov,.ov-number strong{font:600 clamp(52px,7vw,76px)/1 "Barlow Semi Condensed",sans-serif;letter-spacing:0}
+.heros{font-size:13.5px}.chip{border-radius:7px;font:500 12.5px "Barlow",sans-serif;background:var(--tile);border:0}.chip.good{color:var(--g)}.chip.warn{color:var(--a)}
+.ov-readout{background:var(--panel);padding:20px 24px}.ov-chip{border-radius:7px}
+
+/* Graphiques */
+.chartbox{background:transparent;border:0;border-radius:0;padding:0}
+.ri-svg{font-family:"Barlow","Segoe UI",sans-serif}.ri-axis{font-size:11.5px;opacity:.75}.ri-hint{font-size:11.5px}.ri-cat{font-size:11px}.ri-value{font-size:11.5px}.ri-legend{font-size:13px}
+.ri-legend i,.legend .sw{border-radius:3px}
+.ri-tip,.ron-chart-tooltip{border-radius:10px;font:13px/1.5 "Barlow",sans-serif}
+.four{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:22px}
+.four svg{width:100%;height:auto;display:block}
+.mm-value{font-family:"Barlow Semi Condensed",sans-serif;font-weight:600;font-size:17px}.mm-label{font-size:11px}.mm{font-family:"Barlow",sans-serif}
+.mm-note{fill:#93a4b5;font-size:11px}
+.export{border-radius:0;border:0;border-bottom:1px solid var(--line);background:transparent;padding:12px 0}
+
+.page.active,.view.active .unit-body{animation:none}
+footer{font-size:12.5px}
+@media(max-width:1050px){.ov-steps,.story-steps{grid-template-columns:repeat(2,minmax(0,1fr))}.ov-steps li::after,.story-step::after{display:none}header nav{order:3;flex-basis:100%;overflow-x:auto}header .head{flex-wrap:wrap}}
+@media(max-width:620px){.ov-steps,.story-steps,.kpis,.grid.kpis,.ov-kpis,.grid.three,#sensorCards{grid-template-columns:minmax(0,1fr)}}
+header nav button.active .code{color:var(--blue)}
+.unit .status,.status-line,.unit-foot .status{white-space:nowrap;border-radius:8px;padding:4px 10px;font:600 13px "Barlow",sans-serif;text-transform:none;letter-spacing:0}
+.unit .status{border:0;display:inline-flex;align-items:center;gap:8px}.unit .status::before{content:"";width:9px;height:9px;border-radius:50%;background:currentColor;flex:0 0 9px}
+.unit .symbol,.symbol,.visual-top small,.plant text,.mark{font-family:"Barlow Semi Condensed",sans-serif;letter-spacing:0}
+.flow{gap:0}.flow .step{border:0;border-left:2px solid var(--blue);border-radius:0;background:transparent;padding:4px 12px}
+.step b{font:600 15px "Barlow Semi Condensed",sans-serif;text-transform:none;letter-spacing:0}.step span,.principle span{font-size:13px}
+.principles{gap:0}.principle{border:0;border-bottom:1px solid var(--line);border-radius:0;background:transparent;padding:10px 0}.principle:last-child{border-bottom:0}
+.principle b{font-size:14.5px}
+.brand small{letter-spacing:.04em;font-size:11px;text-transform:none}.brand strong{letter-spacing:.04em}
+.plant{border:0;background:var(--tile);border-radius:10px}
+details summary{cursor:pointer;color:var(--muted);font-size:13px;margin-top:14px}details img{margin-top:10px}
+.four{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media(max-width:900px){.four{grid-template-columns:minmax(0,1fr)}}
+/* nombres alignés sous leur en-tête */
+td.n,.n{text-align:left;font-size:14.5px}
+.exports{column-gap:28px}

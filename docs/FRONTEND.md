@@ -31,7 +31,8 @@ Le dashboard est un fichier HTML autonome généré après une exécution. Il ne
 - Navigation horizontale en haut de l'écran, adaptée aux écrans tactiles et aux petits écrans.
 - Guide RON-X avec une explication courte en langage simple qui change selon la rubrique sélectionnée.
 - Schéma illustré en quatre étapes : capteurs, transformation, modèle IA et résultat RON.
-- Micro-animations discrètes sur les cartes, les icônes, le guide et les transitions de navigation.
+- Synoptique animé du procédé (RON, NOx, soufre, C4) : mesures au point choisi du rejeu ; les conduites ne s’animent que pendant la lecture.
+- Les unités NOx, soufre et C4 ont la même « Vue générale » que le RON.
 - Les animations sont réduites automatiquement lorsque le système demande une réduction du mouvement.
 
 ## Comparaison et validation avancées
@@ -40,4 +41,4 @@ Le dashboard est un fichier HTML autonome généré après une exécution. Il ne
 - Double lecture des critères : exigences du sujet et critères complémentaires de démonstration (MAE, échelons, défauts analyseur, fausses alarmes et disponibilité).
 - 4-plot des résidus, essais en échelon confrontant la réponse du procédé simulé et celle du modèle, et quatre défauts analyseur injectés.
 - Campagnes RON-X 100–119 et 500–519 présentées séparément.
-- Thème : IBM Plex Sans / Mono, fond gris clair, panneaux sobres, bleu pour le modèle, orange pour l'analyseur, noir pour la vérité et couleurs d'état réservées aux alarmes.
+- Thème « pupitre de conduite » commun au portail et à RON-X (`templates/skin.css`), clair et sombre. Polices Barlow et Barlow Semi Condensed embarquées (`templates/fonts.css`, licence OFL dans `templates/fonts-LICENSE.txt`).

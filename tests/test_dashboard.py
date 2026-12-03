@@ -22,8 +22,8 @@ def test_dashboard_embeds_data_and_exposes_main_sections(tmp_path: Path):
         assert f'data-page="{page}"' in html
     assert '"seed":107094' in html
     assert "cdnjs.cloudflare.com" not in html
-    assert "IBM Plex Sans" in html
-    assert "IBM Plex Mono" in html
+    assert 'font-family:"Barlow"' in html
+    assert "Barlow Semi Condensed" in html
     assert "modelComparisonChart" in html
     assert "MLP locaux + agrégation floue" in html
     assert "diagnostic_4plot.png" in html
@@ -35,7 +35,7 @@ def test_dashboard_embeds_data_and_exposes_main_sections(tmp_path: Path):
     assert "function plot(id,series,marker,showState=false)" in html
     assert "const values=const values=" not in html
     assert "function stopRonReplay()" in html
-    assert "STATUT GUARDIAN" in html
+    assert "Statut Guardian" in html
     assert "Recommencer" in html
     assert "ron_truth" in html
     assert 'src="data:image/png;base64,' in html

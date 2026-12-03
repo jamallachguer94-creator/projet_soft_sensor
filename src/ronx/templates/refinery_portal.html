@@ -10,45 +10,45 @@
 <style>
 :root{--bg:#e9ebec;--panel:#f6f7f7;--panel2:#fff;--line:#cfd3d6;--text:#15191d;--muted:#68727b;--blue:#2a78d6;--soft:#e8f1fb;--orange:#eb6834;--green:#067a62;--grid:#dde0e2;color-scheme:light}
 :root[data-theme=dark]{--bg:#15181b;--panel:#1e2226;--panel2:#24292e;--line:#353b41;--text:#eef0f1;--muted:#939ca4;--blue:#5598e7;--soft:#1d3045;--orange:#ef8354;--green:#4fceaa;--grid:#2b3035;color-scheme:dark}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:14px/1.5 "IBM Plex Sans","Segoe UI",Arial,sans-serif}button{font:inherit;cursor:pointer}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:14px/1.5 "Barlow","Segoe UI",Arial,sans-serif}button{font:inherit;cursor:pointer}
 header{position:sticky;top:0;z-index:20;background:var(--panel);border-bottom:1px solid var(--line)}
 .head{max-width:1480px;margin:auto;padding:10px clamp(14px,3vw,38px);display:flex;align-items:center;gap:22px;min-height:72px}
-.brand{display:flex;align-items:center;gap:11px;min-width:235px}.mark{width:40px;height:40px;background:var(--text);color:var(--panel);display:grid;place-items:center;border-radius:3px;font:600 15px "IBM Plex Mono",monospace}
-.brand strong{font-size:16px;letter-spacing:.12em}.brand small{display:block;color:var(--muted);font:500 9px "IBM Plex Mono",monospace;letter-spacing:.1em;margin-top:4px}
+.brand{display:flex;align-items:center;gap:11px;min-width:235px}.mark{width:40px;height:40px;background:var(--text);color:var(--panel);display:grid;place-items:center;border-radius:3px;font:600 15px "Barlow Semi Condensed",sans-serif}
+.brand strong{font-size:16px;letter-spacing:.12em}.brand small{display:block;color:var(--muted);font:500 9px "Barlow Semi Condensed",sans-serif;letter-spacing:.1em;margin-top:4px}
 nav{display:flex;gap:5px;align-items:center;flex:1;overflow:auto}nav button,.tool{white-space:nowrap;border:1px solid var(--line);background:var(--panel);color:var(--text);border-radius:3px;padding:8px 10px;font-size:12px;font-weight:600;transition:.18s}
 nav button:hover,.tool:hover{border-color:var(--muted);transform:translateY(-1px)}nav button.active{background:var(--text);color:var(--panel);border-color:var(--text)}
-.code{font:500 11px "IBM Plex Mono",monospace;color:var(--blue);margin-right:5px}.active .code{color:var(--panel)}
+.code{font:500 11px "Barlow Semi Condensed",sans-serif;color:var(--blue);margin-right:5px}.active .code{color:var(--panel)}
 main{max-width:1480px;margin:auto;padding:20px clamp(14px,3vw,38px) 35px}
-.toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:15px}.crumb{color:var(--muted);font:500 11px "IBM Plex Mono",monospace}.crumb b{color:var(--text)}
+.toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:15px}.crumb{color:var(--muted);font:500 11px "Barlow Semi Condensed",sans-serif}.crumb b{color:var(--text)}
 .tool{padding:7px 10px}
 .view{display:none;min-width:0}.view.active{display:block;animation:fade .22s ease}
 @keyframes fade{from{opacity:.4;transform:translateY(5px)}to{opacity:1;transform:none}}
 .hero{display:grid;grid-template-columns:1.02fr .98fr;gap:13px;margin-bottom:14px}
 .card,.panel{background:var(--panel);border:1px solid var(--line);border-radius:4px;min-width:0}
 .hero-copy{padding:clamp(20px,3vw,34px);border-left:4px solid var(--blue);display:flex;flex-direction:column;justify-content:center;min-height:300px}
-.eyebrow{font:600 10px "IBM Plex Mono",monospace;color:var(--blue);letter-spacing:.14em;text-transform:uppercase}
+.eyebrow{font:600 10px "Barlow Semi Condensed",sans-serif;color:var(--blue);letter-spacing:.14em;text-transform:uppercase}
 h1{font-size:clamp(29px,4vw,46px);line-height:1.06;letter-spacing:-.045em;margin:12px 0 10px}
 p{color:var(--muted);margin:0 0 12px}.hero-copy p{max-width:620px;font-size:14px}
-.pills{display:flex;flex-wrap:wrap;gap:7px;margin-top:11px}.pill{border:1px solid var(--line);background:var(--bg);color:var(--muted);padding:5px 8px;font:500 10px "IBM Plex Mono",monospace}
-.hero-visual{padding:13px;min-height:300px}.visual-top{display:flex;justify-content:space-between;align-items:center;padding:3px 3px 10px}.visual-top b{font-size:12px}.visual-top small{font:500 9px "IBM Plex Mono",monospace;color:var(--muted)}
+.pills{display:flex;flex-wrap:wrap;gap:7px;margin-top:11px}.pill{border:1px solid var(--line);background:var(--bg);color:var(--muted);padding:5px 8px;font:500 10px "Barlow Semi Condensed",sans-serif}
+.hero-visual{padding:13px;min-height:300px}.visual-top{display:flex;justify-content:space-between;align-items:center;padding:3px 3px 10px}.visual-top b{font-size:12px}.visual-top small{font:500 9px "Barlow Semi Condensed",sans-serif;color:var(--muted)}
 .plant{display:block;width:100%;height:245px;background:var(--bg);border:1px solid var(--line);border-radius:3px}
-.plant .metal{fill:var(--panel2);stroke:var(--muted);stroke-width:1.5}.plant .pipe{fill:none;stroke:var(--blue);stroke-width:3;stroke-linecap:round}.plant .gas{fill:none;stroke:var(--orange);stroke-width:2.4;stroke-linecap:round}.plant .steam{fill:none;stroke:var(--muted);stroke-width:1.5;stroke-dasharray:4 5}.plant text{fill:var(--text);font:600 10px "IBM Plex Mono",monospace}.plant .subtext{fill:var(--muted);font-size:8px}.plant .hot{cursor:pointer;outline:none}.plant .hot:hover .metal,.plant .hot:focus .metal{stroke:var(--blue);stroke-width:3}
+.plant .metal{fill:var(--panel2);stroke:var(--muted);stroke-width:1.5}.plant .pipe{fill:none;stroke:var(--blue);stroke-width:3;stroke-linecap:round}.plant .gas{fill:none;stroke:var(--orange);stroke-width:2.4;stroke-linecap:round}.plant .steam{fill:none;stroke:var(--muted);stroke-width:1.5;stroke-dasharray:4 5}.plant text{fill:var(--text);font:600 10px "Barlow Semi Condensed",sans-serif}.plant .subtext{fill:var(--muted);font-size:8px}.plant .hot{cursor:pointer;outline:none}.plant .hot:hover .metal,.plant .hot:focus .metal{stroke:var(--blue);stroke-width:3}
 .section-head{display:flex;justify-content:space-between;align-items:end;gap:12px;margin:23px 0 10px}.section-head h2{font-size:18px;margin:0}.section-head p{font-size:12px;margin:3px 0 0}
 .units{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:11px}.unit{display:flex;flex-direction:column;text-align:left;padding:14px;min-height:190px;color:var(--text);background:var(--panel);border:1px solid var(--line);border-radius:4px;transition:.18s}.unit:hover{transform:translateY(-3px);border-color:var(--blue);box-shadow:0 8px 22px #00000010}
-.unit-top{display:flex;justify-content:space-between;align-items:center;gap:8px}.symbol{width:37px;height:37px;border:1px solid var(--line);display:grid;place-items:center;background:var(--bg);font:600 11px "IBM Plex Mono",monospace;color:var(--blue)}
-.unit-code{font:600 10px "IBM Plex Mono",monospace;color:var(--blue)}.unit h3{font-size:15px;margin:12px 0 4px}.unit p{font-size:11px;line-height:1.45;min-height:48px;margin:0}
+.unit-top{display:flex;justify-content:space-between;align-items:center;gap:8px}.symbol{width:37px;height:37px;border:1px solid var(--line);display:grid;place-items:center;background:var(--bg);font:600 11px "Barlow Semi Condensed",sans-serif;color:var(--blue)}
+.unit-code{font:600 10px "Barlow Semi Condensed",sans-serif;color:var(--blue)}.unit h3{font-size:15px;margin:12px 0 4px}.unit p{font-size:11px;line-height:1.45;min-height:48px;margin:0}
 .unit-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:auto;padding-top:11px;border-top:1px solid var(--line)}
-.status{font:500 9px "IBM Plex Mono",monospace;padding:4px 6px;border:1px solid var(--line);color:var(--muted);background:var(--bg)}
-.status.ready{color:var(--green);border-color:var(--green)}.status.pending{color:var(--orange);border-color:var(--orange)}.arrow{color:var(--blue);font:500 15px "IBM Plex Mono",monospace}
+.status{font:500 9px "Barlow Semi Condensed",sans-serif;padding:4px 6px;border:1px solid var(--line);color:var(--muted);background:var(--bg)}
+.status.ready{color:var(--green);border-color:var(--green)}.status.pending{color:var(--orange);border-color:var(--orange)}.arrow{color:var(--blue);font:500 15px "Barlow Semi Condensed",sans-serif}
 .lower{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}.panel{padding:15px}.panel h2{font-size:15px;margin:0 0 8px}.panel p{font-size:12px}
-.flow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}.step{padding:9px;background:var(--bg);border:1px solid var(--line);min-height:72px}.step b{display:block;font:600 10px "IBM Plex Mono",monospace;color:var(--blue);margin-bottom:4px}.step span{display:block;color:var(--muted);font-size:10px;line-height:1.35}
-.principles{display:grid;gap:7px}.principle{display:flex;align-items:flex-start;gap:9px;padding:8px;background:var(--bg);border:1px solid var(--line)}.principle i{font-style:normal;color:var(--blue);font:600 11px "IBM Plex Mono",monospace}.principle b{font-size:11px;display:block}.principle span{font-size:10px;color:var(--muted)}
-.banner{display:flex;justify-content:space-between;align-items:flex-start;gap:15px;padding:19px;border-left:4px solid var(--blue);margin-bottom:12px}.banner h1{font-size:clamp(24px,3vw,34px);margin:5px 0}.banner p{font-size:12px;max-width:800px;margin:0}.module-code{font:600 23px "IBM Plex Mono",monospace;color:var(--blue);border:1px solid var(--line);background:var(--bg);padding:9px 13px;white-space:nowrap}
-.module-grid{display:grid;grid-template-columns:1.05fr .95fr;gap:12px}.diagram{width:100%;height:235px;display:block;background:var(--bg);border:1px solid var(--line);border-radius:3px}.diagram .equip{fill:var(--panel2);stroke:var(--muted);stroke-width:1.7}.diagram .flowline{fill:none;stroke:var(--blue);stroke-width:3;stroke-linecap:round}.diagram .gasline{fill:none;stroke:var(--orange);stroke-width:2.5;stroke-linecap:round}.diagram text{fill:var(--text);font:500 10px "IBM Plex Mono",monospace}.diagram .muted{fill:var(--muted);font-size:8px}
-.metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}.metric{background:var(--bg);border:1px solid var(--line);padding:11px}.metric label{display:block;color:var(--muted);font-size:10px}.metric strong{display:block;font:500 20px "IBM Plex Mono",monospace;margin:5px 0 2px}.metric small{color:var(--muted);font-size:9px}
-.checks{display:grid;gap:8px}.check{display:flex;gap:9px;padding:9px;background:var(--bg);border:1px solid var(--line)}.check i{font:500 10px "IBM Plex Mono",monospace;color:var(--blue);font-style:normal}.check b{font-size:11px;display:block}.check span{font-size:10px;color:var(--muted)}
+.flow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}.step{padding:9px;background:var(--bg);border:1px solid var(--line);min-height:72px}.step b{display:block;font:600 10px "Barlow Semi Condensed",sans-serif;color:var(--blue);margin-bottom:4px}.step span{display:block;color:var(--muted);font-size:10px;line-height:1.35}
+.principles{display:grid;gap:7px}.principle{display:flex;align-items:flex-start;gap:9px;padding:8px;background:var(--bg);border:1px solid var(--line)}.principle i{font-style:normal;color:var(--blue);font:600 11px "Barlow Semi Condensed",sans-serif}.principle b{font-size:11px;display:block}.principle span{font-size:10px;color:var(--muted)}
+.banner{display:flex;justify-content:space-between;align-items:flex-start;gap:15px;padding:19px;border-left:4px solid var(--blue);margin-bottom:12px}.banner h1{font-size:clamp(24px,3vw,34px);margin:5px 0}.banner p{font-size:12px;max-width:800px;margin:0}.module-code{font:600 23px "Barlow Semi Condensed",sans-serif;color:var(--blue);border:1px solid var(--line);background:var(--bg);padding:9px 13px;white-space:nowrap}
+.module-grid{display:grid;grid-template-columns:1.05fr .95fr;gap:12px}.diagram{width:100%;height:235px;display:block;background:var(--bg);border:1px solid var(--line);border-radius:3px}.diagram .equip{fill:var(--panel2);stroke:var(--muted);stroke-width:1.7}.diagram .flowline{fill:none;stroke:var(--blue);stroke-width:3;stroke-linecap:round}.diagram .gasline{fill:none;stroke:var(--orange);stroke-width:2.5;stroke-linecap:round}.diagram text{fill:var(--text);font:500 10px "Barlow Semi Condensed",sans-serif}.diagram .muted{fill:var(--muted);font-size:8px}
+.metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}.metric{background:var(--bg);border:1px solid var(--line);padding:11px}.metric label{display:block;color:var(--muted);font-size:10px}.metric strong{display:block;font:500 20px "Barlow Semi Condensed",sans-serif;margin:5px 0 2px}.metric small{color:var(--muted);font-size:9px}
+.checks{display:grid;gap:8px}.check{display:flex;gap:9px;padding:9px;background:var(--bg);border:1px solid var(--line)}.check i{font:500 10px "Barlow Semi Condensed",sans-serif;color:var(--blue);font-style:normal}.check b{font-size:11px;display:block}.check span{font-size:10px;color:var(--muted)}
 .notice{margin-top:11px;padding:10px 12px;border:1px solid color-mix(in srgb,var(--orange) 50%,var(--line));background:color-mix(in srgb,var(--orange) 7%,var(--panel));color:var(--muted);font-size:11px}.notice b{color:var(--orange)}
-.ron-shell{display:none;border:1px solid var(--line);background:var(--panel);border-radius:4px;overflow:hidden}.ron-shell.active{display:block}.ron-toolbar{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 13px;border-bottom:1px solid var(--line)}.ron-toolbar b{font-size:12px}.ron-toolbar small{display:block;color:var(--muted);font:500 9px "IBM Plex Mono",monospace}.ron-frame{width:100%;height:calc(100vh - 150px);min-height:720px;border:0;background:var(--bg)}.actions{display:flex;gap:6px;align-items:center}.actions a,.actions button{border:1px solid var(--line);background:var(--bg);color:var(--text);border-radius:3px;padding:7px 9px;text-decoration:none;font-size:11px}.missing{padding:40px 18px;text-align:center}.missing h2{font-size:20px}.missing p{max-width:650px;margin:0 auto;font-size:12px}
+.ron-shell{display:none;border:1px solid var(--line);background:var(--panel);border-radius:4px;overflow:hidden}.ron-shell.active{display:block}.ron-toolbar{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 13px;border-bottom:1px solid var(--line)}.ron-toolbar b{font-size:12px}.ron-toolbar small{display:block;color:var(--muted);font:500 9px "Barlow Semi Condensed",sans-serif}.ron-frame{width:100%;height:calc(100vh - 150px);min-height:720px;border:0;background:var(--bg)}.actions{display:flex;gap:6px;align-items:center}.actions a,.actions button{border:1px solid var(--line);background:var(--bg);color:var(--text);border-radius:3px;padding:7px 9px;text-decoration:none;font-size:11px}.missing{padding:40px 18px;text-align:center}.missing h2{font-size:20px}.missing p{max-width:650px;margin:0 auto;font-size:12px}
 footer{max-width:1480px;margin:auto;padding:0 clamp(14px,3vw,38px) 25px;color:var(--muted);font-size:10px;text-align:center}
 @media(max-width:1050px){.head{gap:10px}.brand{min-width:205px}.units{grid-template-columns:repeat(2,minmax(0,1fr))}.hero{grid-template-columns:1fr 1fr}}
 @media(max-width:760px){.head{flex-wrap:wrap;padding:8px 10px}.brand{min-width:0;flex:1}.brand small{font-size:8px}nav{order:3;flex:0 0 100%;padding-bottom:2px}nav button{font-size:10px;padding:7px 8px}.hero,.module-grid,.lower{grid-template-columns:1fr}.hero-copy{min-height:210px}.hero-visual{min-height:245px}.plant{height:210px}.units{grid-template-columns:1fr 1fr}.unit{padding:10px;min-height:175px}.unit h3{font-size:13px}.unit p{font-size:10px}.flow{grid-template-columns:1fr 1fr}.metrics{grid-template-columns:1fr 1fr}.banner{padding:13px}.ron-toolbar{align-items:flex-start;flex-direction:column}.ron-frame{height:calc(100vh - 210px);min-height:620px}}
@@ -61,7 +61,7 @@ footer{max-width:1480px;margin:auto;padding:0 clamp(14px,3vw,38px) 25px;color:va
 #portalMain.ron-mode .view.active{height:100%;overflow:hidden}
 body.ron-mode{overflow:hidden}
 .ron-subnav{height:47px;display:flex;align-items:center;gap:6px;overflow-x:auto;padding:5px clamp(10px,2vw,26px);background:var(--panel);border-bottom:1px solid var(--line)}
-.ron-subnav button{flex:0 0 auto;border:1px solid var(--line);background:var(--bg);color:var(--muted);padding:6px 9px;border-radius:3px;font:500 10px "IBM Plex Sans",sans-serif;white-space:nowrap}
+.ron-subnav button{flex:0 0 auto;border:1px solid var(--line);background:var(--bg);color:var(--muted);padding:6px 9px;border-radius:3px;font:500 10px "Barlow",sans-serif;white-space:nowrap}
 .ron-subnav button.active{background:var(--text);color:var(--panel);border-color:var(--text)}
 .ron-shell{display:none;border:0;border-radius:0;height:calc(100% - 47px);background:var(--bg);overflow:hidden}
 .ron-shell.active{display:block}
@@ -75,7 +75,7 @@ body.ron-mode{overflow:hidden}
 .unit-subnav button.active{background:var(--text);color:var(--panel);border-color:var(--text)}
 .unit-head{display:flex;justify-content:space-between;align-items:flex-start;gap:15px;flex-wrap:wrap;padding:17px;border-left:4px solid var(--blue);margin-bottom:12px}
 .unit-head h1{font-size:clamp(23px,3vw,32px);margin:5px 0}.unit-head p{font-size:12px;margin:0;max-width:820px}
-.switch{display:flex;gap:5px}.switch button,.controls button,.controls select{border:1px solid var(--line);background:var(--panel2);color:var(--text);border-radius:3px;padding:6px 10px;font:600 11px "IBM Plex Sans",sans-serif}
+.switch{display:flex;gap:5px}.switch button,.controls button,.controls select{border:1px solid var(--line);background:var(--panel2);color:var(--text);border-radius:3px;padding:6px 10px;font:600 11px "Barlow",sans-serif}
 .switch button.active,.controls button.active{background:var(--text);color:var(--panel);border-color:var(--text)}
 .controls{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:0 0 10px;font-size:11px}
 .controls input[type=range]{flex:1;min-width:180px}
@@ -84,29 +84,62 @@ body.ron-mode{overflow:hidden}
 .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px}
 .kpi{background:var(--panel);border:1px solid var(--line);padding:12px;min-width:0}
 .kpi label{display:block;color:var(--muted);font-size:10px;min-height:28px}
-.kpi strong{display:block;font:500 19px "IBM Plex Mono",monospace;overflow-wrap:anywhere}.kpi small{color:var(--muted);font-size:10px}
+.kpi strong{display:block;font:500 19px "Barlow Semi Condensed",sans-serif;overflow-wrap:anywhere}.kpi small{color:var(--muted);font-size:10px}
 .kpi.bad{border-color:var(--orange)}.kpi.bad strong{color:var(--orange)}
 .note{padding:11px 13px;border:1px solid var(--line);background:var(--bg);font-size:12px;color:var(--muted)}
 .note.warning{border-color:var(--orange);background:color-mix(in srgb,var(--orange) 8%,var(--panel));color:var(--text)}
 .table-wrap{overflow:auto;max-height:520px;border:1px solid var(--line)}
 table{width:100%;border-collapse:collapse;font-size:11px}
-th{position:sticky;top:0;background:var(--panel2);color:var(--muted);font:600 9.5px "IBM Plex Mono",monospace;text-align:left;padding:8px;border-bottom:1px solid var(--line);white-space:nowrap}
+th{position:sticky;top:0;background:var(--panel2);color:var(--muted);font:600 9.5px "Barlow Semi Condensed",sans-serif;text-align:left;padding:8px;border-bottom:1px solid var(--line);white-space:nowrap}
 td{padding:7px 8px;border-bottom:1px solid var(--line);white-space:nowrap;font-variant-numeric:tabular-nums}
 tr.selected td{background:color-mix(in srgb,var(--c-selected) 14%,transparent);font-weight:600}
-.tag{display:inline-block;font:600 9px "IBM Plex Mono",monospace;border:1px solid var(--line);padding:2px 5px;border-radius:2px}
+.tag{display:inline-block;font:600 9px "Barlow Semi Condensed",sans-serif;border:1px solid var(--line);padding:2px 5px;border-radius:2px}
 .tag.good{color:var(--green);border-color:var(--green)}.tag.bad{color:var(--orange);border-color:var(--orange)}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:12px}.two>*{min-width:0}
 .diagram{width:100%;height:auto;display:block;background:var(--bg);border:1px solid var(--line);border-radius:3px}
-code.block{display:block;white-space:pre-wrap;overflow-wrap:anywhere;padding:10px;background:var(--bg);border:1px solid var(--line);font:11px "IBM Plex Mono",monospace}
+code.block{display:block;white-space:pre-wrap;overflow-wrap:anywhere;padding:10px;background:var(--bg);border:1px solid var(--line);font:11px "Barlow Semi Condensed",sans-serif}
 ul.clean{margin:0;padding-left:18px;font-size:12px}ul.clean li{margin:5px 0}
 @media(max-width:860px){.two{grid-template-columns:1fr}}
 @media(max-width:760px){.unit-subnav{top:var(--head-h,120px)}}
 __CHARTS_CSS__
+
+/* Vue générale d’une unité */
+.ov{gap:14px}
+.ov-guide{display:flex;align-items:center;gap:14px;padding:12px 18px}.ov-guide b{font-size:14px}.ov-guide p{margin:2px 0 0;font-size:13px}
+.ov-title{display:flex;justify-content:space-between;align-items:flex-end;gap:14px;flex-wrap:wrap;padding:6px 2px 0}.ov-title h1{margin:0 0 4px;font-size:clamp(26px,3.4vw,38px)}.ov-title p{margin:0;font-size:13px}
+.ov-steps{list-style:none;margin:10px 0 0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.ov-steps li{display:flex;gap:10px;align-items:center;padding:12px;border-radius:14px;background:var(--tile)}.ov-steps b{display:block;font-size:12.5px}.ov-steps small{display:block;color:var(--muted);font-size:11px;line-height:1.4}
+.ov-icon{width:48px;height:48px;flex:0 0 48px;display:grid;place-items:center;border-radius:12px;background:#141b23}
+.ov-hero{display:grid;grid-template-columns:1.25fr .75fr;gap:14px}
+.ov-readout{display:flex;flex-direction:column;gap:8px}
+.ov-caption{color:var(--muted);font-size:12px}
+.ov-number{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}.ov-number strong{font:500 clamp(40px,6vw,60px)/1 "Barlow Semi Condensed",sans-serif;letter-spacing:-.04em}.ov-number em{font-style:normal;color:var(--muted);font-size:15px}
+.ov-chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}.ov-chip{border-radius:999px;background:var(--tile);padding:6px 12px;font-size:12px}
+.ov-status{display:grid;gap:10px;align-content:stretch}.ov-row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 16px;border-radius:16px;background:var(--panel);box-shadow:var(--shadow)}.ov-row span{color:var(--muted);font-size:12px}.ov-row b{font-size:12.5px;text-align:right}.ov-row b.good{color:var(--green)}.ov-row b.warn{color:var(--orange)}
+.ov-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}.ov-kpis .kpi label{min-height:0}.ov-kpis .kpi strong{font-size:24px;margin:6px 0 2px}
+.kpi{background:var(--panel);padding:14px 16px}
+.ov-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px}.ov-head h2{margin:0}
+.ov-foot{margin:10px 0 0;font-size:11px}
+.ov-two{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,.65fr);gap:14px;align-items:start}
+.ov-points{display:grid;grid-template-columns:1fr 1fr;gap:10px}.ov-points .kpi{background:var(--tile);box-shadow:none;border:0;border-radius:12px}.ov-points .kpi label{min-height:0}
+.ov-play{margin:12px 0 0}.ov-play input{flex:1 0 100%;accent-color:var(--blue)}
+@media(max-width:1050px){.ov-hero,.ov-two{grid-template-columns:minmax(0,1fr)}.ov-steps,.ov-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){.ov-steps,.ov-kpis,.ov-points{grid-template-columns:minmax(0,1fr)}.ov-row{flex-direction:column;align-items:flex-start}.ov-row b{text-align:left}}
+
+.units{display:block;background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.unit{display:grid;grid-template-columns:44px minmax(0,1fr);grid-template-areas:"s t";width:100%;column-gap:16px;align-items:center;padding:14px 20px;border:0;border-bottom:1px solid var(--line);border-radius:0;background:transparent;text-align:left;min-height:0;box-shadow:none}
+.unit:last-child{border-bottom:0}.unit:hover{background:var(--tile);transform:none}
+.unit{grid-template-columns:44px minmax(220px,1.3fr) minmax(160px,1fr) minmax(190px,.8fr) 170px;grid-template-areas:none}
+.unit-top{grid-column:1;grid-row:1/3}.unit h3{grid-column:2;grid-row:1;margin:0;font-size:19px}.unit p{grid-column:2;grid-row:2;margin:0;font-size:13.5px}
+.unit-foot{display:contents}.unit .spark{grid-column:3;grid-row:1/3}.unit .spark svg{display:block;width:100%;height:42px}
+.unit .figure{grid-column:4;grid-row:1/3;font-size:14.5px}.unit .status{grid-column:5;grid-row:1/3;justify-self:end;font-size:13px}
+.unit .symbol{width:44px;height:44px;border-radius:50%}
+@media(max-width:900px){.unit{grid-template-columns:44px minmax(0,1fr)}.unit .spark,.unit .figure,.unit .status{grid-column:2;grid-row:auto;justify-self:start}}
 </style>
 </head>
 <body>
 <header><div class="head">
-<div class="brand"><div class="mark">RI</div><div><strong>REFINERY INTELLIGENCE</strong><small>PLATEFORME DE CAPTEURS LOGICIELS</small></div></div>
+<div class="brand"><div class="mark">RI</div><div><strong>REFINERY INTELLIGENCE</strong><small>Plateforme de capteurs logiciels</small></div></div>
 <nav aria-label="Navigation des unités">
 <button class="active" data-view="home"><span class="code">⌂</span>Plateforme</button>
 <button data-view="ron"><span class="code">RON</span>Powerforming</button>
@@ -117,11 +150,11 @@ __CHARTS_CSS__
 </div></header>
 <nav class="unit-subnav" id="unitSubnav" hidden aria-label="Navigation de l’unité"></nav>
 <main id="portalMain">
-<div class="toolbar"><div class="crumb"><b>REFINERY INTELLIGENCE</b> / <span id="crumb">VUE D’ENSEMBLE</span></div><span class="pill">DONNÉES SIMULÉES · 04 UNITÉS</span></div>
+<div class="toolbar"><div class="crumb"><b>Refinery Intelligence</b> / <span id="crumb">Vue d’ensemble</span></div><span class="pill">Données simulées</span></div>
 <section class="view active" id="view-home">
 <div class="hero">
-<div class="card hero-copy"><span class="eyebrow">SURVEILLANCE DE PROCÉDÉS · 04 UNITÉS</span><h1>Une raffinerie.<br>Quatre capteurs logiciels.</h1><p>Une plateforme commune pour surveiller les procédés, estimer les variables difficiles à mesurer et comparer les performances des capteurs logiciels.</p><div class="pills"><span class="pill">4 UNITÉS</span><span class="pill">MÊME PROTOCOLE</span><span class="pill">RÉSULTATS REPRODUCTIBLES</span></div></div>
-<div class="card hero-visual"><div class="visual-top"><b>Schéma de la raffinerie</b><small>CHOISIR UNE UNITÉ</small></div>
+<div class="card hero-copy"><h1>Une raffinerie.<br>Quatre capteurs logiciels.</h1><p>Une plateforme commune pour surveiller les procédés, estimer les variables difficiles à mesurer et comparer les performances des capteurs logiciels.</p></div>
+<div class="card hero-visual"><div class="visual-top"><b>Schéma de la raffinerie</b><small>Cliquez sur une unité</small></div>
 <svg class="plant" viewBox="0 0 620 250" role="img" aria-label="Schéma interactif simplifié de quatre unités de raffinerie">
 <path class="steam" d="M8 214H612M38 225H590"/>
 <path class="pipe" d="M18 192H95V170H145M145 170H250V193H335M335 193H440V165H595"/>
@@ -131,19 +164,19 @@ __CHARTS_CSS__
 <g class="hot" data-pick="sulfur" tabindex="0" role="button" aria-label="Ouvrir récupération du soufre"><rect class="metal" x="340" y="119" width="75" height="69" rx="3"/><rect class="metal" x="356" y="84" width="43" height="35" rx="2"/><path class="metal" d="M367 84V53H388V84"/><path class="gas" d="M377 53V34H410V22"/><text x="377" y="147" text-anchor="middle">SOUFRE</text><text x="377" y="164" text-anchor="middle">H₂S / SO₂</text></g>
 <g class="hot" data-pick="c4" tabindex="0" role="button" aria-label="Ouvrir colonne C4"><rect class="metal" x="482" y="49" width="55" height="139" rx="12"/><path d="M486 81H533M486 105H533M486 129H533M486 153H533" stroke="var(--muted)" stroke-width="1.2"/><path class="pipe" d="M510 49V23H566V23M510 188V207H565"/><text x="510" y="117" text-anchor="middle">C4</text><text x="510" y="174" text-anchor="middle">COLONNE</text></g>
 <g fill="var(--blue)"><circle cx="145" cy="170" r="3"/><circle cx="335" cy="193" r="3"/><circle cx="440" cy="165" r="3"/></g>
-<text class="subtext" x="12" y="242">VUE SCHÉMATIQUE · PAS UN P&amp;ID D’INGÉNIERIE</text>
+<text class="subtext" x="12" y="242">Vue schématique, pas un P&amp;ID d’ingénierie</text>
 </svg></div></div>
 <div class="section-head"><div><h2>Espaces de travail</h2><p>Choisissez une unité pour ouvrir son espace de travail.</p></div></div>
 <div class="units">
-<button class="unit" data-open="ron"><div class="unit-top"><span class="symbol">RON</span><span class="unit-code">01 / RON</span></div><h3>Powerforming</h3><p>Estimation de l’indice d’octane et surveillance du catalyseur.</p><div class="unit-foot"><span class="status" id="status-ron">—</span><span class="arrow">↗</span></div></button>
-<button class="unit" data-open="nox"><div class="unit-top"><span class="symbol">NOx</span><span class="unit-code">02 / NOx</span></div><h3>Cheminées de raffinerie</h3><p>Suivi et estimation des émissions d’oxydes d’azote.</p><div class="unit-foot"><span class="status" id="status-nox">—</span><span class="arrow">↗</span></div></button>
-<button class="unit" data-open="sulfur"><div class="unit-top"><span class="symbol">H₂S</span><span class="unit-code">03 / SOUFRE</span></div><h3>Récupération du soufre</h3><p>Surveillance des espèces soufrées et du procédé de récupération.</p><div class="unit-foot"><span class="status" id="status-sulfur">—</span><span class="arrow">↗</span></div></button>
-<button class="unit" data-open="c4"><div class="unit-top"><span class="symbol">C4</span><span class="unit-code">04 / C4</span></div><h3>Débutaniseur</h3><p>Analyse de la séparation et suivi de la qualité des flux.</p><div class="unit-foot"><span class="status" id="status-c4">—</span><span class="arrow">↗</span></div></button>
+<button class="unit" data-open="ron"><div class="unit-top"><span class="symbol">RON</span></div><h3>Powerforming</h3><p>Estimation de l’indice d’octane et surveillance du catalyseur.</p><div class="unit-foot"><span class="spark" id="spark-ron"></span><span class="figure" id="figure-ron"></span><span class="status" id="status-ron">—</span></div></button>
+<button class="unit" data-open="nox"><div class="unit-top"><span class="symbol">NOx</span></div><h3>Cheminées de raffinerie</h3><p>Suivi et estimation des émissions d’oxydes d’azote.</p><div class="unit-foot"><span class="spark" id="spark-nox"></span><span class="figure" id="figure-nox"></span><span class="status" id="status-nox">—</span></div></button>
+<button class="unit" data-open="sulfur"><div class="unit-top"><span class="symbol">H₂S</span></div><h3>Récupération du soufre</h3><p>Surveillance des espèces soufrées et du procédé de récupération.</p><div class="unit-foot"><span class="spark" id="spark-sulfur"></span><span class="figure" id="figure-sulfur"></span><span class="status" id="status-sulfur">—</span></div></button>
+<button class="unit" data-open="c4"><div class="unit-top"><span class="symbol">C4</span></div><h3>Débutaniseur</h3><p>Analyse de la séparation et suivi de la qualité des flux.</p><div class="unit-foot"><span class="spark" id="spark-c4"></span><span class="figure" id="figure-c4"></span><span class="status" id="status-c4">—</span></div></button>
 </div>
 <div class="note warning" id="homeNote" style="margin-top:12px"></div>
 <div class="lower">
-<div class="panel"><h2>Une même démarche</h2><div class="flow"><div class="step"><b>01 · DONNÉES</b><span>Mesures procédé et analyseur simulés</span></div><div class="step"><b>02 · MODÈLES</b><span>Entraînement sur le premier bloc</span></div><div class="step"><b>03 · CHOIX</b><span>Sur la validation, jamais sur le contrôle</span></div><div class="step"><b>04 · CONTRÔLE</b><span>Score final contre la vérité du simulateur</span></div></div></div>
-<div class="panel"><h2>Règles scientifiques</h2><div class="principles"><div class="principle"><i>01</i><div><b>Découpage chronologique</b><span>Apprentissage, validation puis contrôle, sans mélange.</span></div></div><div class="principle"><i>02</i><div><b>Vérité réservée à l’évaluation</b><span>Elle n’entre ni dans les entrées ni dans les choix.</span></div></div><div class="principle"><i>03</i><div><b>Échecs affichés</b><span>Fausses alarmes et graines perdues restent visibles.</span></div></div></div></div>
+<div class="panel"><h2>Une même démarche</h2><div class="flow"><div class="step"><b>Données</b><span>Mesures procédé et analyseur simulés</span></div><div class="step"><b>Modèles</b><span>Entraînement sur le premier bloc</span></div><div class="step"><b>Choix</b><span>Sur la validation, jamais sur le contrôle</span></div><div class="step"><b>Contrôle</b><span>Score final contre la vérité du simulateur</span></div></div></div>
+<div class="panel"><h2>Règles scientifiques</h2><div class="principles"><div class="principle"><div><b>Découpage chronologique</b><span>Apprentissage, validation puis contrôle, sans mélange.</span></div></div><div class="principle"><div><b>Vérité réservée à l’évaluation</b><span>Elle n’entre ni dans les entrées ni dans les choix.</span></div></div><div class="principle"><div><b>Échecs affichés</b><span>Fausses alarmes et graines perdues restent visibles.</span></div></div></div></div>
 </div>
 </section>
 
@@ -171,7 +204,7 @@ const PORTAL=__PORTAL_DATA__;
 const $=id=>document.getElementById(id);
 const {esc,fmt,finite}=RIChart;
 const UNIT_KEYS={nox:"nox",sulfur:"sru",c4:"c4"};
-const CRUMBS={home:"VUE D’ENSEMBLE",ron:"POWERFORMING · RON-X",nox:"CHEMINÉES · NOx",sulfur:"RÉCUPÉRATION DU SOUFRE · H₂S / SO₂",c4:"DÉBUTANISEUR · C4"};
+const CRUMBS={home:"Vue d’ensemble",ron:"Powerforming RON",nox:"Cheminées NOx",sulfur:"Récupération du soufre",c4:"Débutaniseur C4"};
 const SELECTED="var(--c-selected)",OURS="var(--c-ours)",REFERENCE="var(--c-ref)",MUTED="var(--muted)";
 const TARGET_LABEL={NOx:"NOx",H2S:"H₂S",SO2:"SO₂",C4:"C4"};
 const INFO={
@@ -179,7 +212,7 @@ const INFO={
  sulfur:{code:"H₂S / SO₂",title:"Récupération du soufre",target:"H₂S et SO₂ en sortie",inputs:"5 débits de gaz et d’air",period:"1 min",need:"Suivre les pics malgré les retards de transport."},
  c4:{code:"C4",title:"Colonne de débutanisation",target:"C4 en pied de colonne",inputs:"Températures, pression, reflux, débits et eau",period:"6 min",need:"Estimer le C4 sans attendre l’analyseur, cyclé et retardé."}
 };
-const TABS=[["overview","Synthèse"],["process","Procédé et variables"],["data","Données et protocole"],["models","Comparaison des modèles"],["robustness","Robustesse · 20 graines"],["control","Contrôle et 4-plot"],["uncertainty","Incertitude et domaine"],["supervision","Supervision"],["replay","Rejeu"],["limits","Limites"],["exports","Exports"]];
+const TABS=[["overview","Vue générale"],["process","Procédé et variables"],["data","Données et protocole"],["models","Comparaison des modèles"],["robustness","Robustesse · 20 graines"],["control","Contrôle et 4-plot"],["uncertainty","Incertitude et domaine"],["supervision","Supervision"],["replay","Rejeu"],["limits","Limites"],["exports","Exports"]];
 const METRICS={
  RMSE:{label:"RMSE contrôle",better:"low",unit:true},
  MAE:{label:"MAE contrôle",better:"low",unit:true},
@@ -189,7 +222,7 @@ const METRICS={
  validation_rmse:{label:"RMSE validation (critère de choix)",better:"low",unit:true},
  peak_recall:{label:"Rappel des pics",better:"high"}
 };
-const state={view:"home",tab:"overview",target:{nox:"NOx",sulfur:"H2S",c4:"C4"},metric:"RMSE",seedMetric:"RMSE",signal:null,replayIndex:200};
+const state={ovIndex:null,view:"home",tab:"overview",target:{nox:"NOx",sulfur:"H2S",c4:"C4"},metric:"RMSE",seedMetric:"RMSE",signal:null,replayIndex:200};
 let ronLoaded=false,replayTimer=null;
 
 const unitProcessTagSpecs={
@@ -216,86 +249,6 @@ const unitProcessTagSpecs={
   {tag:"u9_T_eau",label:"Température d’eau",unit:"°C"}
  ]
 };
-function processDiagram(key){
- const arrow='url(#flow-arrow-'+key+')';
- const loop='url(#loop-arrow-'+key+')';
- const defs='<defs><marker id="flow-arrow-'+key+'" markerWidth="9" markerHeight="7" refX="8" refY="3.5" orient="auto"><path d="M0 0L9 3.5L0 7Z" fill="var(--blue)"/></marker><marker id="loop-arrow-'+key+'" markerWidth="9" markerHeight="7" refX="8" refY="3.5" orient="auto"><path d="M0 0L9 3.5L0 7Z" fill="var(--orange)"/></marker></defs>';
- const label=(x,y,value,anchor="middle",size=11,color="var(--text)")=>'<text x="'+x+'" y="'+y+'" text-anchor="'+anchor+'" font-size="'+size+'" fill="'+color+'" font-family="IBM Plex Mono,monospace">'+esc(value)+'</text>';
- let title="",body="";
- if(key==="nox"){
-  title="NOx · combustibles, four et cheminée";
-  body=
-   '<rect x="20" y="42" width="150" height="68" rx="5" fill="var(--panel2)" stroke="var(--line)"/>'+
-   '<rect x="20" y="188" width="150" height="68" rx="5" fill="var(--panel2)" stroke="var(--line)"/>'+
-   '<rect x="238" y="106" width="120" height="90" rx="5" fill="var(--panel2)" stroke="var(--muted)" stroke-width="1.5"/>'+
-   '<rect x="432" y="92" width="135" height="120" rx="5" fill="var(--panel2)" stroke="var(--muted)" stroke-width="1.5"/>'+
-   '<path d="M478 92V33H522V92" fill="none" stroke="var(--muted)" stroke-width="3"/>'+
-   '<rect x="680" y="118" width="120" height="76" rx="5" fill="var(--panel2)" stroke="var(--orange)" stroke-width="1.6"/>'+
-   '<path d="M170 76H205V139H238M170 222H205V165H238M358 151H432M567 151H680" fill="none" stroke="var(--blue)" stroke-width="2.8" marker-end="'+arrow+'"/>'+
-   '<path d="M299 106V65H378" fill="none" stroke="var(--orange)" stroke-width="2.2" stroke-dasharray="5 4" marker-end="'+loop+'"/>'+
-   label(95,70,"FUEL OIL")+label(95,91,"FO1–FO6","middle",10,"var(--muted)")+
-   label(95,216,"FUEL GAS")+label(95,238,"FG1–FG12","middle",10,"var(--muted)")+
-   label(298,144,"BRÛLEURS")+label(298,166,"Combustion")+
-   label(499,142,"FOUR")+label(499,164,"Gaz chauds","middle",10,"var(--muted)")+
-   label(740,145,"CHEMINÉE")+label(740,167,"Analyseur NOx","middle",10,"var(--muted)")+
-   label(382,54,"Air de combustion","middle",10,"var(--orange)");
- }else if(key==="sulfur"){
-  title="SRU · alimentation, réaction, sorties et boucle d'air";
-  body=
-   '<rect x="18" y="73" width="160" height="154" rx="5" fill="var(--panel2)" stroke="var(--line)"/>'+
-   '<rect x="246" y="104" width="150" height="92" rx="5" fill="var(--panel2)" stroke="var(--muted)" stroke-width="1.5"/>'+
-   '<rect x="488" y="48" width="142" height="68" rx="5" fill="var(--panel2)" stroke="var(--muted)"/>'+
-   '<rect x="488" y="164" width="142" height="68" rx="5" fill="var(--panel2)" stroke="var(--muted)"/>'+
-   '<rect x="684" y="94" width="116" height="118" rx="5" fill="var(--panel2)" stroke="var(--orange)" stroke-width="1.5"/>'+
-   '<path d="M178 148H246M396 128H488M396 175H488M630 82H684M630 198H684" fill="none" stroke="var(--blue)" stroke-width="2.8" marker-end="'+arrow+'"/>'+
-   '<path d="M742 212V270H318V197" fill="none" stroke="var(--orange)" stroke-width="2.4" stroke-dasharray="6 4" marker-end="'+loop+'"/>'+
-   label(98,106,"GAZ AMINE")+label(98,129,"MEA_GAS","middle",10,"var(--muted)")+
-   label(98,158,"AIR_MEA","middle",10,"var(--muted)")+
-   label(98,182,"AIR_MEA_2","middle",10,"var(--orange)")+
-   label(98,205,"GAZ / AIR SWS","middle",10,"var(--muted)")+
-   label(321,142,"RÉACTION")+label(321,165,"Récupération")+
-   label(559,76,"H₂S")+label(559,99,"Sortie 1","middle",10,"var(--muted)")+
-   label(559,192,"SO₂")+label(559,215,"Sortie 2","middle",10,"var(--muted)")+
-   label(742,135,"MESURES")+label(742,158,"H₂S − 2 × SO₂","middle",10,"var(--muted)")+
-   label(530,266,"Retour de correction vers AIR_MEA_2","middle",10,"var(--orange)");
- }else if(key==="c4"){
-  title="C4 · alimentation, séparation, reflux, rebouilleur et mesure";
-  body=
-   '<rect x="18" y="126" width="112" height="72" rx="5" fill="var(--panel2)" stroke="var(--line)"/>'+
-   '<rect x="246" y="37" width="150" height="223" rx="23" fill="var(--panel2)" stroke="var(--muted)" stroke-width="1.6"/>'+
-   '<path d="M260 77H382M260 108H382M260 139H382M260 170H382M260 201H382" stroke="var(--line)" stroke-width="1.4"/>'+
-   '<rect x="488" y="30" width="130" height="68" rx="5" fill="var(--panel2)" stroke="var(--muted)"/>'+
-   '<rect x="488" y="208" width="130" height="68" rx="5" fill="var(--panel2)" stroke="var(--muted)"/>'+
-   '<rect x="684" y="126" width="116" height="72" rx="5" fill="var(--panel2)" stroke="var(--orange)" stroke-width="1.5"/>'+
-   '<path d="M130 162H246M321 37V15H432V64H488M618 64H652V105H321V77" fill="none" stroke="var(--blue)" stroke-width="2.8" marker-end="'+arrow+'"/>'+
-   '<path d="M321 260V294H430V243H488" fill="none" stroke="var(--orange)" stroke-width="2.4" marker-end="'+loop+'"/>'+
-   '<path d="M396 240H445V162H684" fill="none" stroke="var(--blue)" stroke-width="2.8" marker-end="'+arrow+'"/>'+
-   label(74,153,"CHARGE")+label(74,176,"u8_charge","middle",10,"var(--muted)")+
-   label(321,132,"COLONNE")+label(321,155,"Plateaux")+
-   label(553,58,"CONDENSEUR")+label(553,80,"Vapeur de tête","middle",10,"var(--muted)")+
-   label(553,234,"REBOUILLEUR")+label(553,255,"Chauffage bas","middle",10,"var(--muted)")+
-   label(742,153,"C4 EN PIED")+label(742,176,"Analyseur","middle",10,"var(--muted)")+
-   label(436,13,"Reflux","middle",10,"var(--blue)")+
-   label(455,182,"Produit de fond","middle",10,"var(--blue)");
- }else{
-  title="Powerforming · quatre réacteurs et sortie RON";
-  body=
-   '<rect x="20" y="106" width="126" height="86" rx="5" fill="var(--panel2)" stroke="var(--line)"/>'+
-   '<rect x="220" y="42" width="370" height="214" rx="8" fill="var(--panel2)" stroke="var(--muted)" stroke-width="1.5"/>'+
-   '<rect x="254" y="83" width="62" height="130" rx="7" fill="var(--panel)" stroke="var(--muted)"/>'+
-   '<rect x="338" y="83" width="62" height="130" rx="7" fill="var(--panel)" stroke="var(--muted)"/>'+
-   '<rect x="422" y="83" width="62" height="130" rx="7" fill="var(--panel)" stroke="var(--muted)"/>'+
-   '<rect x="506" y="83" width="62" height="130" rx="7" fill="var(--panel)" stroke="var(--muted)"/>'+
-   '<rect x="650" y="113" width="150" height="78" rx="5" fill="var(--panel2)" stroke="var(--orange)"/>'+
-   '<path d="M146 148H220M590 148H650" fill="none" stroke="var(--blue)" stroke-width="3" marker-end="'+arrow+'"/>'+
-   label(83,139,"CHARGE")+label(83,162,"Débit / pression","middle",10,"var(--muted)")+
-   label(285,152,"RX1")+label(369,152,"RX2")+label(453,152,"RX3")+label(537,152,"RX4")+
-   label(405,26,"POWERFORMER","middle",11,"var(--text)")+
-   label(725,145,"RON")+label(725,166,"Analyseur","middle",10,"var(--muted)");
- }
- return '<svg class="diagram" viewBox="0 0 820 310" role="img" aria-label="'+esc(title)+'">'+defs+body+
-  '<text x="18" y="303" fill="var(--muted)" font-size="9" font-family="IBM Plex Mono,monospace">SCHÉMA CONCEPTUEL DU SIMULATEUR · PAS UN P&amp;ID D’INGÉNIERIE</text></svg>';
-}
 
 
 
@@ -332,25 +285,77 @@ function supervisionVerdict(f){
  return {ok:false,short:f.detected+" / 4, avec fausse alarme",text:"Le rejeu sain déclenche aussi une alarme (échantillon "+f.nominal_alarm_index+", après l’instant d’injection "+f.fault_start+"). Les "+f.detected+" détections ne prouvent donc pas que la surveillance est fiable."};
 }
 
+/* ---------------------------------------------------------------- vue générale d'une unité */
+const GUIDE_BOT='<svg width="42" height="42" viewBox="0 0 48 48" fill="none"><path d="M24 5v5" stroke="#073044" stroke-width="3" stroke-linecap="round"/><circle cx="24" cy="4" r="3" fill="#fff"/><rect x="7" y="12" width="34" height="27" rx="10" fill="#F3FBFF" stroke="#0A4960" stroke-width="2"/><rect x="12" y="18" width="24" height="13" rx="6" fill="#123C55"/><circle cx="19" cy="24.5" r="2.5" fill="#65E5D8"/><circle cx="29" cy="24.5" r="2.5" fill="#65E5D8"/><path d="M19 34q5 4 10 0" stroke="#167D8C" stroke-width="2" stroke-linecap="round"/><path d="M3 23H7M41 23h4" stroke="#073044" stroke-width="3" stroke-linecap="round"/><path d="M15 39v4m18-4v4" stroke="#073044" stroke-width="3" stroke-linecap="round"/></svg>';
+const STORY_ICONS=['<svg width="48" height="48" viewBox="0 0 48 48" fill="none"><path d="M8 36V14l7-5 7 5v22M22 36V20l7-5 7 5v21M7 36h34" stroke="#72E1D8" stroke-width="2.5" stroke-linejoin="round"/><circle cx="15" cy="22" r="2.5" fill="#F4C36F"/><circle cx="29" cy="25" r="2.5" fill="#F4C36F"/><path d="M15 29v3m14-1v3" stroke="#72E1D8" stroke-width="2.5" stroke-linecap="round"/><path d="M36 12h5m-2.5-2.5v5" stroke="#F4C36F" stroke-width="2" stroke-linecap="round"/></svg>','<svg width="48" height="48" viewBox="0 0 48 48" fill="none"><path d="M17 7h14v6l4 5v19a4 4 0 0 1-4 4H17a4 4 0 0 1-4-4V18l4-5V7Z" stroke="#B5A4FF" stroke-width="2.5" stroke-linejoin="round"/><path d="M17 7h14M13 25h22" stroke="#B5A4FF" stroke-width="2.5"/><circle cx="21" cy="31" r="2" fill="#F4C36F"/><circle cx="28" cy="35" r="2" fill="#72E1D8"/><circle cx="28" cy="28" r="1.5" fill="#F4C36F"/></svg>','<svg width="48" height="48" viewBox="0 0 48 48" fill="none"><path d="M24 7 39 15.5v17L24 41 9 32.5v-17L24 7Z" stroke="#80B7FF" stroke-width="2.5" stroke-linejoin="round"/><circle cx="24" cy="24" r="4" fill="#80B7FF"/><circle cx="15" cy="19" r="2.5" fill="#72E1D8"/><circle cx="33" cy="19" r="2.5" fill="#72E1D8"/><circle cx="18" cy="31" r="2.5" fill="#F4C36F"/><circle cx="30" cy="31" r="2.5" fill="#F4C36F"/><path d="m17 20 4 2m10-2-4 2m-7 8 2-2m7 2-2-2" stroke="#DCEBFA" stroke-width="2" stroke-linecap="round"/></svg>','<svg width="48" height="48" viewBox="0 0 48 48" fill="none"><path d="M24 5C19 13 10 21 10 29a14 14 0 0 0 28 0C38 21 29 13 24 5Z" stroke="#F4C36F" stroke-width="2.5" fill="#F4C36F" fill-opacity=".12"/><path d="M17 29c0 5 3 8 8 9" stroke="#72E1D8" stroke-width="2.5" stroke-linecap="round"/><path d="m31 20 2-3m-13 0-2-3" stroke="#F4C36F" stroke-width="2" stroke-linecap="round"/></svg>'];
+const OVERVIEW={
+ nox:{name:"NOx",guide:"Je lis les débits de combustible des brûleurs et j’estime les NOx qui sortent de la cheminée.",
+  steps:[["Les capteurs","18 débits : fuel oil et fuel gas."],["La combustion","Le four brûle les combustibles et produit des NOx."],["Le modèle","Il apprend le lien entre les débits et l’analyseur."],["Le résultat","Une estimation de NOx, même sans l’analyseur."]]},
+ sulfur:{name:"Soufre",guide:"Je lis les débits de gaz et d’air et j’estime ce qui reste de soufre dans le gaz de queue.",
+  steps:[["Les capteurs","Cinq débits de gaz acides et d’air."],["La réaction","L’unité transforme le soufre en soufre liquide."],["Le modèle","Il apprend le lien entre les débits et l’analyseur."],["Le résultat","Une estimation de H₂S ou SO₂ en continu."]]},
+ c4:{name:"C4",guide:"Je lis les températures, la pression et les débits de la colonne pour estimer le butane resté en pied.",
+  steps:[["Les capteurs","Températures, pression, reflux et débits."],["La distillation","La colonne sépare le butane du produit de pied."],["Le modèle","Il utilise aussi les anciennes mesures de l’analyseur."],["Le résultat","Une estimation du C4 sans attendre l’analyseur."]]}
+};
+const nearest=(sorted,value)=>{let a=0,b=sorted.length-1;while(b-a>1){const m=(a+b)>>1;if(sorted[m]<value)a=m;else b=m;}return value-sorted[a]<=sorted[b]-value?a:b;};
+const total=(values,prefix,n)=>{const a=Array.from({length:n},(_,i)=>values[prefix+(i+1)]).filter(finite);return a.length===n?a.reduce((x,y)=>x+Number(y),0):null;};
+function targetSwitch(view){
+ const targets=Object.keys(data(view).targets);
+ return targets.length>1?'<div class="switch" role="group" aria-label="Cible">'+targets.map(t=>'<button type="button" data-target="'+t+'" class="'+(t===state.target[view]?"active":"")+'">'+TARGET_LABEL[t]+"</button>").join("")+"</div>":"";
+}
+const statusRow=(label,value,tone)=>'<div class="ov-row"><span>'+esc(label)+'</span><b class="'+(tone||"")+'">'+esc(value)+"</b></div>";
+
+function renderOverview(view,root){
+ const t=target(view),d=data(view),u=d.physical_unit,x=t.detail,n=x.time_hours.length,info=INFO[view],o=OVERVIEW[view],code=TARGET_LABEL[state.target[view]];
+ const s=t.models[t.selected],r=t.models[t.reference],c=campaignStats(view),v=supervisionVerdict(t.faults),gain=(r.RMSE-s.RMSE)/r.RMSE;
+ const inputs=d.inputs_control,mimicKey=view;
+ const barMax=view==="nox"?Math.max(...Object.values(inputs.series).flatMap(a=>a.filter(finite))):1;
+ if(state.ovIndex===null||state.ovIndex>n-1)state.ovIndex=n-1;
+ root.innerHTML='<div class="stack ov">'+
+  '<div class="panel ov-guide"><div class="ri-guide-bot" aria-hidden="true">'+GUIDE_BOT+'</div><div><b>En mots simples</b><p>'+esc(o.guide)+'</p></div></div>'+
+  '<div class="ov-title"><div><h1>Centre de contrôle '+esc(o.name)+'</h1><p>'+esc(info.title)+". "+esc(info.target)+" en "+esc(u)+". Données simulées, graine "+d.seed+".</p></div>"+targetSwitch(view)+"</div>"+
+  '<div class="panel"><h2>Comment fonctionne le capteur logiciel ?</h2><ol class="ov-steps">'+o.steps.map((st,i)=>'<li><span class="ov-icon" aria-hidden="true">'+STORY_ICONS[i]+'</span><span><b>'+(i+1)+". "+esc(st[0])+"</b><small>"+esc(st[1])+"</small></span></li>").join("")+"</ol></div>"+
+  '<div class="ov-hero"><div class="panel ov-readout"><span class="ov-caption">Estimation '+esc(code)+' à l’instant choisi</span><div class="ov-number"><strong id="ovValue">n.d.</strong><em>'+esc(u)+'</em></div><span id="ovRange" class="ov-caption"></span><div class="ov-chips"><span class="ov-chip">Modèle actif : '+esc(t.selected)+'</span><span class="ov-chip" id="ovGap"></span></div></div>'+
+  '<div class="ov-status">'+statusRow("Face à la référence ("+t.reference+")",gain>=0?"Erreur réduite de "+(100*gain).toFixed(1)+" %":"Moins bon que la référence",gain>=0?"good":"warn")+statusRow("Supervision de l’analyseur",v.short,v.ok?"good":"warn")+statusRow("Sur 20 graines",c.wins+" victoires, "+c.losses+" défaite(s)")+"</div></div>"+
+  '<div class="ov-kpis">'+kpi("RMSE contrôle",fmt(s.RMSE),u)+kpi("MAE contrôle",fmt(s.MAE),u)+kpi("Corrélation R",fmt(s.R),"contre la vérité simulée")+kpi("Couverture observée",pct(x.interval.coverage_truth),"cible : 90 %",x.interval.coverage_truth<.9)+"</div>"+
+  '<div class="panel"><div class="ov-head"><h2>Synoptique du procédé</h2><span id="ovClock" class="ov-caption"></span></div><div id="ovMimic"></div><p class="ov-foot">Schéma simplifié, pas un P&amp;ID. Les valeurs suivent le curseur du rejeu.</p></div>'+
+  '<div class="ov-two"><div class="panel"><div class="ov-head"><h2>Vérité, analyseur et capteur logiciel</h2></div><div id="ovChart"></div></div>'+
+  '<div class="panel"><div class="ov-head"><h2>Point de simulation</h2></div><div class="ov-points" id="ovPoints"></div><div class="controls ov-play"><button type="button" id="ovPlay">▶ Rejouer</button><button type="button" id="ovAll">Tout afficher</button><input type="range" id="ovSlider" min="1" max="'+(n-1)+'" value="'+state.ovIndex+'" aria-label="Position dans le rejeu"></div><p class="ov-foot">Rejeu d’un historique simulé, aucune donnée en direct.</p></div></div>'+
+  '<div class="note'+(v.ok?"":" warning")+'"><b>Supervision.</b> '+esc(v.text)+" Sur les 20 graines : "+c.detected+" / "+(4*c.runs.length)+" pannes détectées, rejeu sain en alarme pour "+c.alarmSeeds+" graine(s).</div>"+
+  panel("RMSE de contrôle par modèle, graine "+d.seed,'<div id="chartOverview"></div>')+"</div>";
+ const mimic=RIMimic.create($("ovMimic"),mimicKey);
+ const draw=()=>{
+  const i=state.ovIndex,j=nearest(inputs.time_hours,x.time_hours[i]),values={};
+  Object.keys(inputs.series).forEach(k=>values[k]=inputs.series[k][j]);
+  if(view==="nox"){values.fo=total(values,"FO",6);values.fg=total(values,"FG",12);}
+  values.estimate=x.estimate[i];values.analyser=x.analyser[i];
+  mimic.update(values,{playing:Boolean(replayTimer),barMax});
+  const ok=finite(x.estimate[i]),lo=ok?x.estimate[i]-x.interval.half_width:null,hi=ok?x.estimate[i]+x.interval.half_width:null;
+  $("ovValue").textContent=fmt(x.estimate[i]);
+  $("ovRange").textContent="Intervalle à 90 % visés : "+fmt(lo)+" à "+fmt(hi);
+  $("ovGap").textContent=finite(x.analyser[i])&&ok?"Écart avec l’analyseur : "+fmt(x.analyser[i]-x.estimate[i]):"Analyseur absent";
+  $("ovClock").textContent="Instant "+fmt(x.time_hours[i],1)+" h";
+  $("ovSlider").value=i;
+  $("ovPoints").innerHTML=kpi("Capteur logiciel",fmt(x.estimate[i]),u)+kpi("Analyseur",fmt(x.analyser[i]),u)+kpi("Vérité simulée",fmt(x.truth[i]),u)+kpi("Échantillon",(i+1)+" / "+n,fmt(x.time_hours[i],1)+" h");
+  const upTo=a=>a.map((value,k)=>k<=i?value:null);
+  RIChart.lines($("ovChart"),{x:x.time_hours,series:[{name:"Vérité (évaluation)",color:REFERENCE,values:upTo(x.truth)},{name:"Analyseur",color:MUTED,values:upTo(x.analyser)},{name:"Capteur logiciel",color:SELECTED,values:upTo(x.estimate)}],yLabel:u,height:330});
+ };
+ $("ovSlider").addEventListener("input",e=>{stopReplay();state.ovIndex=Number(e.target.value);draw();});
+ $("ovAll").addEventListener("click",()=>{stopReplay();state.ovIndex=n-1;draw();});
+ $("ovPlay").addEventListener("click",()=>{
+  if(replayTimer){stopReplay();draw();return;}
+  if(state.ovIndex>=n-1)state.ovIndex=1;
+  $("ovPlay").textContent="Ⅱ Pause";
+  const step=Math.max(1,Math.ceil(n/200));
+  replayTimer=setInterval(()=>{state.ovIndex=Math.min(n-1,state.ovIndex+step);if(state.ovIndex>=n-1){stopReplay();}draw();},180);
+  draw();
+ });
+ draw();
+ modelChart($("chartOverview"),view,"RMSE");
+}
+
 /* ---------------------------------------------------------------- pages */
 const PAGES={
- overview(view,root){
-  const t=target(view),d=data(view),u=d.physical_unit,s=t.models[t.selected],r=t.models[t.reference],c=campaignStats(view),v=supervisionVerdict(t.faults);
-  const gain=(r.RMSE-s.RMSE)/r.RMSE;
-  root.innerHTML='<div class="stack"><div class="kpis">'+
-   kpi("Modèle retenu (validation)",t.selected,s.parameters?s.parameters+" paramètres":"choisi sur la validation")+
-   kpi("RMSE sur le bloc de contrôle",fmt(s.RMSE),u+" · contre la vérité du simulateur")+
-   kpi("RMSE de la référence",fmt(r.RMSE),t.reference)+
-   kpi("Écart à la référence",(gain>=0?"−":"+")+Math.abs(100*gain).toFixed(1)+" %","erreur sur la graine "+d.seed,gain<0)+
-   kpi("R² contrôle",fmt(s.R2),"R = "+fmt(s.R))+
-   kpi("Supervision de l’analyseur",v.short,"graine "+d.seed,!v.ok)+
-   "</div>"+
-   '<div class="note'+(v.ok?"":" warning")+'"><b>Supervision.</b> '+esc(v.text)+" Sur les 20 graines : "+c.detected+" / "+(4*c.runs.length)+" pannes détectées, rejeu sain en alarme pour "+c.alarmSeeds+" graine(s).</div>"+
-   panel("Sur 20 graines (100 à 119)",'<p>Le modèle retenu sur la validation bat la référence « '+esc(c.ref)+' » sur '+c.wins+" graine(s), perd sur "+c.losses+" et fait jeu égal sur "+c.ties+
-     ". Différence moyenne de RMSE : "+fmt(mean(c.diff))+" ± "+fmt(c.half)+" "+esc(u)+" (intervalle de confiance à 95 % sur la différence appariée ; négatif = meilleur que la référence).</p>")+
-   panel("RMSE de contrôle par modèle · graine "+d.seed,'<div id="chartOverview"></div>')+"</div>";
-  modelChart($("chartOverview"),view,"RMSE");
- },
+ overview(view,root){renderOverview(view,root);},
  process(view,root){
   const d=data(view),inputs=d.inputs_control,names=Object.keys(inputs.series);
   if(!names.includes(state.signal))state.signal=names[0];
@@ -358,11 +363,16 @@ const PAGES={
   specs.u67_T_pied={label:"Température de pied (moyenne des deux sondes)",unit:"°C"};
   const find=name=>specs[name]||specs[name.replace(/_/g,"")]||{label:name,unit:""};
   const rows=names.map(n=>{const a=inputs.series[n].filter(finite);return [n,find(n).label,find(n).unit,fmt(mean(a)),fmt(Math.min(...a)),fmt(Math.max(...a))];});
-  root.innerHTML='<div class="stack">'+panel("Procédé",processDiagram(view),INFO[view].need)+
+  root.innerHTML='<div class="stack">'+panel("Procédé",'<div id="processMimic"></div><p class="ov-foot">Valeurs moyennes sur le bloc de contrôle. Schéma simplifié, pas un P&amp;ID.</p>',INFO[view].need)+
    panel("Signaux d’entrée sur le bloc de contrôle",'<div class="controls"><label for="signalSelect">Variable</label><select id="signalSelect">'+names.map(n=>'<option value="'+esc(n)+'"'+(n===state.signal?" selected":"")+">"+esc(n+" · "+find(n).label)+"</option>").join("")+'</select></div><div id="chartSignal"></div>',"Valeurs nettoyées (traitement hors ligne).")+
    panel("Variables utilisées",table(["Tag","Description","Unité","Moyenne","Minimum","Maximum"],rows))+"</div>";
   const draw=()=>RIChart.lines($("chartSignal"),{x:inputs.time_hours,series:[{name:state.signal,color:OURS,values:inputs.series[state.signal]}],yLabel:find(state.signal).unit||state.signal});
   $("signalSelect").addEventListener("change",e=>{state.signal=e.target.value;draw();});draw();
+  const averages={},detail=target(view).detail;
+  Object.keys(inputs.series).forEach(k=>averages[k]=mean(inputs.series[k].filter(finite)));
+  if(view==="nox"){averages.fo=total(averages,"FO",6);averages.fg=total(averages,"FG",12);}
+  averages.estimate=mean(detail.estimate.filter(finite));averages.analyser=mean(detail.analyser.filter(finite));
+  RIMimic.create($("processMimic"),view).update(averages,{barMax:view==="nox"?Math.max(...Object.keys(inputs.series).map(k=>averages[k])):1});
  },
  data(view,root){
   const d=data(view),t=target(view),q=d.quality,env=PORTAL.main.environment;
@@ -418,9 +428,9 @@ const PAGES={
   const t=target(view),x=t.detail,u=data(view).physical_unit,res=x.residual.filter(finite);
   root.innerHTML='<div class="stack">'+panel("Bloc de contrôle · vérité, analyseur et estimation",'<div id="chartControl"></div>',"La vérité du simulateur sert uniquement à évaluer : aucune installation réelle n’y a accès.")+
    '<div class="kpis">'+kpi("Moyenne du résidu",fmt(mean(res)),"vérité − estimation · "+u)+kpi("Écart-type du résidu",fmt(std(res)),u)+kpi("Autocorrélation au retard 1",fmt(x.residual_lag1),"proche de 0 : résidu sans mémoire",Math.abs(x.residual_lag1)>0.3)+"</div>"+
-   panel("4-plot du résidu (vérité − estimation), "+res.length+" échantillons",'<div class="two" id="fourPlot"></div>',"Recalculé à partir de tous les résidus de contrôle de notre modèle.")+"</div>";
+   panel("4-plot du résidu (vérité − estimation), "+res.length+" échantillons",'<div id="fourPlot"></div>',"Recalculé à partir de tous les résidus de contrôle de notre modèle.")+"</div>";
   RIChart.lines($("chartControl"),{x:x.time_hours,series:[{name:"Vérité (évaluation)",color:REFERENCE,values:x.truth},{name:view==="c4"?"Analyseur (réaligné de 6 échantillons)":"Analyseur",color:MUTED,values:x.analyser,points:true},{name:"Estimation · "+t.selected,color:SELECTED,values:x.estimate}],yLabel:TARGET_LABEL[state.target[view]]+" ("+u+")",height:320});
-  fourPlot($("fourPlot"),res,u);
+  RIChart.fourPlot($("fourPlot"),res,u);
  },
  uncertainty(view,root){
   const t=target(view),x=t.detail,u=data(view).physical_unit,i=x.interval,s=x.step_test;
@@ -510,53 +520,16 @@ function modelChart(el,view,key){
 }
 
 /* ---------------------------------------------------------------- 4-plot */
-function inverseNormal(p){
- const a=[-39.69683028665376,220.9460984245205,-275.9285104469687,138.357751867269,-30.66479806614716,2.506628277459239],b=[-54.47609879822406,161.5858368580409,-155.6989798598866,66.80131188771972,-13.28068155288572],
-  c=[-0.007784894002430293,-0.3223964580411365,-2.400758277161838,-2.549732539343734,4.374664141464968,2.938163982698783],d=[0.007784695709041462,0.3224671290700398,2.445134137142996,3.754408661907416];
- const tail=q=>(((((c[0]*q+c[1])*q+c[2])*q+c[3])*q+c[4])*q+c[5])/((((d[0]*q+d[1])*q+d[2])*q+d[3])*q+1);
- if(p<0.02425)return tail(Math.sqrt(-2*Math.log(p)));
- if(p>0.97575)return -tail(Math.sqrt(-2*Math.log(1-p)));
- const q=p-0.5,r=q*q;
- return (((((a[0]*r+a[1])*r+a[2])*r+a[3])*r+a[4])*r+a[5])*q/(((((b[0]*r+b[1])*r+b[2])*r+b[3])*r+b[4])*r+1);
-}
-function smallPlot(title,xs,ys,xLabel,yLabel,mode){
- const W=520,H=300,L=62,R=12,T=30,B=40;
- const lo=a=>a.reduce((m,v)=>Math.min(m,v),Infinity),hi=a=>a.reduce((m,v)=>Math.max(m,v),-Infinity);
- const xm=RIChart.ticks(lo(xs),hi(xs),5),ym=RIChart.ticks(mode==="bars"?0:lo(ys),hi(ys),5);
- const x0=xm[0],x1=xm[xm.length-1],y0=ym[0],y1=ym[ym.length-1];
- const px=v=>L+(v-x0)/((x1-x0)||1)*(W-L-R),py=v=>T+(y1-v)/((y1-y0)||1)*(H-T-B);
- const num=v=>String(+v.toPrecision(3)).replace("-","−");
- let s='<svg class="diagram ri-svg" viewBox="0 0 '+W+" "+H+'" role="img" aria-label="'+esc(title)+'"><text class="ri-hint" x="12" y="17">'+esc(title)+"</text>";
- ym.forEach(v=>s+='<line class="ri-grid" x1="'+L+'" x2="'+(W-R)+'" y1="'+py(v)+'" y2="'+py(v)+'"/><text class="ri-axis" x="'+(L-6)+'" y="'+(py(v)+3)+'" text-anchor="end">'+num(v)+"</text>");
- xm.forEach(v=>s+='<text class="ri-axis" x="'+px(v)+'" y="'+(H-B+15)+'" text-anchor="middle">'+num(v)+"</text>");
- s+='<text class="ri-axis" x="'+(W-R)+'" y="'+(H-6)+'" text-anchor="end">'+esc(xLabel)+'</text><text class="ri-axis" x="'+(W-R)+'" y="17" text-anchor="end">'+esc(yLabel)+"</text>";
- if(mode==="line")s+='<path fill="none" stroke="var(--c-ours)" stroke-width="1" d="'+xs.map((v,i)=>(i?"L":"M")+px(v).toFixed(1)+" "+py(ys[i]).toFixed(1)).join("")+'"/>';
- if(mode==="points")xs.forEach((v,i)=>s+='<circle cx="'+px(v).toFixed(1)+'" cy="'+py(ys[i]).toFixed(1)+'" r="1.5" fill="var(--c-ours)" opacity=".55"/>');
- if(mode==="bars"){const w=(px(xs[1])-px(xs[0]))-1;xs.forEach((v,i)=>s+='<rect x="'+(px(v)-w/2)+'" y="'+py(ys[i])+'" width="'+w+'" height="'+Math.max(0,py(0)-py(ys[i]))+'" fill="var(--c-ours)"><title>'+num(v)+" : "+ys[i]+"</title></rect>");}
- return s+"</svg>";
-}
-function fourPlot(el,res,unit){
- const index=res.map((_,i)=>i),sorted=[...res].sort((a,b)=>a-b),n=res.length;
- const bins=25,min=sorted[0],max=sorted[n-1],width=(max-min)/bins||1,counts=Array(bins).fill(0);
- res.forEach(v=>counts[Math.min(bins-1,Math.floor((v-min)/width))]++);
- el.innerHTML=smallPlot("Séquence : dérive ? variance qui change ?",index,res,"échantillon",unit,"line")+
-  smallPlot("Retard 1 : mémoire du résidu ?",res.slice(0,-1),res.slice(1),"résidu(k−1)","résidu(k)","points")+
-  smallPlot("Histogramme : centré ? en cloche ?",counts.map((_,i)=>min+width*(i+0.5)),counts,"résidu ("+unit+")","effectif","bars")+
-  smallPlot("Probabilité normale : droite ?",sorted.map((_,i)=>inverseNormal((i+0.5)/n)),sorted,"quantile normal",unit,"points");
-}
-
-/* ---------------------------------------------------------------- navigation */
-function stopReplay(){if(replayTimer){clearInterval(replayTimer);replayTimer=null;}const b=$("replayPlay");if(b)b.textContent="▶ Lecture";}
+function stopReplay(){if(replayTimer){clearInterval(replayTimer);replayTimer=null;}const b=$("replayPlay");if(b)b.textContent="▶ Lecture";const o=$("ovPlay");if(o)o.textContent="▶ Rejouer";}
 function renderUnit(){
  const view=state.view,root=$("view-"+view),info=INFO[view],d=data(view),targets=Object.keys(d.targets);
  stopReplay();RIChart.hideTip();
  // Les pages réutilisent les mêmes identifiants : seule la vue affichée doit exister.
  Object.keys(UNIT_KEYS).forEach(v=>$("view-"+v).replaceChildren());
  const tabName=TABS.find(t=>t[0]===state.tab)[1];
- root.innerHTML='<div class="card unit-head"><div><span class="eyebrow">'+esc(info.code)+" · "+esc(tabName)+"</span><h1>"+esc(info.title)+"</h1><p>"+esc(info.target)+" ("+esc(d.physical_unit)+"). Entrées : "+esc(info.inputs)+". Période : "+esc(info.period)+". Données simulées, graine "+d.seed+".</p></div>"+
-  (targets.length>1?'<div class="switch" role="group" aria-label="Cible">'+targets.map(t=>'<button type="button" data-target="'+t+'" class="'+(t===state.target[view]?"active":"")+'">'+TARGET_LABEL[t]+"</button>").join("")+"</div>":"")+'</div><div class="unit-body"></div>';
- root.querySelectorAll("[data-target]").forEach(b=>b.addEventListener("click",()=>{state.target[view]=b.dataset.target;renderUnit();}));
+ root.innerHTML=(state.tab==="overview"?"":'<div class="panel unit-head"><div><span class="eyebrow">'+esc(info.code)+", "+esc(tabName)+"</span><h1>"+esc(info.title)+"</h1><p>"+esc(info.target)+" ("+esc(d.physical_unit)+"). Entrées : "+esc(info.inputs)+". Période : "+esc(info.period)+". Données simulées, graine "+d.seed+".</p></div>"+targetSwitch(view)+"</div>")+'<div class="unit-body"></div>';
  PAGES[state.tab](view,root.querySelector(".unit-body"));
+ root.querySelectorAll("[data-target]").forEach(b=>b.addEventListener("click",()=>{state.target[view]=b.dataset.target;state.ovIndex=null;renderUnit();}));
  $("unitSubnav").querySelectorAll("button").forEach(b=>{const on=b.dataset.tab===state.tab;b.classList.toggle("active",on);b.setAttribute("aria-selected",on?"true":"false");});
  $("crumb").textContent=info.code+" / "+tabName;
 }
@@ -574,7 +547,7 @@ function showView(name){
  $("portalMain").classList.toggle("ron-mode",ron);
  $("portalFooter").hidden=ron;
  if(ron){loadRon();return;}
- if(unit){state.tab="overview";state.replayIndex=200;renderUnit();}
+ if(unit){state.tab="overview";state.replayIndex=200;state.ovIndex=null;renderUnit();}
  window.scrollTo({top:0});
 }
 $("unitSubnav").innerHTML=TABS.map(t=>'<button type="button" role="tab" data-tab="'+t[0]+'">'+esc(t[1])+"</button>").join("");
@@ -627,18 +600,32 @@ function applyTheme(){
 
 /* ---------------------------------------------------------------- accueil */
 function setStatus(id,text,ok){const el=$(id);el.textContent=text;el.className="status "+(ok?"ready":"pending");}
+function sparkline(values){
+ const pts=values.filter(finite).slice(-220).map(Number);if(pts.length<2)return "";
+ const lo=Math.min(...pts),hi=Math.max(...pts),y=v=>38-(v-lo)/((hi-lo)||1)*34;
+ return '<svg viewBox="0 0 220 42" preserveAspectRatio="none" aria-hidden="true"><path d="'+pts.map((v,i)=>(i?"L":"M")+(i*220/(pts.length-1)).toFixed(1)+" "+y(v).toFixed(1)).join("")+'" fill="none" stroke="var(--c-selected)" stroke-width="1.4" vector-effect="non-scaling-stroke"/></svg>';
+}
+function fillUnitRow(view,values,figure){$("spark-"+view).innerHTML=sparkline(values);$("figure-"+view).textContent=figure;}
+function ronPreview(){
+ const html=PORTAL.ronDashboardHtml||"",a=html.indexOf("const APP="),b=html.indexOf(",R=APP.results",a);
+ if(a<0||b<0)return;
+ try{const app=JSON.parse(html.slice(a+10,b));fillUnitRow("ron",app.sequence.map(d=>d.ron_estimate),"RON : RMSE "+fmt(app.results.control_metrics.RMSE)+" point");}catch(e){}
+}
 function fillHome(){
+ ronPreview();
  const warnings=[];
  Object.keys(UNIT_KEYS).forEach(view=>{
   const failing=Object.entries(data(view).targets).filter(([,t])=>!supervisionVerdict(t.faults).ok).map(([name])=>TARGET_LABEL[name]);
   warnings.push(...failing);
-  setStatus("status-"+view,failing.length?"SUPERVISION À CORRIGER":"RÉSULTATS CALCULÉS",!failing.length);
+  setStatus("status-"+view,failing.length?"Supervision à corriger":"Résultats calculés",!failing.length);
+  const first=Object.keys(data(view).targets)[0],t=data(view).targets[first];
+  fillUnitRow(view,t.detail.estimate,TARGET_LABEL[first]+" : RMSE "+fmt(t.models[t.selected].RMSE)+" "+data(view).physical_unit);
  });
  const ron=PORTAL.ron,own=PORTAL.ronSupervision;
  const ronFails=Boolean(own)&&(own.nominalFalseAlarms>0||own.detected<own.scenarios);
  if(ronFails)warnings.unshift("RON ("+own.detected+" panne(s) détectée(s) sur "+own.scenarios+")");
- if(!PORTAL.ronDashboardAvailable)setStatus("status-ron","À GÉNÉRER",false);
- else setStatus("status-ron",ronFails?"SUPERVISION À CORRIGER":"RÉSULTATS CALCULÉS",!ronFails);
+ if(!PORTAL.ronDashboardAvailable)setStatus("status-ron","À générer",false);
+ else setStatus("status-ron",ronFails?"Supervision à corriger":"Résultats calculés",!ronFails);
  $("homeNote").innerHTML="<b>À lire avant d’interpréter.</b> Toutes les données sont simulées (graine principale "+PORTAL.main.seed+"). "+
   (warnings.length?"Sur cette graine, la supervision de l’analyseur n’est pas fiable pour : "+esc(warnings.join(", "))+". ":"")+
   (ron?"Campagne RON : "+ron.runs.reduce((s,r)=>s+r.faults_detected,0)+" pannes détectées sur "+(4*ron.runs.length)+" au cours des 20 graines.":"");
