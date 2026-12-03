@@ -258,6 +258,34 @@ body.ron-mode{overflow:hidden}
 @media(max-width:900px){.unit-process-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.unit-process-flow{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:560px){.unit-process-explorer{padding:10px}.unit-process-explorer-head{display:grid}.unit-process-select{min-width:0}.unit-process-kpi{padding:8px}.unit-process-kpi b{font-size:15px}.unit-process-flow{grid-template-columns:1fr}.unit-process-play{gap:6px}}
 
+
+/* Multi-seed campaign explorer */
+.campaign-chart-wrap{padding:10px 12px;background:var(--panel2);border:1px solid var(--line);border-radius:4px;overflow:hidden}
+.campaign-chart{display:block;width:100%;height:auto;min-height:190px}
+.campaign-chart text{font:10px "IBM Plex Mono",monospace;fill:var(--muted)}
+.campaign-chart .campaign-grid{stroke:var(--line);stroke-width:1}
+.campaign-chart .campaign-reference{fill:var(--muted);opacity:.58}
+.campaign-chart .campaign-selected{fill:var(--blue)}
+.campaign-chart .campaign-failed-mark{fill:var(--orange)}
+.campaign-chart .campaign-valid-mark{fill:var(--green)}
+.campaign-legend{display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin-top:8px;font-size:10px;color:var(--muted)}
+.campaign-legend span{display:inline-flex;align-items:center;gap:6px}
+.campaign-legend i{width:12px;height:9px;border-radius:2px;display:inline-block}
+.campaign-toolbar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin:10px 0}
+.campaign-filters{display:flex;gap:5px;flex-wrap:wrap}
+.campaign-filter{border:1px solid var(--line);background:var(--panel);color:var(--text);border-radius:3px;padding:6px 9px;font:500 10px "IBM Plex Sans",sans-serif}
+.campaign-filter.active{background:var(--text);color:var(--panel);border-color:var(--text)}
+.campaign-search{min-width:min(100%,230px);background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:3px;padding:7px 9px;font:11px "IBM Plex Sans",sans-serif}
+.campaign-count{color:var(--muted);font:10px "IBM Plex Mono",monospace}
+.campaign-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.campaign-kpi{background:var(--panel2);border:1px solid var(--line);padding:10px;border-radius:4px;min-width:0}
+.campaign-kpi label{display:block;color:var(--muted);font-size:10px}
+.campaign-kpi b{display:block;font:500 19px "IBM Plex Mono",monospace;margin:5px 0;overflow-wrap:anywhere}
+.campaign-kpi small{display:block;color:var(--muted);font-size:9px}
+.campaign-note{margin-top:10px}
+.campaign-table tr[hidden]{display:none}
+@media(max-width:760px){.campaign-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.campaign-toolbar{align-items:stretch}.campaign-search{width:100%}.campaign-filters{width:100%}}
+
 </style>
 </head>
 <body>
@@ -866,18 +894,48 @@ function unitTable(headers,rows){
  (rows.length?rows.map(r=>'<tr>'+r.map((v,i)=>'<td class="'+(i?'numeric':'')+'">'+v+'</td>').join('')+'</tr>').join(''):'<tr><td colspan="'+headers.length+'">Données non disponibles dans l’archive.</td></tr>')+
  '</tbody></table></div>';
 }
+function campaignRmseChart(rows){
+ const valid=rows.filter(row=>Number.isFinite(Number(row.RMSE))&&Number.isFinite(Number(row.RMSE_lineaire)));
+ if(!valid.length)return '<div class="dash-note warning">Les RMSE par graine sont absents de l’archive.</div>';
+ const max=Math.max(...valid.flatMap(row=>[Number(row.RMSE),Number(row.RMSE_lineaire)]))*1.12||1;
+ const W=1120,H=250,left=58,right=18,top=18,bottom=44,plotW=W-left-right,plotH=H-top-bottom,slot=plotW/rows.length,bw=Math.min(10,slot*.24);
+ const y=v=>top+plotH-(Number(v)/max)*plotH;
+ let grid="";
+ for(let i=0;i<=4;i++){const val=max*i/4,yy=y(val);grid+='<line class="campaign-grid" x1="'+left+'" x2="'+(W-right)+'" y1="'+yy+'" y2="'+yy+'"/><text x="'+(left-9)+'" y="'+(yy+4)+'" text-anchor="end">'+fmt(val,3)+'</text>';}
+ let bars="";
+ rows.forEach((row,i)=>{
+  const cx=left+slot*(i+.5),v=Number(row.RMSE),ref=Number(row.RMSE_lineaire),ok=!!row.valide;
+  if(Number.isFinite(v))bars+='<rect class="campaign-selected" x="'+(cx-bw-1)+'" y="'+y(v)+'" width="'+bw+'" height="'+Math.max(1,top+plotH-y(v))+'"><title>Graine '+row.graine+' · RMSE retenu '+fmt(v,5)+' · '+(ok?'valide':'non valide')+'</title></rect>';
+  if(Number.isFinite(ref))bars+='<rect class="campaign-reference" x="'+(cx+1)+'" y="'+y(ref)+'" width="'+bw+'" height="'+Math.max(1,top+plotH-y(ref))+'"><title>Graine '+row.graine+' · RMSE référence '+fmt(ref,5)+'</title></rect>';
+  bars+='<circle class="'+(ok?'campaign-valid-mark':'campaign-failed-mark')+'" cx="'+cx+'" cy="'+(H-26)+'" r="3.2"><title>Graine '+row.graine+' · '+(ok?'critères atteints':'critères non atteints')+'</title></circle>';
+  bars+='<text x="'+cx+'" y="'+(H-8)+'" text-anchor="middle">'+row.graine+'</text>';
+ });
+ return '<div class="campaign-chart-wrap"><svg class="campaign-chart" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Comparaison du RMSE retenu et du RMSE de référence pour les graines 100 à 119">'+grid+bars+'</svg>'+
+ '<div class="campaign-legend"><span><i style="background:var(--blue)"></i>RMSE du modèle retenu</span><span><i style="background:var(--muted);opacity:.58"></i>RMSE de référence</span><span><i style="background:var(--green);border-radius:50%"></i>Graine valide</span><span><i style="background:var(--orange);border-radius:50%"></i>Graine non valide</span></div></div>';
+}
+function applyCampaignFilter(key){
+ const root=document.querySelector('[data-campaign-root="'+key+'"]');if(!root)return;
+ const active=root.querySelector('[data-campaign-filter].active')?.dataset.campaignFilter||"all";
+ const query=(root.querySelector('[data-campaign-search]')?.value||"").trim().toLowerCase();
+ let visible=0;
+ root.querySelectorAll('[data-campaign-row]').forEach(row=>{
+  const status=row.dataset.campaignValid==="true"?"valid":"failed";
+  const matchStatus=active==="all"||active===status;
+  const matchQuery=!query||row.textContent.toLowerCase().includes(query);
+  row.hidden=!(matchStatus&&matchQuery);if(!row.hidden)visible++;
+ });
+ const counter=root.querySelector('[data-campaign-visible-count]');if(counter)counter.textContent=visible+" / "+root.querySelectorAll('[data-campaign-row]').length+" graines affichées";
+}
 function teacherCampaignPanel(key){
  const campaign=PORTAL.teacherCampaign;
  const campaignKey=key==="sulfur"?"sru":key;
  const summary=(campaign?.synthese||[]).find(item=>item.nom===campaignKey);
  const detail=campaign?.detail?.[campaignKey];
  if(!summary||!detail||!Array.isArray(detail.lignes)){
-  const fallback=(PORTAL.refineryExamples.campagne?.synthese||[]).find(item=>item.nom===unitMap[key]);
-  if(!fallback)return '<div class="panel"><h2>Campagne multi-graines</h2><div class="dash-note warning">Le détail campagne original est absent. Ajoute teacher_campaign_100_119.json au dossier src/ronx/data/ puis reconstruis le portail.</div></div>';
-  return '<div class="panel"><h2>Campagne multi-graines · synthèse seulement</h2><div class="dash-note warning">La synthèse est disponible, mais les lignes par graine ne sont pas intégrées à ce build.</div><div class="dash-diagnostics">'+
-   [['Cas valides',fmt(fallback.valides,0)+' / '+fmt(fallback.n,0)],['R moyen',fmt(fallback.R_moyen,4)],['R minimal',fmt(fallback.R_min,4)],['RMSE moyen',fmt(fallback.RMSE_moyen,5)],['Graines avec fausses alarmes',fmt(fallback.fausses_alarmes,0)+' / '+fmt(fallback.n,0)]].map(x=>'<div class="dash-diag"><label>'+x[0]+'</label><b>'+x[1]+'</b></div>').join('')+'</div></div>';
+  return '<div class="panel"><h2>Campagne multi-graines · '+esc(meta[key]?.title||key)+'</h2><div class="dash-note warning">Les vingt lignes de la campagne originale ne sont pas chargées. Vérifie la présence de l’archive de campagne fournie par le professeur, puis reconstruis le portail.</div></div>';
  }
- const rows=detail.lignes||[],ts=Number(detail.Ts_min||1);
+ const rows=[...detail.lignes].sort((a,b)=>Number(a.graine)-Number(b.graine)),ts=Number(detail.Ts_min||1);
+ const validCount=rows.filter(row=>row.valide).length,failedCount=rows.length-validCount;
  const falseAlarmSeeds=rows.filter(row=>Number(row.alarmes_nominal||0)>0).length;
  const totalAlarms=rows.reduce((total,row)=>total+Number(row.alarmes_nominal||0),0);
  const delay=(row,name)=>{
@@ -886,19 +944,43 @@ function teacherCampaignPanel(key){
  };
  const rates=Object.entries(summary.taux_par_critere||{}).map(([name,value])=>[esc(name),fmt(Number(value)*100,1)+"%"]);
  const models=Object.entries(summary.modeles_retenus||{}).map(([name,value])=>[esc(name),fmt(value,0)]);
- const seedRows=rows.map(row=>[
-  fmt(row.graine,0),
-  row.valide?'<span class="dash-status good">VALIDE</span>':'<span class="dash-status bad">NON</span>',
-  esc(row.retenu||"—"),fmt(row.R,4),fmt(row.RMSE,5),fmt(row.MAE,5),fmt(row.RMSE_lineaire,5),
-  fmt(row.alarmes_nominal,0),delay(row,"biais"),delay(row,"derive"),delay(row,"gel"),
-  row.echecs&&row.echecs.length?esc(row.echecs.join(" · ")):"—"
- ]);
+ const headers=["Graine","Statut","Modèle retenu","R","RMSE","MAE","RMSE réf.","Alarmes nominales","Délai maint.","Délai biais","Délai dérive","Délai gel","Critères échoués"];
+ const body=rows.map(row=>{
+  const cells=[
+   fmt(row.graine,0),
+   row.valide?'<span class="dash-status good">VALIDE</span>':'<span class="dash-status bad">NON VALIDE</span>',
+   esc(row.retenu||"—"),fmt(row.R,4),fmt(row.RMSE,5),fmt(row.MAE,5),fmt(row.RMSE_lineaire,5),
+   fmt(row.alarmes_nominal,0),delay(row,"maintenance"),delay(row,"biais"),delay(row,"derive"),delay(row,"gel"),
+   row.echecs&&row.echecs.length?esc(row.echecs.join(" · ")):"—"
+  ];
+  return '<tr data-campaign-row data-campaign-valid="'+(row.valide?'true':'false')+'" data-campaign-seed="'+fmt(row.graine,0)+'">'+cells.map((value,index)=>'<td class="'+(index?'numeric':'')+'">'+value+'</td>').join('')+'</tr>';
+ }).join("");
+ const seedTable='<div class="dash-table-wrap"><table class="dash-table"><thead><tr>'+headers.map(x=>'<th>'+esc(x)+'</th>').join('')+'</tr></thead><tbody>'+body+'</tbody></table></div>';
  const timeWindow=rows.length?fmt(rows[0].graine,0)+"–"+fmt(rows[rows.length-1].graine,0):"—";
- return '<div class="dash-grid"><div class="panel"><h2>Campagne originale · '+esc(detail.titre||summary.titre)+'</h2><p>Graines '+timeWindow+' · Ts = '+fmt(ts,0)+' min · données pédagogiques, sans réglage après coup.</p><div class="dash-diagnostics">'+
- [['Cas valides',fmt(summary.valides,0)+' / '+fmt(summary.n,0)],['R moyen',fmt(summary.R_moyen,5)],['R minimal',fmt(summary.R_min,5)],['RMSE moyen',fmt(summary.RMSE_moyen,5)],['RMSE linéaire moyen',fmt(summary.RMSE_lineaire_moyen,5)],['Graines avec alarmes',falseAlarmSeeds+' / '+summary.n],['Total alarmes nominales',fmt(totalAlarms,0)],['Délai médian biais',fmt(summary.delai_biais_median_min,1)+' min']].map(x=>'<div class="dash-diag"><label>'+x[0]+'</label><b>'+x[1]+'</b></div>').join('')+
- '</div><div class="dash-note '+(summary.valides===summary.n?"good":"warning")+'">'+summary.valides+'/'+summary.n+' graines satisfont tous les critères. Le nombre de graines ayant au moins une fausse alarme est distinct du total des alarmes nominales.</div></div>'+
- '<div class="panel"><h2>Taux de réussite par critère</h2>'+unitTable(["Critère","Taux atteint"],rates)+'<h2 style="margin-top:12px">Modèles retenus</h2>'+unitTable(["Modèle","Nombre de graines"],models)+'</div></div>'+
- '<div class="panel"><h2>Détail des '+rows.length+' graines</h2>'+unitTable(["Graine","Statut","Modèle retenu","R","RMSE","MAE","RMSE réf.","Alarmes nominales","Délai biais","Délai dérive","Délai gel","Critères échoués"],seedRows)+'<p class="section-note">Les délais sont convertis de l’échantillon à la minute avec le Ts de chaque unité. Une valeur manquante signifie que l’incident n’a pas été détecté.</p></div>';
+ const kpis=[
+  ["Graines valides",validCount+" / "+rows.length,failedCount+" non valides"],
+  ["R moyen",fmt(summary.R_moyen,5),"Minimum observé : "+fmt(summary.R_min,5)],
+  ["RMSE moyen",fmt(summary.RMSE_moyen,5),"Référence : "+fmt(summary.RMSE_lineaire_moyen,5)],
+  ["Graines avec fausses alarmes",falseAlarmSeeds+" / "+rows.length,"Total alarmes : "+fmt(totalAlarms,0)],
+  ["Délai médian de biais",fmt(summary.delai_biais_median_min,1)+" min","Pas d’échantillonnage : "+fmt(ts,0)+" min"],
+  ["Modèles sélectionnés",Object.keys(summary.modeles_retenus||{}).length,"Familles de modèles observées"],
+  ["Critères par graine",Object.keys(summary.taux_par_critere||{}).length,"Taux calculés sur les 20 graines"],
+  ["Fenêtre de campagne",timeWindow,"Référence pédagogique · seeds 100–119"]
+ ];
+ const kpiHtml=kpis.map(x=>'<div class="campaign-kpi"><label>'+x[0]+'</label><b>'+x[1]+'</b><small>'+x[2]+'</small></div>').join("");
+ return '<div data-campaign-root="'+key+'"><div class="panel"><div class="dash-chart-head"><div><h2>Campagne originale · '+esc(detail.titre||summary.titre)+'</h2><p>Graines '+timeWindow+' · Ts = '+fmt(ts,0)+' min · résultats de l’archive pédagogique du professeur.</p></div><span class="dash-status '+(failedCount===0?'good':'bad')+'">'+validCount+' / '+rows.length+' VALIDE</span></div>'+
+ '<div class="campaign-kpis">'+kpiHtml+'</div>'+
+ '<div class="dash-note '+(failedCount===0?"good":"warning")+' campaign-note">'+validCount+'/'+rows.length+' graines satisfont tous les critères ; '+failedCount+' échouent à au moins un critère. Les fausses alarmes sont comptées séparément du nombre total d’alarmes nominales.</div></div>'+
+ '<div class="panel"><h2>Évolution des performances par graine</h2><p class="section-note">Comparaison du RMSE du modèle retenu avec le RMSE de référence fourni pour la même graine. Les points en bas distinguent les graines valides et non valides.</p>'+campaignRmseChart(rows)+'</div>'+
+ '<div class="dash-grid"><div class="panel"><h2>Taux de réussite par critère</h2>'+unitTable(["Critère","Taux atteint"],rates)+'</div><div class="panel"><h2>Répartition des modèles retenus</h2>'+unitTable(["Modèle","Nombre de graines"],models)+'</div></div>'+
+ '<div class="panel"><div class="dash-chart-head"><div><h2>Détail des '+rows.length+' graines</h2><p>Chaque ligne conserve les métriques, alarmes, délais et critères échoués de l’archive.</p></div></div>'+
+ '<div class="campaign-toolbar"><div class="campaign-filters">'+
+ '<button type="button" class="campaign-filter active" aria-pressed="true" data-campaign-filter="all">Toutes ('+rows.length+')</button>'+
+ '<button type="button" class="campaign-filter" aria-pressed="false" data-campaign-filter="valid">Valides ('+validCount+')</button>'+
+ '<button type="button" class="campaign-filter" aria-pressed="false" data-campaign-filter="failed">Non valides ('+failedCount+')</button>'+
+ '</div><input class="campaign-search" type="search" placeholder="Rechercher graine, modèle ou critère…" data-campaign-search><span class="campaign-count" data-campaign-visible-count>'+rows.length+' / '+rows.length+' graines affichées</span></div>'+
+ seedTable+
+ '<p class="section-note">Les délais sont convertis en minutes avec le Ts propre à chaque unité. « — » signifie que l’incident n’a pas été détecté. Les résultats ne sont pas recalculés ni modifiés par l’interface.</p></div></div>';
 }
 function campaignPanel(key){return teacherCampaignPanel(key);}
 
@@ -1538,6 +1620,20 @@ document.addEventListener("click",event=>{
  const cfg=unitPageConfig(key,panel),unit=meta[key];
  $("crumb").textContent=unit.code+" / "+cfg.title;
 });
+document.addEventListener("click",event=>{
+ const button=event.target.closest("[data-campaign-filter]");
+ if(!button)return;
+ const root=button.closest("[data-campaign-root]");
+ if(!root)return;
+ root.querySelectorAll("[data-campaign-filter]").forEach(item=>{
+  const active=item===button;item.classList.toggle("active",active);item.setAttribute("aria-pressed",active?"true":"false");
+ });
+ applyCampaignFilter(root.getAttribute("data-campaign-root"));
+});
+document.addEventListener("input",event=>{
+ const search=event.target.closest("[data-campaign-search]");
+ if(search)applyCampaignFilter(search.closest("[data-campaign-root]")?.getAttribute("data-campaign-root"));
+});
 document.addEventListener("change",event=>{
  const select=event.target.closest("[data-model-metric]");
  if(select)drawModelBars(select.dataset.modelMetric.replace("unit-",""));
@@ -1579,23 +1675,26 @@ document.addEventListener("click",event=>{
  const d=PORTAL.refineryExamples.units[unitMap[key]];
  if(!d)return;
  const campaign=PORTAL.teacherCampaign;
- const campaignSummary=(campaign?.synthese||[]).find(item=>item.nom===key);
- const campaignDetail=campaign?.detail?.[key];
+ const campaignKey=key==="sulfur"?"sru":key;
+ const campaignSummary=(campaign?.synthese||[]).find(item=>item.nom===campaignKey);
+ const campaignDetail=campaign?.detail?.[campaignKey];
  if(kind==="campaign-json"&&campaignDetail){
-  const data={graines:campaign.graines,synthese:campaignSummary,detail:{[key]:campaignDetail}};
+  const data={graines:campaign.graines,synthese:campaignSummary,detail:{[campaignKey]:campaignDetail}};
   const blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json;charset=utf-8"});
   const url=URL.createObjectURL(blob),a=document.createElement("a");
   a.href=url;a.download=key+"_campaign_seeds_100_119.json";a.click();URL.revokeObjectURL(url);
  }else if(kind==="campaign-csv"&&campaignDetail){
-  const fields=["graine","valide","retenu","R","RMSE","MAE","RMSE_lineaire","alarmes_nominal","duree_s"];
-  const rows=[fields.join(";")];
+  const fields=["graine","valide","retenu","R","RMSE","MAE","RMSE_lineaire","alarmes_nominal"];
+  if((campaignDetail.lignes||[]).some(row=>row.duree_s!==undefined))fields.push("duree_s");
+  const delayNames=["maintenance","biais","derive","gel"];
+  const delayLabels=["delai_maintenance_min","delai_biais_min","delai_derive_min","delai_gel_min"];
+  const rows=[fields.concat(delayLabels,"criteres_echoues").join(";")];
   for(const row of campaignDetail.lignes||[]){
    const values=fields.map(name=>String(row[name]??"").replaceAll(";"," ").replaceAll("\n"," "));
-   values.push(["biais","derive","gel"].map(name=>row.delais?.[name]===null||row.delais?.[name]===undefined?"":String(Number(row.delais[name])*Number(campaignDetail.Ts_min||1))).join("|"));
+   values.push(delayNames.map(name=>row.delais?.[name]===null||row.delais?.[name]===undefined?"":String(Number(row.delais[name])*Number(campaignDetail.Ts_min||1))).join(";"));
    values.push((row.echecs||[]).join(" | "));
    rows.push(values.join(";"));
   }
-  rows[0]+=";delai_biais_min|delai_derive_min|delai_gel_min;criteres_echoues";
   const blob=new Blob(["\ufeff"+rows.join("\n")],{type:"text/csv;charset=utf-8"});
   const url=URL.createObjectURL(blob),a=document.createElement("a");
   a.href=url;a.download=key+"_campaign_seeds_100_119.csv";a.click();URL.revokeObjectURL(url);
