@@ -199,3 +199,34 @@ def test_builder_embeds_original_pngs_and_full_teacher_campaign(tmp_path: Path, 
     assert '"nom":"nox","valides":1,"n":2' in html
     assert '"graine":101,"valide":false' in html
     assert "data:image/webp;base64," not in html
+
+
+def test_other_units_get_the_same_process_explorer_as_ron(tmp_path: Path, monkeypatch):
+    import ronx.refinery_portal as portal_module
+
+    destination = tmp_path / "refinery" / "index.html"
+    ron_dashboard = tmp_path / "ronx" / "dashboard_ronx.html"
+    ron_dashboard.parent.mkdir(parents=True)
+    ron_dashboard.write_text("<html>RON-X dashboard</html>", encoding="utf-8")
+    monkeypatch.setattr(portal_module, "_TEACHER_4PLOTS", {})
+    monkeypatch.setattr(portal_module, "_TEACHER_CAMPAIGN", tmp_path / "missing-campaign.json")
+
+    assert build_refinery_portal(destination, ron_dashboard) is True
+    html = destination.read_text(encoding="utf-8")
+
+    assert "function unitProcessMonitor(key,d,info)" in html
+    assert "function unitProcessCatalog(key,d,info)" in html
+    assert "function drawUnitProcess(key)" in html
+    assert "function unitProcessChartSvg(option,replayIndex,replayCount)" in html
+    assert "data-unit-process-select" in html
+    assert "data-unit-process-scrubber" in html
+    assert "Surveillance des signaux du procédé" in html
+    assert "Valeur au point sélectionné" in html
+    assert "Moyenne de la séquence" in html
+    assert "Minimum / maximum" in html
+    assert 'c+=unitProcessMonitor(key,d,info);' in html
+    assert 'c4ProcessPanel(d,info)+unitProcessMonitor("c4",d,info)' in html
+    assert 'unitProcessTagSpecs' in html
+    for tag in ("FO1", "FO6", "FG1", "FG12", "MEA_GAS", "AIR_MEA_2", "u1_T_tete", "u9_T_eau"):
+        assert tag in html
+    assert "Les séries temporelles des tags d’entrée ne sont pas présentes" in html
