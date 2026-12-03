@@ -65,12 +65,9 @@ Le Model Zoo générique n'écrase pas les modèles spécifiques de src/ronx/mod
 le Catalyst State Observer (CSO), ni les règles de validation propres à RON-X.
 Ces composants spécialisés restent inchangés.
 
-Cette bibliothèque n'entraîne toujours pas NOx, SRU ou C4 et ne produit aucun
-score de performance pour ces unités. Les références pédagogiques de
-l'enseignant restent identifiées comme telles. Il faut d'abord obtenir les
-CSV/simulateurs et dictionnaires de tags officiels de chaque procédé. Ensuite
-seront ajoutés les adaptateurs propres aux procédés, la supervision et les
-campagnes appariées, en conservant les mêmes identifiants d'échantillons.
+Les expériences NOx, SRU et C4 sont dans `src/refinery_intelligence/units.py` et réutilisent la
+comparaison appariée sur les mêmes identifiants d'échantillons. Voir
+[`REFINERY_PLATFORM.md`](REFINERY_PLATFORM.md).
 
 
 ## Premier benchmark RON-X (optionnel)

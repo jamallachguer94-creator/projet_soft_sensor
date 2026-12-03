@@ -49,46 +49,39 @@ python scripts/benchmark.py --kind development
 Le benchmark `confirmation` doit être lancé uniquement une fois la méthode gelée. Les graines 200–219 ont déjà été explorées pendant le développement et ne sont donc pas utilisées comme contrôle final. Une nouvelle plage vierge (500–519) est configurée.
 
 ## Provenance et limites
-Le dépôt conserve uniquement le générateur RON fourni avec le dossier pédagogique dans `vendor/simulateurs.py`; les trois autres procédés et solutions complètes du dossier exemple ne sont pas recopiés. Les scores sont simulés, pas une validation industrielle. L'intervalle empirique est surveillé, mais la dépendance temporelle interdit de revendiquer une garantie IID exacte.
+RON-X utilise le générateur RON du cours (`vendor/simulateurs.py`) ; les autres unités utilisent `tp/simulateurs.py`. Aucun résultat pré-calculé ni solution fournie n'est recopié. Les scores sont simulés, pas une validation industrielle. L'intervalle empirique est surveillé, mais la dépendance temporelle interdit de revendiquer une garantie IID exacte.
 
 ## Confirmation indépendante 500–519
 
 Sur 20 graines réservées après l'exploration, le RMSE moyen passe de 0.3112 (meilleure référence) à 0.2583 (modèle sélectionné), soit un gain moyen de 16.6 %. Le CSO est sélectionné dans 14/20 graines ; 12 graines gagnent, 2 perdent et 6 reviennent à la référence sans différence. Attention : la couverture moyenne des intervalles est de 86.3 %, sous l'objectif nominal de 90 %, et 12/20 graines sont sous 90 %. Les détails sont dans `benchmarks/confirmation_500_519.csv` et `docs/RESULTS_CONFIRMATION.md`. Ces chiffres restent propres au simulateur pédagogique.
 
-## Comparaison selon la démonstration du professeur
-Le dashboard distingue les résultats de notre contrôle, la démonstration RON de l'enseignant (graine 0) et la campagne 20 graines du professeur. Ces jeux utilisent des protocoles et des découpages différents : ils sont affichés comme repères séparés, jamais comme une comparaison statistique directe.
-Les critères complémentaires de démonstration couvrent le MAE, deux essais en échelon, quatre pannes injectées, les fausses alarmes nominales et la continuité pendant la maintenance. La tolérance ajoutée par RON-X pour les échelons est documentée comme une règle propre au projet.
-
+## Critères complémentaires RON
+Ils couvrent le MAE, deux essais en échelon, quatre pannes injectées, les fausses alarmes nominales et la continuité pendant la maintenance. La tolérance ajoutée par RON-X pour les échelons est une règle propre au projet.
 
 ## Refinery Intelligence — plateforme multi-unités
 
-Le portail commun regroupe **RON / Powerforming**, **NOx / Cheminées**, **H₂S-SO₂ / Récupération du soufre** et **C4 / Débutanisation**. Le dashboard RON-X original est intégré tel quel, sans réécrire son HTML.
-
-Après avoir généré RON-X, lancer :
+Le portail commun regroupe **RON**, **NOx**, **H₂S / SO₂** et **C4**. Les résultats viennent de nos propres expériences sur le simulateur du cours (données simulées).
 
 ```powershell
+python scripts/run_units.py --seed 107094
+python scripts/run_ronx.py --seed 107094 --output results/ronx --with-model-zoo
 python scripts/build_refinery_portal.py
 ```
 
-Puis ouvrir `results/refinery_intelligence/index.html`. Les trois nouveaux espaces sont des fondations d'interface jusqu'à réception des simulateurs ou datasets et définition de leurs cibles et protocoles de validation. Voir [docs/REFINERY_PLATFORM.md](docs/REFINERY_PLATFORM.md).
+Puis ouvrir `results/refinery_intelligence/index.html`. Protocole, résultats et échecs connus (la supervision n'est pas fiable pour SRU, et déclenche souvent à tort pour NOx et C4) : [docs/REFINERY_PLATFORM.md](docs/REFINERY_PLATFORM.md).
 
+## TP
 
-**Attention SRU (archive de référence, graine 0)** : 686 fausses alarmes nominales sont constatées, alors que le critère exige 0. Ce point reste affiché comme non conforme et doit être amélioré avant de considérer le module validé.
+Le dossier `tp/` contient `mon_softsensor.py` (les fonctions du TP), le simulateur, le test d'autocorrection et le notebook du cours.
 
-
-## Dossier original `resultats/` du professeur
-
-Le dossier pédagogique `resultats/` est fourni dans l'archive téléchargeable `resultats_professeur_et_4plots.zip`. Décompresse cette archive à la racine du dépôt avant de reconstruire le portail. Elle contient `graine_0/metriques.json`, le rapport, les quatre PNG originaux 4-plot, les figures de suivi/corrélation/supervision et la campagne complète `campagne/campagne.json` (graines 100–119). Les PNG ne sont ni convertis en WebP ni recompressés. Le code privilégie le dossier original et prévoit des chemins de repli dans `src/ronx/data/`.
-
+```powershell
+cd tp
+python -m pytest test_autocorrection.py
+```
 
 ## Socle scientifique partagé
 
-Une première bibliothèque commune de préparation des séries temporelles, de
-comparaison appariée sur les mêmes échantillons et de traçabilité des expériences
-est disponible dans `src/refinery_intelligence/`. Elle ne modifie pas le pipeline
-RON-X existant et n'invente aucun résultat pour NOx, SRU ou C4. Voir
-[`docs/SHARED_ENGINE.md`](docs/SHARED_ENGINE.md) pour le contrat et les limites.
-
+La préparation des séries, la comparaison appariée et la traçabilité sont dans `src/refinery_intelligence/` ; les expériences NOx, SRU et C4 dans `units.py`. Voir [`docs/SHARED_ENGINE.md`](docs/SHARED_ENGINE.md).
 
 ## Lecture correcte de la couverture des intervalles
 

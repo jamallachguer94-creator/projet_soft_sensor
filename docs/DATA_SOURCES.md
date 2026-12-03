@@ -1,7 +1,7 @@
 # Données et provenance
 
 ## Simulateur RON du dossier pédagogique
-Le générateur `PowerformerRON` fourni par l'enseignant est conservé dans `vendor/simulateurs.py`. Les séries sont générées à l'exécution à partir de la graine de l'étudiant. Les quatre autres procédés du dossier exemple ne sont pas repris.
+Le générateur `PowerformerRON` fourni par l'enseignant est conservé dans `vendor/simulateurs.py`. Les séries sont générées à l'exécution à partir de la graine de l'étudiant. Les unités NOx, SRU et C4 utilisent `tp/simulateurs.py` (les quatre procédés du cours).
 
 Les champs `y_vrai`, `X_propre`, `masques` et `evenements_reels` sont strictement réservés à l'évaluation et au diagnostic hors ligne. Ils ne sont jamais des entrées d'entraînement ou de calibration.
 
