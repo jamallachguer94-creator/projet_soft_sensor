@@ -65,7 +65,7 @@ Les schémas de procédé sont conceptuels, pas des P&ID d'ingénierie.
 
 ## Données de campagne et figures de référence
 
-La campagne complète des graines 100–119 est lue depuis `src/ronx/data/teacher_campaign_100_119.json`. Elle contient les résultats individuels, critères manqués, alarmes nominales et délais de détection pour les quatre contextes. Le générateur l’embarque dans la page HTML lorsque le fichier est présent.
+La campagne complète des graines 100–119 est lue depuis `src/ronx/data/teacher_campaign_100_119.compact.json.gz.b64`. Elle contient les résultats individuels, critères manqués, alarmes nominales et délais de détection pour les quatre contextes. Le générateur l’embarque dans la page HTML lorsque le fichier est présent.
 
 Les 4-plot des trois nouvelles unités sont chargés depuis les PNG originaux de l’archive du professeur :
 - `src/ronx/data/teacher_4plots/teacher_4plot_nox.png`
@@ -80,7 +80,7 @@ Les pages NOx, SRU et C4 utilisent le même rejeu interactif : bouton Rejouer/Pa
 
 La campagne complète de 20 graines est exportée pour les trois unités. La vue distingue le nombre de graines ayant une fausse alarme du nombre total d’alarmes nominales.
 
-Les figures de référence attendues sont les PNG originaux du professeur dans `src/ronx/data/teacher_4plots/`. Aucun WebP n’est accepté comme remplacement. La campagne complète est `src/ronx/data/teacher_campaign_100_119.json`.
+Les figures de référence attendues sont les PNG originaux du professeur dans `src/ronx/data/teacher_4plots/`. Aucun WebP n’est accepté comme remplacement. La campagne complète est `src/ronx/data/teacher_campaign_100_119.compact.json.gz.b64`.
 
 
 ## Rejeu multi-unités et images pédagogiques originales
@@ -89,9 +89,12 @@ Le rejeu des quatre unités reprend la lecture de la démonstration du professeu
 
 Les 4-plot de référence du professeur sont quatre PNG distincts : NOx, RON, SRU et C4. Le 4-plot RON de l'enseignant est présenté à part du 4-plot calculé par RON-X. Aucune conversion WebP ni recompression n'est appliquée.
 
-Le dossier source `resultats/` de l'enseignant contient le rapport et les métriques de la graine 0, les figures de chaque unité ainsi que la campagne des graines 100–119. Une copie de la campagne est embarquée dans `src/ronx/data/teacher_campaign_100_119.json` pour alimenter les pages multi-graines NOx, SRU et C4.
+Le dossier source `resultats/` de l'enseignant contient le rapport et les métriques de la graine 0, les figures de chaque unité ainsi que la campagne des graines 100–119. Une copie de la campagne est embarquée dans `src/ronx/data/teacher_campaign_100_119.compact.json.gz.b64` pour alimenter les pages multi-graines NOx, SRU et C4.
 
 
 ### Emplacement canonique des résultats de référence
 
 Le dossier original de l'enseignant est fourni dans l'archive `resultats_professeur_et_4plots.zip`, à décompresser à la racine du dépôt. Le portail charge en priorité les quatre PNG depuis `resultats/graine_0/figures/` et la campagne depuis `resultats/campagne/campagne.json`. Des fichiers de repli sont prévus sous `src/ronx/data/` pour permettre un lancement lorsque l'archive n'a pas été extraite. Les figures PNG d'origine ne sont pas recompressées ni transformées en WebP.
+
+
+La copie compacte embarquée est une représentation gzip/Base64 du fichier de campagne original extrait de `resultats/campagne/campagne.json`. Le constructeur la décompresse automatiquement. Si le dossier source `resultats/campagne/campagne.json` est présent à la racine, il garde la priorité ; sinon la copie compacte intégrée est utilisée. Les trois unités NOx, SRU et C4 disposent chacune des vingt lignes 100–119.
