@@ -961,7 +961,7 @@ function teacherCampaignPanel(key){
   ["Graines valides",validCount+" / "+rows.length,failedCount+" non valides"],
   ["R moyen",fmt(summary.R_moyen,5),"Minimum observé : "+fmt(summary.R_min,5)],
   ["RMSE moyen",fmt(summary.RMSE_moyen,5),"Référence : "+fmt(summary.RMSE_lineaire_moyen,5)],
-  ["Graines avec fausses alarmes",falseAlarmSeeds+" / "+rows.length,"Total alarmes : "+fmt(totalAlarms,0)],
+  ["Graines avec alarmes (fausses)",falseAlarmSeeds+" / "+rows.length,"Total alarmes : "+fmt(totalAlarms,0)],
   ["Délai médian de biais",fmt(summary.delai_biais_median_min,1)+" min","Pas d’échantillonnage : "+fmt(ts,0)+" min"],
   ["Modèles sélectionnés",Object.keys(summary.modeles_retenus||{}).length,"Familles de modèles observées"],
   ["Critères par graine",Object.keys(summary.taux_par_critere||{}).length,"Taux calculés sur les 20 graines"],
