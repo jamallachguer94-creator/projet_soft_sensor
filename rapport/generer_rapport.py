@@ -181,7 +181,7 @@ doc = r"""\documentclass[11pt,a4paper]{article}
 {Année universitaire 2026/2027 -- Pr.~Youness Ghazi}\\[12pt]
 {\LARGE\bfseries Capteurs logiciels pour quatre mesures d'une raffinerie}\\[10pt]
 Lbah Soulaimane (26519546) \quad Jamal Lachguer (26519647) \quad Oujakka Miloud (26519751)\\[4pt]
-Code : \url{https://github.com/jamallachguer94-creator/projet_soft_sensor}
+Code : \url{https://github.com/jamallachguer94-creator/projet_soft_sensor} (branche \texttt{refinery-intelligence-dev})
 \end{center}
 
 \section{Le problème et notre démarche}
