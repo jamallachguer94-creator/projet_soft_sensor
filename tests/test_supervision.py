@@ -37,3 +37,20 @@ def test_fault_campaign_detects_four_injected_analyzer_faults():
         for key in ("bias", "drift", "freeze")
     )
     assert result["nominal_false_alarms"] == 0
+
+
+def test_alarm_threshold_is_learned_from_the_healthy_calibration_block():
+    """A slow but healthy model error seen during calibration must not latch the fallback."""
+    n = 600
+    truth = 97 + 0.3 * np.sin(np.arange(n) / 18)
+    analyzer = truth.copy()
+    # Healthy model error that stays off-centre for dozens of samples at a time.
+    wave = np.where(np.arange(n) % 200 < 60, 0.2, 0.0)
+    noise = np.random.default_rng(3).normal(0, 0.03, n)
+    soft = truth - wave - noise
+    calibration = wave + noise
+
+    result = simulate_fault_scenarios(analyzer, soft, truth, calibration)
+
+    assert result["nominal_false_alarms"] == 0
+    assert result["cusum_h"] > 20.0
