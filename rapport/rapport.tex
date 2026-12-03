@@ -44,9 +44,12 @@
 \begin{document}
 
 \thispagestyle{empty}
-\begin{tcolorbox}[enhanced,colback=encre,colframe=encre,arc=0pt,boxrule=0pt,left=16pt,right=16pt,top=18pt,bottom=18pt]
+\vspace*{-12mm}
+{\centering\includegraphics[width=0.40\linewidth]{figures/logo_ensam}\par}
+\vspace{6pt}
+\begin{tcolorbox}[enhanced,colback=encre,colframe=encre,arc=0pt,boxrule=0pt,left=16pt,right=16pt,top=12pt,bottom=12pt]
 \sffamily\color{white}
-{\small ENSAM Casablanca \hfill Master 1 MIT, module Smart Sensors}\\[22pt]
+{\small Master 1 MIT, module Smart Sensors}\\[14pt]
 {\fontsize{27}{32}\selectfont\bfseries Capteurs logiciels\\pour une raffinerie}\\[10pt]
 {\large NOx, indice d'octane, soufre et butane estimés à partir de mesures simples}
 \end{tcolorbox}
@@ -66,9 +69,9 @@ Pr.~Youness Ghazi\\[8pt]
 2026/2027
 \end{minipage}
 
-\vspace{14pt}
+\vspace{8pt}
 {\sffamily\bfseries\large\color{encre}Résultats en un coup d'\oe il}\\[4pt]
-{\small\renewcommand{\arraystretch}{1.25}
+{\small\renewcommand{\arraystretch}{1.12}
 \begin{tabularx}{\linewidth}{lXccc}\toprule
 \rowcolor{fond} \titre{Sortie} & \titre{Modèle retenu} & \titre{R} & \titre{RMSE / maximum} & \titre{Verdict} \\ \midrule
 NOx & MLP (16) & 0{,}997 & 5{,}76 {\scriptsize\color{gris}/ 15{,}00} & \ok{validé} \\
