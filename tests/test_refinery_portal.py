@@ -248,8 +248,8 @@ def test_bundled_teacher_campaign_has_all_twenty_seeds_for_nox_sru_and_c4():
         rows = detail["lignes"]
         assert len(rows) == 20
         assert [row["graine"] for row in rows] == list(range(100, 120))
-        assert all("criteres" in row and isinstance(row["criteres"], dict) for row in rows)
-        assert all("duree_s" in row for row in rows)
+        assert all("echecs" in row and isinstance(row["echecs"], list) for row in rows)
+        assert all("alarmes_nominal" in row for row in rows)
         assert all("delais" in row and "detectees" in row for row in rows)
 
 
