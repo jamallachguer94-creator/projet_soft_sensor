@@ -45,3 +45,51 @@ def test_dashboard_embeds_data_and_exposes_main_sections(tmp_path: Path, monkeyp
     assert "0.98013" in html
     assert "prefers-reduced-motion:reduce" in html
     assert "Mode sombre" in html
+
+def test_dashboard_renders_optional_model_zoo_comparison_and_report_controls(tmp_path: Path, monkeypatch):
+    destination = tmp_path / "dashboard.html"
+    monkeypatch.setattr(dashboard_module, "_TEACHER_RON_4PLOT", tmp_path / "missing.png")
+    benchmark = {
+        "comparison": {
+            "unit": "RON",
+            "n_input": 12,
+            "n_common": 12,
+            "sample_ids_sha256": "a" * 64,
+            "models": {
+                "RON-X sélectionné (avec CSO si retenu)": {
+                    "RMSE": 0.24, "MAE": 0.15, "R": 0.99, "R2": 0.98,
+                    "bias_prediction_minus_truth": 0.01, "n": 12,
+                },
+                "extra_trees": {
+                    "RMSE": 0.31, "MAE": 0.20, "R": 0.98, "R2": 0.96,
+                    "bias_prediction_minus_truth": -0.02, "n": 12,
+                },
+            },
+        },
+        "runtime": {
+            "extra_trees": {"fit_seconds": 0.12, "predict_seconds": 0.01},
+        },
+        "failed_models": {},
+        "model_descriptions": [],
+        "training_rows": 40,
+        "evaluation_rows": 12,
+        "training_target": "RON mesuré par l'analyseur",
+        "evaluation_target": "RON vrai du simulateur",
+        "protocol_note": "Évaluation sur les mêmes IDs contrôle.",
+        "architecture_note": "RON-X conserve le CSO.",
+        "preprocessing_note": "Prétraitement historique offline.",
+    }
+    write_dashboard(
+        destination,
+        {"seed": 107094, "model_zoo_benchmark": benchmark},
+        [{"index": 0, "ron_estimate": 98.1}],
+    )
+    html = destination.read_text(encoding="utf-8")
+    assert "Comparaison élargie · Model Zoo partagé" in html
+    assert "modelZooChart" in html
+    assert "modelZooRows" in html
+    assert "function fillModelZoo()" in html
+    assert "function drawModelZooComparison()" in html
+    assert "RON-X sélectionné" in html
+    assert '"n_common":12' in html
+    assert "modelZooMetric" in html

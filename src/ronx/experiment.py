@@ -356,7 +356,7 @@ def _write_report(path, result):
         "",
         "Commande :",
         "",
-        f"    python scripts/run_ronx.py --seed {result['seed']} --output results/ronx",
+        f"    python scripts/run_ronx.py --seed {result['seed']} --output results/ronx" + (" --with-model-zoo" if result.get("model_zoo_benchmark") else ""),
         "",
         "Les résultats détaillés sont fournis dans resultats_ronx.json ; la séquence exportée et le tableau de bord sont générés dans le même dossier.",
         ""
