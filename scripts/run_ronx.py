@@ -32,7 +32,14 @@ def main():
     print("CSO retenu sur validation :", result["cso_selected"])
     print("RMSE contrôle :", round(result["control_metrics"]["RMSE"], 4))
     print("MAE contrôle :", round(result["control_metrics"]["MAE"], 4))
-    print("Couverture des intervalles :", round(result["interval_control_coverage"], 3))
+    nominal = result["interval_calibration"]["alpha"]
+    truth_coverage = result["interval_control_coverage"]
+    analyzer_coverage = result["interval_control_coverage_analyzer"]
+    print("Couverture nominale visée :", f"{(1.0 - nominal):.1%}")
+    print("Couverture vs vérité simulée (diagnostic offline) :", f"{truth_coverage:.1%}")
+    print("Couverture vs analyseur nettoyé (cible de calibration) :", f"{analyzer_coverage:.1%}")
+    print("Largeur moyenne — par régime :", f"{result['interval_diagnostics']['regime_conditioned']['mean_width']:.4f}")
+    print("Largeur moyenne — quantile global :", f"{result['interval_diagnostics']['global']['mean_width']:.4f}")
     print("Sorties :", args.output.resolve())
 
 

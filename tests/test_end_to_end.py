@@ -18,6 +18,19 @@ def test_end_to_end_returns_metrics_and_keeps_split_sizes(tmp_path):
     assert r["control_metrics"]["n"] == s["control"]
     assert 0 <= r["interval_control_coverage"] <= 1
     assert 0 <= r["interval_control_coverage_analyzer"] <= 1
+
+    assert "interval_diagnostics" in r
+    diagnostic = r["interval_diagnostics"]
+    assert diagnostic["nominal_coverage"] == 0.90
+    assert set(diagnostic) >= {"regime_conditioned", "global", "note"}
+    for method in ("regime_conditioned", "global"):
+        summary = diagnostic[method]
+        assert summary["mean_width"] >= 0
+        for target in ("truth", "analyzer"):
+            score = summary[target]
+            assert score["n"] == s["control"]
+            assert 0 <= score["coverage"] <= 1
+            assert score["below_lower"] + score["above_upper"] <= score["n"]
     assert r["data_quality"]["usable_rows"] == s["train"] + s["validation"] + s["control"]
     assert len(r["model_comparison"]) == 6
     assert sum(bool(model["selected"]) for model in r["model_comparison"].values()) == 1

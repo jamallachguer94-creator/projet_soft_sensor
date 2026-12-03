@@ -6,7 +6,7 @@ Projet de capteur logiciel RON construit autour du simulateur pédagogique `Powe
 1. Cinq références : linéaire global, linéaire local flou, MLP global (13 neurones), MLP locaux à commutation franche et MLP locaux à agrégation floue.
 2. **Catalyst State Observer (CSO)** : estime un état latent du catalyseur à partir de RX1–RX4 et du débit uniquement.
 3. Validation séparée en blocs distincts pour arrêt anticipé, sélection du modèle et calibration d'intervalles.
-4. Intervalles empiriques par régime et indicateur de confiance en transition / hors domaine.
+4. Intervalles empiriques par régime et indicateur de confiance en transition / hors domaine. Le rapport compare aussi, à titre diagnostique, le quantile global et les quantiles par régime sur le même contrôle sans utiliser ce dernier pour choisir la méthode.
 5. **RON-X Guardian** : score heuristique de supervision, détection d'entrées atypiques, résidus CSO atypiques et journal d'événements, avec références calculées sur l'apprentissage uniquement.
 6. **Comparaison de six modèles** sur le même bloc contrôle avec R, R², RMSE, MAE, biais, dispersion résiduelle et nombre de paramètres.
 7. **Diagnostics 4-plot**, tests en échelon du modèle contre le procédé simulé et scénarios de panne d'analyseur avec basculement Soft Sensor.
@@ -88,3 +88,8 @@ comparaison appariée sur les mêmes échantillons et de traçabilité des expé
 est disponible dans `src/refinery_intelligence/`. Elle ne modifie pas le pipeline
 RON-X existant et n'invente aucun résultat pour NOx, SRU ou C4. Voir
 [`docs/SHARED_ENGINE.md`](docs/SHARED_ENGINE.md) pour le contrat et les limites.
+
+
+## Lecture correcte de la couverture des intervalles
+
+Les intervalles sont calibrés sur la sortie nettoyée de l'analyseur (y_mesure), qui constitue la cible observée pendant l'apprentissage. La couverture calculée face à y_vrai est un diagnostic hors ligne propre au simulateur, et non une mesure disponible en exploitation réelle. Le rapport et le tableau de bord comparent la calibration par régime au quantile global sur les mêmes points de contrôle, affichent la largeur moyenne et distinguent les sorties sous la borne inférieure de celles au-dessus de la borne supérieure. Cette comparaison est descriptive : le bloc contrôle n'est pas utilisé pour choisir la méthode.

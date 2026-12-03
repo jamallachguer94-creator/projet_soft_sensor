@@ -9,7 +9,8 @@ from vendor.simulateurs import PROCEDES
 from .config import (ACCEPTANCE, CONFORMAL_ALPHA, CSO_MIN_VALIDATION_GAIN,
                      HIDDEN_NEURONS, MIN_ZONE_CALIBRATION, REGIME_TRANSITION_BAND,
                      TRAIN_FRACTION, VALIDATION_FRACTION, VALIDATION_BLOCK_SIZE)
-from .metrics import conformal_quantile, operating_zone, regression_metrics, residual_diagnostics
+from .metrics import (conformal_quantile, interval_metrics, operating_zone,
+                     regression_metrics, residual_diagnostics)
 from .models import EarlyStopMLP, fit_reference_models, model_parameter_count
 from .observer import CatalystStateObserver
 from .guardian import evaluate_guardian
@@ -260,6 +261,24 @@ def _write_report(path, result):
         f"- Couverture contre la vérité simulée y_vrai : **{cov:.1%}**.",
         f"- Couverture contre la mesure nettoyée y_mesure : **{cov_analyzer:.1%}**.",
         f"- Quantile global : **{cal['global_quantile']:.4f}**.",
+        "",
+        "### Comparaison descriptive des intervalles sur le même contrôle",
+        "",
+        "| Méthode | Couverture y_vrai | Couverture y_mesure | Largeur moyenne | y_vrai sous / au-dessus | y_mesure sous / au-dessus |",
+        "|---|---:|---:|---:|---:|---:|",
+        *[
+            "| {} | {:.1%} | {:.1%} | {:.4f} | {} / {} | {} / {} |".format(
+                label, values["truth"]["coverage"], values["analyzer"]["coverage"],
+                values["mean_width"], values["truth"]["below_lower"],
+                values["truth"]["above_upper"], values["analyzer"]["below_lower"],
+                values["analyzer"]["above_upper"])
+            for label, values in (
+                ("Par régime", result["interval_diagnostics"]["regime_conditioned"]),
+                ("Quantile global", result["interval_diagnostics"]["global"]),
+            )
+        ],
+        "",
+        result["interval_diagnostics"]["note"],
         "",
         "Les quantiles sont calibrés sur les résidus de la sortie nettoyée de l'analyseur y_mesure. La couverture contre y_vrai est un diagnostic rendu possible par le simulateur ; y_vrai n'est pas une entrée disponible en exploitation réelle.",
         "",
@@ -582,6 +601,26 @@ def run_experiment(seed: int, output_dir: str | Path | None = None,
         }
     analyzer_control = y_clean.loc[idx_control, "RON"].to_numpy(float)
     coverage_analyzer = float(np.mean((analyzer_control >= lower) & (analyzer_control <= upper)))
+    global_half_width = np.full_like(pred, cal_info["global_quantile"], dtype=float)
+    global_lower, global_upper = pred - global_half_width, pred + global_half_width
+    interval_diagnostics = {
+        "nominal_coverage": float(1.0 - cal_info["alpha"]),
+        "regime_conditioned": {
+            "mean_width": float(np.mean(upper - lower)),
+            "truth": interval_metrics(truth, lower, upper),
+            "analyzer": interval_metrics(analyzer_control, lower, upper),
+        },
+        "global": {
+            "mean_width": float(np.mean(global_upper - global_lower)),
+            "truth": interval_metrics(truth, global_lower, global_upper),
+            "analyzer": interval_metrics(analyzer_control, global_lower, global_upper),
+        },
+        "note": (
+            "Les deux méthodes utilisent le même bloc de calibration validation et sont "
+            "évaluées sur le même bloc contrôle. La comparaison globale est un diagnostic "
+            "secondaire : le contrôle n'est pas utilisé pour choisir la méthode."
+        ),
+    }
     model_comparison = {}
     reference_control_x = regressors.loc[idx_control].to_numpy(float)
     for model_name, candidate in refs.items():
@@ -659,6 +698,7 @@ def run_experiment(seed: int, output_dir: str | Path | None = None,
         "selected_model": selected_name, "interval_calibration": cal_info,
         "interval_control_coverage": coverage, "interval_control_coverage_by_zone": coverage_by_zone,
         "interval_control_coverage_analyzer": coverage_analyzer,
+        "interval_diagnostics": interval_diagnostics,
         "interval_control_coverage_analyzer_by_zone": coverage_by_zone_analyzer,
         "model_comparison": model_comparison, "data_quality": data_quality,
         "model_zoo_benchmark": model_zoo_benchmark,
