@@ -23,28 +23,31 @@
 .ri-tip{position:fixed;z-index:1000;pointer-events:none;max-width:320px;padding:7px 9px;border:1px solid #59636d;background:#15191d;color:#fff;font:11px/1.45 "Barlow Semi Condensed","Barlow",sans-serif;border-radius:2px;box-shadow:0 6px 18px #0004}
 .ri-tip[hidden]{display:none}
 .ri-empty{font-size:12px;opacity:.7}
-/* Synoptique de procédé : un écran de conduite, sombre dans les deux thèmes. */
-.mm-scroll{overflow-x:auto;border-radius:14px;background:radial-gradient(120% 90% at 50% 0%,#1b2530 0%,#10161d 70%)}
+/* Synoptique de procédé : suit le thème de la page. */
+:root{--mm-bg1:#fff;--mm-bg2:#eef2f6;--mm-hover:#e4ecf5;--mm-edge:#cdd4dc;--mm-s1:#c3ced9;--mm-s2:#f6f9fb;--mm-s3:#b6c2cf;--mm-stroke:#546a82;--mm-feed:#2f7cc4;--mm-gas:#c96a34;--mm-product:#17906f;--mm-signal:#6b7d8f;--mm-name:#243446;--mm-tag:#fff;--mm-tag-line:#b9c4cf;--mm-muted:#52606e;--mm-value:#05735a;--mm-est:#b84e12;--mm-text:#0f1a24;--mm-track:#e3e9ef}
+:root[data-theme=dark]{--mm-bg1:#1b2530;--mm-bg2:#10161d;--mm-hover:#1d2835;--mm-edge:#26323f;--mm-s1:#26323f;--mm-s2:#5d6e80;--mm-s3:#222c37;--mm-stroke:#8a9db1;--mm-feed:#2f6fae;--mm-gas:#a9592f;--mm-product:#1d8a6e;--mm-signal:#77889a;--mm-name:#c3cfdb;--mm-tag:#0b1015;--mm-tag-line:#334252;--mm-muted:#93a4b5;--mm-value:#7ee0c3;--mm-est:#ffb08a;--mm-text:#e8eef5;--mm-track:#0b1015}
+.mm-scroll{overflow-x:auto;border:1px solid var(--mm-edge);border-radius:14px;background:radial-gradient(120% 90% at 50% 0%,var(--mm-bg1) 0%,var(--mm-bg2) 70%)}
+.mm-s1{stop-color:var(--mm-s1)}.mm-s2{stop-color:var(--mm-s2)}.mm-s3{stop-color:var(--mm-s3)}
 .mm{display:block;width:100%;height:auto;min-width:760px;font-family:"Barlow","Segoe UI",Arial,sans-serif}
-.mm-body{stroke:#8a9db1;stroke-width:1.2}
-.mm-tray{fill:none;stroke:#93a7bb;stroke-width:1;opacity:.55}
+.mm-body{stroke:var(--mm-stroke);stroke-width:1.2}
+.mm-tray{fill:none;stroke:var(--mm-stroke);stroke-width:1;opacity:.55}
 .mm-pipe{fill:none;stroke-width:5;stroke-linecap:round;stroke-linejoin:round}
-.mm-pipe.feed{stroke:#2f6fae}.mm-pipe.gas{stroke:#a9592f}.mm-pipe.product{stroke:#1d8a6e}
-.mm-pipe.signal{stroke:#77889a;stroke-width:1.2;stroke-dasharray:4 4}
+.mm-pipe.feed{stroke:var(--mm-feed)}.mm-pipe.gas{stroke:var(--mm-gas)}.mm-pipe.product{stroke:var(--mm-product)}
+.mm-pipe.signal{stroke:var(--mm-signal);stroke-width:1.2;stroke-dasharray:4 4}
 .mm-flow{fill:none;stroke:#dbeafe;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1 15;opacity:.75}
 .mm.playing .mm-flow{animation:mm-move .8s linear infinite}
 @keyframes mm-move{to{stroke-dashoffset:-32}}
 .mm-flame{fill:#f59e45;opacity:.85}
-.mm-smoke{fill:#8a9db1;opacity:.25}
-.mm-name{fill:#c3cfdb;font-size:11px;font-weight:500;paint-order:stroke;stroke:#10161d;stroke-width:3px}
-.mm-tag rect{fill:#0b1015;stroke:#334252}
-.mm-tag.estimate rect{stroke:#f47230;stroke-width:1.8}
-.mm-tag.analyser rect{stroke:#8fa3b8}
-.mm-label{fill:#93a4b5;font-size:10px}
-.mm-value{fill:#7ee0c3;font:500 15px "Barlow Semi Condensed","Barlow",sans-serif}
-.mm-tag.estimate .mm-value{fill:#ffb08a}.mm-tag.analyser .mm-value{fill:#e8eef5}
-.mm-unit{fill:#6f8091;font-size:9.5px}
-.mm-track{fill:#0b1015;stroke:#26323f}
+.mm-smoke{fill:var(--mm-stroke);opacity:.25}
+.mm-name{fill:var(--mm-name);font-size:11px;font-weight:500;paint-order:stroke;stroke:var(--mm-bg2);stroke-width:3px}
+.mm-tag rect{fill:var(--mm-tag);stroke:var(--mm-tag-line)}
+.mm-tag.estimate rect{stroke:var(--c-selected);stroke-width:1.8}
+.mm-tag.analyser rect{stroke:var(--mm-stroke)}
+.mm-label{fill:var(--mm-muted);font-size:10px}
+.mm-value{fill:var(--mm-value);font:500 15px "Barlow Semi Condensed","Barlow",sans-serif}
+.mm-tag.estimate .mm-value{fill:var(--mm-est)}.mm-tag.analyser .mm-value{fill:var(--mm-text)}
+.mm-unit{fill:var(--mm-muted);font-size:9.5px}
+.mm-track{fill:var(--mm-track);stroke:var(--mm-edge)}
 .mm-bar{fill:#3d86cf}.mm-bar.gas{fill:#cf7a45}
 /* Guide en mots simples (toutes les unités) */
 .ri-guide-bot{width:48px;height:48px;flex:0 0 48px;display:grid;place-items:center;border-radius:14px;background:color-mix(in srgb,#2a78d6 14%,transparent)}

@@ -107,7 +107,7 @@ tr.sel td,tr.selected td{background:color-mix(in srgb,var(--blue) 12%,var(--pane
 .four{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:22px}
 .four svg{width:100%;height:auto;display:block}
 .mm-value{font-family:"Barlow Semi Condensed",sans-serif;font-weight:600;font-size:17px}.mm-label{font-size:11px}.mm{font-family:"Barlow",sans-serif}
-.mm-note{fill:#93a4b5;font-size:11px}
+.mm-note{fill:var(--mm-muted);font-size:11px}
 .export{border-radius:0;border:0;border-bottom:1px solid var(--line);background:transparent;padding:12px 0}
 
 .page.active,.view.active .unit-body{animation:none}

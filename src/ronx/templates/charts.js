@@ -212,7 +212,8 @@
   const drum = vessel;
   const column = (x, y, w, h, id) => vessel(x, y, w, h, id) + Array.from({ length: 7 }, (_, k) => '<path class="mm-tray" d="M' + (x + 6) + " " + (y + 42 + k * (h - 84) / 6) + "H" + (x + w - 6) + '"/>').join("");
   const furnace = (x, y, w, h, id) => '<path class="mm-body" d="M' + x + " " + (y + h) + "V" + (y + 40) + "L" + (x + w * 0.3) + " " + y + "H" + (x + w * 0.7) + "L" + (x + w) + " " + (y + 40) + "V" + (y + h) + 'Z" fill="url(#' + id + ')"/>' +
-    [0.25, 0.5, 0.75].map(p => { const cx = x + w * p, by = y + h - 8; return '<path class="mm-flame" d="M' + cx + " " + (by - 34) + "C" + (cx + 14) + " " + (by - 18) + " " + (cx + 12) + " " + by + " " + cx + " " + by + "C" + (cx - 12) + " " + by + " " + (cx - 14) + " " + (by - 18) + " " + cx + " " + (by - 34) + 'Z"/>'; }).join("");
+    [0.25, 0.5, 0.75].map(p => { const cx = x + w * p, by = y + h - 8, k = Math.min(1, w / 105), X = d => cx + d * k, Y = d => by - d * k;
+      return '<path class="mm-flame" d="M' + cx + " " + Y(34) + "C" + X(14) + " " + Y(18) + " " + X(12) + " " + by + " " + cx + " " + by + "C" + X(-12) + " " + by + " " + X(-14) + " " + Y(18) + " " + cx + " " + Y(34) + 'Z"/>'; }).join("");
   const stack = (x, y, w, h, id) => '<path class="mm-body" d="M' + (x + 6) + " " + y + "H" + (x + w - 6) + "L" + (x + w) + " " + (y + h) + "H" + x + 'Z" fill="url(#' + id + ')"/><path class="mm-tray" d="M' + (x + 3) + " " + (y + 24) + "H" + (x + w - 3) + '"/><circle class="mm-smoke" cx="' + (x + w / 2) + '" cy="' + (y - 10) + '" r="7"/><circle class="mm-smoke" cx="' + (x + w / 2 + 12) + '" cy="' + (y - 18) + '" r="5"/>';
   const exchanger = (x, y, w, h, id) => '<circle class="mm-body" cx="' + (x + w / 2) + '" cy="' + (y + h / 2) + '" r="' + w / 2 + '" fill="url(#' + id + ')"/><path class="mm-tray" d="M' + (x + 5) + " " + (y + h / 2) + "l" + (w * 0.18) + " -8l" + (w * 0.18) + " 16l" + (w * 0.18) + " -16l" + (w * 0.18) + ' 8"/>';
   const SHAPES = { vessel, drum, column, furnace, stack, exchanger };
@@ -248,7 +249,7 @@
       pipes: [["M20 170H250", "gas"], ["M20 110H282V150"], ["M20 62H345V150"], ["M20 240H250", "gas"], ["M20 306H315V260"], ["M380 208H420"], ["M476 208H520"], ["M590 208H612V250H636"], ["M684 226V150H830", "product"], ["M684 276V320", "gas"], ["M770 150V269H830", "signal"], ["M889 131V10H79V20", "signal"]],
       tags: [T("AIR_MEA_2", "Air de trim", 20, 20, ""), T("AIR_MEA", "Air principal MEA", 20, 66, ""), T("MEA_GAS", "Gaz MEA", 20, 126, ""), T("SWS_GAS_TOT", "Gaz SWS", 20, 196, ""), T("AIR_SWS_TOT", "Air SWS", 20, 262, ""),
         T("analyser", "Analyseur", 830, 131, "%", "analyser"), T("estimate", "Capteur logiciel", 830, 250, "%", "estimate")],
-      labels: [["Retour de correction vers l’air de trim", 560, 28], ["Chambre de combustion", 315, 280], ["Échangeur", 448, 256], ["Réacteur", 555, 296], ["Condenseur", 636, 296], ["Soufre liquide", 730, 322], ["Gaz de queue", 740, 140]]
+      labels: [["Retour de correction vers l’air de trim", 560, 28], ["Chambre de combustion", 315, 207], ["Échangeur", 448, 256], ["Réacteur", 555, 296], ["Condenseur", 636, 296], ["Soufre liquide", 730, 322], ["Gaz de queue", 740, 140]]
     },
     c4: {
       title: "Débutaniseur : colonne, condenseur et rebouilleur",
@@ -263,7 +264,7 @@
   function create(host, key) {
     const spec = SPECS[key], id = "mm" + (++uid), height = spec.bars ? 440 : 380;
     const parts = ['<div class="mm-scroll"><svg class="mm" viewBox="0 0 962 ' + height + '" role="img" aria-label="' + esc(spec.title) + '"><defs><linearGradient id="' + id + '" x1="0" x2="1">' +
-      '<stop offset="0" stop-color="#26323f"/><stop offset=".42" stop-color="#5d6e80"/><stop offset="1" stop-color="#222c37"/></linearGradient></defs>'];
+      '<stop offset="0" class="mm-s1"/><stop offset=".42" class="mm-s2"/><stop offset="1" class="mm-s3"/></linearGradient></defs>'];
     spec.pipes.forEach(([d, kind]) => {
       parts.push('<path class="mm-pipe ' + (kind || "feed") + '" d="' + d + '"/>');
       if (kind !== "signal") parts.push('<path class="mm-flow" d="' + d + '"/>');
@@ -299,7 +300,24 @@
     };
   }
 
-  window.RIMimic = { create };
+  const PLANT = {
+    ron: { equip: [["furnace", 8, 128, 48, 70], ["vessel", 76, 62, 28, 120], ["vessel", 118, 62, 28, 120], ["vessel", 160, 62, 28, 120], ["vessel", 202, 62, 28, 120], ["drum", 248, 150, 44, 30]],
+      pipes: [["M0 184H8"], ["M56 168H66V52H90V62"], ["M90 182V198H111V52H132V62"], ["M132 182V198H153V52H174V62"], ["M174 182V198H195V52H216V62"], ["M216 182V198H238V165H248"], ["M292 165H300", "product"]] },
+    nox: { equip: [["furnace", 62, 104, 118, 94], ["stack", 222, 42, 30, 156]],
+      pipes: [["M0 138H62"], ["M0 176H62", "gas"], ["M180 168H202V182H224", "product"]] },
+    sulfur: { equip: [["furnace", 36, 104, 62, 94], ["exchanger", 122, 134, 38, 38], ["vessel", 184, 66, 40, 126], ["drum", 244, 160, 48, 32]],
+      pipes: [["M0 134H36", "gas"], ["M0 176H36"], ["M98 153H122"], ["M160 153H184"], ["M224 168H234V176H244"], ["M268 160V40H300", "gas"], ["M268 192V220H300", "product"]] },
+    c4: { equip: [["column", 90, 30, 56, 184], ["exchanger", 188, 22, 36, 36], ["drum", 214, 72, 64, 30], ["exchanger", 182, 166, 36, 36]],
+      pipes: [["M0 124H90"], ["M118 30V12H206V22", "gas"], ["M224 40H246V72"], ["M230 102V118H146"], ["M118 214V232H200V202"], ["M182 184H146", "gas"], ["M200 232H300", "product"]] }
+  };
+  function plant(host, key) {
+    const id = "pl" + (++uid), spec = PLANT[key];
+    host.innerHTML = '<svg class="mm pl" viewBox="0 0 300 244" aria-hidden="true"><defs><linearGradient id="' + id + '" x1="0" x2="1"><stop offset="0" class="mm-s1"/><stop offset=".42" class="mm-s2"/><stop offset="1" class="mm-s3"/></linearGradient></defs>' +
+      spec.pipes.map(([d, kind]) => '<path class="mm-pipe ' + (kind || "feed") + '" d="' + d + '"/><path class="mm-flow" d="' + d + '"/>').join("") +
+      spec.equip.map(([type, x, y, w, h]) => SHAPES[type](x, y, w, h, id)).join("") + "</svg>";
+  }
+
+  window.RIMimic = { create, plant };
 })();
 
 /* 4-plot des résidus (portail et RON-X). */

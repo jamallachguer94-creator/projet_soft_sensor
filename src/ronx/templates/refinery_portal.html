@@ -135,6 +135,22 @@ __CHARTS_CSS__
 .unit .figure{grid-column:4;grid-row:1/3;font-size:14.5px}.unit .status{grid-column:5;grid-row:1/3;justify-self:end;font-size:13px}
 .unit .symbol{width:44px;height:44px;border-radius:50%}
 @media(max-width:900px){.unit{grid-template-columns:44px minmax(0,1fr)}.unit .spark,.unit .figure,.unit .status{grid-column:2;grid-row:auto;justify-self:start}}
+.home-head{display:flex;align-items:flex-end;justify-content:space-between;gap:12px 40px;flex-wrap:wrap;margin:4px 0 16px}
+.home-head h1{margin:0;font-size:clamp(28px,3.4vw,40px);line-height:1.1}.home-head p{margin:0;max-width:52ch;color:var(--muted);font-size:14.5px}
+.plantboard{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;background:var(--mm-edge);border:1px solid var(--mm-edge);border-radius:16px;overflow:hidden}
+.plantboard .pb-unit{display:flex;flex-direction:column;gap:10px;min-width:0;padding:16px 0 18px;border:0;border-radius:0;background:radial-gradient(130% 80% at 50% 0%,var(--mm-bg1) 0%,var(--mm-bg2) 75%);color:var(--mm-text);text-align:left;cursor:pointer;font:inherit}
+.plantboard .pb-unit:hover,.plantboard .pb-unit:focus-visible{background:var(--mm-hover)}
+.pb-unit:focus-visible{outline:2px solid var(--blue);outline-offset:-4px}
+.pb-name{padding:0 18px;font:600 19px "Barlow Semi Condensed","Barlow",sans-serif}
+.pb-draw{display:block}.pb-draw .mm.pl{display:block;width:100%;height:auto;min-width:0}
+.pl .mm-flow{animation:mm-move 1.8s linear infinite}.pb-unit:hover .pl .mm-flow,.pb-unit:focus-visible .pl .mm-flow{animation-duration:.7s}
+.pb-read{display:block;margin:0 18px;padding-top:12px;border-top:1px solid var(--mm-edge)}
+.pb-read small{display:block;color:var(--mm-muted);font-size:13px}
+.pb-read b{font:600 34px/1.15 "Barlow Semi Condensed","Barlow",sans-serif;color:var(--mm-est);font-variant-numeric:tabular-nums}.pb-read em{font-style:normal;color:var(--mm-muted);font-size:13.5px}
+.plant-note{margin:8px 2px 20px;color:var(--muted);font-size:13px}
+@media(max-width:1000px){.plantboard{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:540px){.plantboard{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){.pl .mm-flow{animation:none}}
 </style>
 </head>
 <body>
@@ -152,20 +168,9 @@ __CHARTS_CSS__
 <main id="portalMain">
 <div class="toolbar"><div class="crumb"><b>Refinery Intelligence</b> / <span id="crumb">Vue d’ensemble</span></div><span class="pill">Données simulées</span></div>
 <section class="view active" id="view-home">
-<div class="hero">
-<div class="card hero-copy"><h1>Une raffinerie.<br>Quatre capteurs logiciels.</h1><p>Une plateforme commune pour surveiller les procédés, estimer les variables difficiles à mesurer et comparer les performances des capteurs logiciels.</p></div>
-<div class="card hero-visual"><div class="visual-top"><b>Schéma de la raffinerie</b><small>Cliquez sur une unité</small></div>
-<svg class="plant" viewBox="0 0 620 250" role="img" aria-label="Schéma interactif simplifié de quatre unités de raffinerie">
-<path class="steam" d="M8 214H612M38 225H590"/>
-<path class="pipe" d="M18 192H95V170H145M145 170H250V193H335M335 193H440V165H595"/>
-<path class="gas" d="M90 192V93H135M270 192V80H330M460 165V70H515"/>
-<g class="hot" data-pick="ron" tabindex="0" role="button" aria-label="Ouvrir Powerforming RON"><rect class="metal" x="45" y="100" width="85" height="88" rx="3"/><rect class="metal" x="63" y="73" width="48" height="27" rx="2"/><path class="gas" d="M87 73V42H112V25"/><text x="87" y="136" text-anchor="middle">POWER</text><text x="87" y="150" text-anchor="middle">FORMING</text><text x="87" y="167" text-anchor="middle">RON</text></g>
-<g class="hot" data-pick="nox" tabindex="0" role="button" aria-label="Ouvrir Cheminées NOx"><rect class="metal" x="190" y="126" width="78" height="62" rx="3"/><path class="metal" d="M207 126V47H229V126M238 126V67H252V126"/><path class="steam" d="M218 47q-10-12 0-22t0-16M245 67q-8-9 0-18t0-12"/><text x="229" y="151" text-anchor="middle">CHEMINÉE</text><text x="229" y="166" text-anchor="middle">NOx</text></g>
-<g class="hot" data-pick="sulfur" tabindex="0" role="button" aria-label="Ouvrir récupération du soufre"><rect class="metal" x="340" y="119" width="75" height="69" rx="3"/><rect class="metal" x="356" y="84" width="43" height="35" rx="2"/><path class="metal" d="M367 84V53H388V84"/><path class="gas" d="M377 53V34H410V22"/><text x="377" y="147" text-anchor="middle">SOUFRE</text><text x="377" y="164" text-anchor="middle">H₂S / SO₂</text></g>
-<g class="hot" data-pick="c4" tabindex="0" role="button" aria-label="Ouvrir colonne C4"><rect class="metal" x="482" y="49" width="55" height="139" rx="12"/><path d="M486 81H533M486 105H533M486 129H533M486 153H533" stroke="var(--muted)" stroke-width="1.2"/><path class="pipe" d="M510 49V23H566V23M510 188V207H565"/><text x="510" y="117" text-anchor="middle">C4</text><text x="510" y="174" text-anchor="middle">COLONNE</text></g>
-<g fill="var(--blue)"><circle cx="145" cy="170" r="3"/><circle cx="335" cy="193" r="3"/><circle cx="440" cy="165" r="3"/></g>
-<text class="subtext" x="12" y="242">Vue schématique, pas un P&amp;ID d’ingénierie</text>
-</svg></div></div>
+<div class="home-head"><h1>Une raffinerie. Quatre capteurs logiciels.</h1><p>Une plateforme commune pour surveiller les procédés, estimer les variables difficiles à mesurer et comparer les performances des capteurs logiciels.</p></div>
+<div class="plantboard"><button type="button" class="pb-unit" data-open="ron"><span class="pb-name">Powerforming</span><span class="pb-draw" id="draw-ron"></span><span class="pb-read"><small>RON estimé</small><span><b id="read-ron">n.d.</b> <em id="readu-ron"></em></span></span></button><button type="button" class="pb-unit" data-open="nox"><span class="pb-name">Cheminées</span><span class="pb-draw" id="draw-nox"></span><span class="pb-read"><small>NOx estimé</small><span><b id="read-nox">n.d.</b> <em id="readu-nox"></em></span></span></button><button type="button" class="pb-unit" data-open="sulfur"><span class="pb-name">Récupération du soufre</span><span class="pb-draw" id="draw-sulfur"></span><span class="pb-read"><small>H₂S estimé</small><span><b id="read-sulfur">n.d.</b> <em id="readu-sulfur"></em></span></span></button><button type="button" class="pb-unit" data-open="c4"><span class="pb-name">Débutaniseur</span><span class="pb-draw" id="draw-c4"></span><span class="pb-read"><small>C4 estimé</small><span><b id="read-c4">n.d.</b> <em id="readu-c4"></em></span></span></button></div>
+<p class="plant-note">Schéma simplifié, pas un P&amp;ID. Les quatre unités sont simulées séparément ; la valeur affichée est le dernier point du rejeu. Cliquez sur une unité pour l’ouvrir.</p>
 <div class="section-head"><div><h2>Espaces de travail</h2><p>Choisissez une unité pour ouvrir son espace de travail.</p></div></div>
 <div class="units">
 <button class="unit" data-open="ron"><div class="unit-top"><span class="symbol">RON</span></div><h3>Powerforming</h3><p>Estimation de l’indice d’octane et surveillance du catalyseur.</p><div class="unit-foot"><span class="spark" id="spark-ron"></span><span class="figure" id="figure-ron"></span><span class="status" id="status-ron">—</span></div></button>
@@ -605,13 +610,17 @@ function sparkline(values){
  const lo=Math.min(...pts),hi=Math.max(...pts),y=v=>38-(v-lo)/((hi-lo)||1)*34;
  return '<svg viewBox="0 0 220 42" preserveAspectRatio="none" aria-hidden="true"><path d="'+pts.map((v,i)=>(i?"L":"M")+(i*220/(pts.length-1)).toFixed(1)+" "+y(v).toFixed(1)).join("")+'" fill="none" stroke="var(--c-selected)" stroke-width="1.4" vector-effect="non-scaling-stroke"/></svg>';
 }
+function fillReading(view,values,unit){
+ const v=values.filter(finite);$("read-"+view).textContent=fmt(v[v.length-1]);$("readu-"+view).textContent=unit;
+}
 function fillUnitRow(view,values,figure){$("spark-"+view).innerHTML=sparkline(values);$("figure-"+view).textContent=figure;}
 function ronPreview(){
  const html=PORTAL.ronDashboardHtml||"",a=html.indexOf("const APP="),b=html.indexOf(",R=APP.results",a);
  if(a<0||b<0)return;
- try{const app=JSON.parse(html.slice(a+10,b));fillUnitRow("ron",app.sequence.map(d=>d.ron_estimate),"RON : RMSE "+fmt(app.results.control_metrics.RMSE)+" point");}catch(e){}
+ try{const app=JSON.parse(html.slice(a+10,b));fillReading("ron",app.sequence.map(d=>d.ron_estimate),"");fillUnitRow("ron",app.sequence.map(d=>d.ron_estimate),"RON : RMSE "+fmt(app.results.control_metrics.RMSE)+" point");}catch(e){}
 }
 function fillHome(){
+ ["ron","nox","sulfur","c4"].forEach(k=>RIMimic.plant($("draw-"+k),k));
  ronPreview();
  const warnings=[];
  Object.keys(UNIT_KEYS).forEach(view=>{
@@ -619,6 +628,7 @@ function fillHome(){
   warnings.push(...failing);
   setStatus("status-"+view,failing.length?"Supervision à corriger":"Résultats calculés",!failing.length);
   const first=Object.keys(data(view).targets)[0],t=data(view).targets[first];
+  fillReading(view,t.detail.estimate,data(view).physical_unit);
   fillUnitRow(view,t.detail.estimate,TARGET_LABEL[first]+" : RMSE "+fmt(t.models[t.selected].RMSE)+" "+data(view).physical_unit);
  });
  const ron=PORTAL.ron,own=PORTAL.ronSupervision;
