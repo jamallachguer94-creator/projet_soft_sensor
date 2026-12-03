@@ -884,7 +884,7 @@ function startUnitReplay(key){
  const count=unitReplaySeries(d,"publie").length;if(!count)return;
  const state=unitReplayState[key]||(unitReplayState[key]={index:count-1,timer:null});
  if(state.timer){stopUnitReplay(key);return;}
- if(state.index>=count-1)drawUnitSample(key,0);
+ if(state.index>=count-1){state.index=0;drawUnitSample(key,0,true);}
  document.querySelectorAll('[data-unit-replay-toggle="'+key+'"]').forEach(button=>{button.textContent="Ⅱ Pause";button.setAttribute("aria-label","Mettre en pause la séquence "+key);});
  const step=1;
  state.timer=setInterval(()=>{
