@@ -286,6 +286,39 @@ body.ron-mode{overflow:hidden}
 .campaign-table tr[hidden]{display:none}
 @media(max-width:760px){.campaign-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.campaign-toolbar{align-items:stretch}.campaign-search{width:100%}.campaign-filters{width:100%}}
 
+/* Industrial chart hierarchy and replay readability */
+.model-bars{display:grid;gap:9px}
+.model-bars-intro{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:11px 13px;margin-bottom:3px;background:var(--bg);border:1px solid var(--line);border-radius:4px}
+.model-bars-intro>div:first-child{display:grid;gap:2px}.model-bars-intro span{font:600 9px "IBM Plex Mono",monospace;letter-spacing:.1em;color:var(--muted)}
+.model-bars-intro b{font:600 15px "IBM Plex Mono",monospace;color:var(--text)}.model-bars-intro small{font-size:10px;color:var(--muted)}
+.model-bars-count{display:grid;justify-items:end;gap:2px;white-space:nowrap}.model-bars-count strong{font:600 20px "IBM Plex Mono",monospace;color:var(--blue)}
+.model-retained-strip{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 14px;margin:0 0 4px;border:1px solid color-mix(in srgb,var(--blue) 48%,var(--line));border-left:4px solid var(--blue);background:color-mix(in srgb,var(--blue) 7%,var(--panel));border-radius:4px}
+.model-retained-strip>div{display:grid;gap:3px;min-width:0}.model-retained-strip span{font:600 9px "IBM Plex Mono",monospace;letter-spacing:.1em;color:var(--blue)}
+.model-retained-strip b{font-size:13px;overflow-wrap:anywhere}.model-retained-strip strong{font:600 18px "IBM Plex Mono",monospace;white-space:nowrap}
+.model-bar{display:grid;grid-template-columns:38px minmax(145px,250px) minmax(90px,1fr) 84px;align-items:center;gap:11px;padding:9px 11px;background:var(--panel2);border:1px solid var(--line);border-radius:4px;transition:border-color .18s,transform .18s,background .18s}
+.model-bar:hover{border-color:var(--blue);transform:translateY(-1px)}.model-bar.selected{border-color:color-mix(in srgb,var(--blue) 65%,var(--line));background:color-mix(in srgb,var(--blue) 5%,var(--panel2))}
+.model-bar-rank{width:30px;height:30px;display:grid;place-items:center;border:1px solid var(--line);border-radius:50%;background:var(--bg);font:600 10px "IBM Plex Mono",monospace;color:var(--muted)}
+.model-bar.selected .model-bar-rank{color:var(--blue);border-color:var(--blue);background:var(--soft)}
+.model-bar-name{display:grid;gap:3px;min-width:0;overflow-wrap:anywhere}.model-bar-name strong{font-size:11px;line-height:1.25;color:var(--text)}
+.model-bar-name small{font:600 8px "IBM Plex Mono",monospace;letter-spacing:.06em;color:var(--blue)}
+.model-bar-track{height:17px;background:linear-gradient(90deg,var(--bg),var(--panel));border:1px solid var(--line);border-radius:99px;overflow:hidden;position:relative}
+.model-bar-fill{height:100%;min-width:3px;border-radius:99px;background:linear-gradient(90deg,#82909c,#c1c9d0);transform-origin:left;animation:model-bar-grow .72s cubic-bezier(.2,.75,.25,1) both}
+.model-bar-fill.selected{background:linear-gradient(90deg,#2372cf,#73b9f4)}.model-bar-fill.reference{background:linear-gradient(90deg,#d65b2d,#f4a071)}
+.model-bar-value{display:grid;gap:2px;text-align:right;font:600 11px "IBM Plex Mono",monospace;color:var(--text);white-space:nowrap}
+.model-bar-value small{font:500 8px "IBM Plex Sans",sans-serif;color:var(--muted)}
+.model-chart-footnote{margin:10px 1px 0;color:var(--muted);font-size:10px}
+.unit-process-chart{min-height:300px;background:linear-gradient(180deg,var(--bg),color-mix(in srgb,var(--panel2) 65%,var(--bg)));border-radius:4px}
+.unit-process-chart text{font-size:12px}.unit-process-chart .process-truth{stroke-width:2.7;stroke-dasharray:7 4;stroke-linecap:round;stroke-linejoin:round}
+.unit-process-chart .process-analyzer{stroke-width:2.4;stroke-dasharray:4 3;stroke-linecap:round;stroke-linejoin:round}
+.unit-process-chart .process-published{stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round}.unit-process-chart .process-input{stroke-width:2.8;stroke-linecap:round;stroke-linejoin:round}
+.unit-process-chart .process-cursor{stroke-width:1.5;stroke-dasharray:6 4}
+.unit-replay-chart-wrap{padding:7px;background:linear-gradient(180deg,var(--bg),color-mix(in srgb,var(--panel2) 68%,var(--bg)));border:1px solid var(--line);border-radius:4px}
+.unit-replay-svg{display:block;width:100%;height:auto;min-height:320px;touch-action:pan-y;cursor:crosshair}
+.unit-replay-svg .replay-axis{font-size:11px}.unit-replay-svg .replay-axis-label{font-size:12px}.unit-replay-svg .replay-current{stroke-width:2.5}
+@keyframes model-bar-grow{from{transform:scaleX(.02);opacity:.55}to{transform:scaleX(1);opacity:1}}
+@media(max-width:900px){.model-bar{grid-template-columns:32px minmax(110px,190px) minmax(70px,1fr) 76px;gap:7px}.model-bars-intro{align-items:flex-start}}
+@media(max-width:560px){.model-bar{grid-template-columns:28px minmax(0,1fr) 70px;gap:7px}.model-bar-track{grid-column:2/4;grid-row:2;height:13px}.model-bar-rank{width:26px;height:26px}.model-retained-strip{align-items:flex-start}.model-retained-strip strong{font-size:15px}}
+@media(prefers-reduced-motion:reduce){.model-bar-fill{animation:none!important}}
 </style>
 </head>
 <body>
@@ -662,9 +695,9 @@ function unitProcessCatalog(key,d,info){
  }
  return catalog;
 }
-function unitProcessPath(values,left,top,plotW,plotH,min,max){
- let path="",drawing=false,n=values.length;
- for(let i=0;i<n;i++){
+function unitProcessPath(values,left,top,plotW,plotH,min,max,limit=values.length-1){
+ let path="",drawing=false,n=values.length,last=Math.max(0,Math.min(n-1,Number(limit)||0));
+ for(let i=0;i<=last;i++){
   const raw=values[i];
   if(raw===null||raw===undefined||raw===""||!Number.isFinite(Number(raw))){drawing=false;continue;}
   const x=left+(i/Math.max(1,n-1))*plotW,y=top+(1-(Number(raw)-min)/(max-min))*plotH;
@@ -681,14 +714,14 @@ function unitProcessChartSvg(option,replayIndex,replayCount){
  const all=series.flatMap(item=>(item.values||[]).filter(v=>v!==null&&v!==undefined&&v!==""&&Number.isFinite(Number(v))).map(Number));
  if(!all.length)return '<div class="dash-note warning">Aucune série numérique disponible pour cette sélection.</div>';
  let min=Math.min(...all),max=Math.max(...all);if(max-min<1e-10){min-=.5;max+=.5;}const pad=(max-min)*.08;min-=pad;max+=pad;
- const W=1000,H=320,left=74,right=24,top=20,bottom=55,plotW=W-left-right,plotH=H-top-bottom;
+ const W=1100,H=390,left=82,right=30,top=25,bottom=66,plotW=W-left-right,plotH=H-top-bottom;
  const count=Math.max(1,...series.map(item=>item.values.length));
  const selected=Math.max(0,Math.min(count-1,Math.round((Number(replayIndex)||0)/Math.max(1,replayCount-1)*(count-1))));
  const x=i=>left+i/Math.max(1,count-1)*plotW,y=v=>top+(1-(Number(v)-min)/(max-min))*plotH;
  let grid="";
  for(let i=0;i<=4;i++){const value=min+(max-min)*i/4,yy=y(value);grid+='<line class="process-grid" x1="'+left+'" x2="'+(W-right)+'" y1="'+yy+'" y2="'+yy+'"/><text x="'+(left-10)+'" y="'+(yy+4)+'" text-anchor="end">'+fmt(value,3)+'</text>';}
  for(let i=0;i<=4;i++){const xx=left+plotW*i/4;grid+='<line class="process-grid" x1="'+xx+'" x2="'+xx+'" y1="'+top+'" y2="'+(top+plotH)+'"/><text x="'+xx+'" y="'+(H-28)+'" text-anchor="middle">'+Math.round((count-1)*i/4)+'</text>';}
- const paths=series.map(item=>'<path class="'+item.cls+'" d="'+unitProcessPath(item.values,left,top,plotW,plotH,min,max)+'"/>').join("");
+ const paths=series.map(item=>{const limit=replay?Math.round(selected/Math.max(1,count-1)*Math.max(0,item.values.length-1)):item.values.length-1;return '<path class="'+item.cls+'" d="'+unitProcessPath(item.values,left,top,plotW,plotH,min,max,limit)+'"/>';}).join("");
  const xx=left+selected/Math.max(1,count-1)*plotW;
  return '<svg class="unit-process-chart" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Tendance temporelle du procédé '+esc(option.label)+'">'+grid+paths+
   '<line class="process-cursor" x1="'+xx+'" x2="'+xx+'" y1="'+top+'" y2="'+(top+plotH)+'"/>'+
@@ -876,17 +909,23 @@ function chartOptions(key){
 function drawModelBars(key){
  const d=PORTAL.refineryExamples.units[unitMap[key]],root=document.querySelector('[data-model-bars="'+key+'"]');
  if(!root||!d)return;
- const select=document.querySelector('[data-model-metric="'+key+'"]'),metric=select?select.value:"RMSE";
- const rows=Object.entries(d.tableau||{}),values=rows.map(x=>Number(x[1][metric])).filter(Number.isFinite);
- const diverging=values.some(v=>v<0),maximum=Math.max(0.000001,...values.map(v=>Math.abs(v)));
- root.innerHTML=rows.map(x=>{
-  const name=x[0],m=x[1],raw=m[metric],v=Number(raw),valid=raw!==null&&raw!==undefined&&Number.isFinite(v);
-  if(!valid)return '<div class="model-bar"><div class="model-bar-name">'+esc(name)+'</div><div class="model-bar-track"></div><div class="model-bar-value">—</div></div>';
-  const width=Math.max(1,100*Math.abs(v)/maximum),left=diverging?(v<0?50-width:50):0;
-  return '<div class="model-bar"><div class="model-bar-name">'+esc(name)+(name===d.retenu?' · retenu':'')+'</div>'+
-   '<div class="model-bar-track '+(diverging?'diverging':'')+'"><div class="model-bar-fill '+(name===d.retenu?'selected':'')+(v<0?' negative':'')+'" style="'+(diverging?'left:'+left.toFixed(1)+'%;width:'+width.toFixed(1)+'%':'width:'+Math.max(1,100*v/maximum).toFixed(1)+'%')+'"></div></div>'+
-   '<div class="model-bar-value">'+fmt(v,4)+'</div></div>';
+ const select=document.querySelector('[data-model-metric="'+key+'"]'),metric=select?select.value:"RMSE",lower=metric==="RMSE"||metric==="MAE";
+ const rows=Object.entries(d.tableau||{}).filter(([name,m])=>m&&m[metric]!==null&&m[metric]!==undefined&&Number.isFinite(Number(m[metric])));
+ rows.sort((a,b)=>lower?Number(a[1][metric])-Number(b[1][metric]):Number(b[1][metric])-Number(a[1][metric]));
+ if(!rows.length){root.innerHTML='<div class="dash-note warning">Aucune valeur disponible pour cet indicateur dans l’archive.</div>';return}
+ const values=rows.map(([,m])=>Number(m[metric])),min=Math.min(...values),max=Math.max(...values),span=max-min,retained=rows.find(([name])=>name===d.retenu),retainedValue=retained?Number(retained[1][metric]):null;
+ const direction=lower?"Plus faible = meilleur":"Plus élevé = meilleur",metricName=select?.selectedOptions?.[0]?.textContent||metric;
+ const cards=rows.map(([name,m],index)=>{
+  const value=Number(m[metric]),selected=name===d.retenu,reference=!selected&&/référence|reference|global linear/i.test(name);
+  const score=span<1e-12?1:(lower?(max-value)/span:(value-min)/span),width=Math.max(4,Math.min(100,score*100));
+  return '<div class="model-bar '+(selected?'selected':'')+'"><div class="model-bar-rank">'+String(index+1).padStart(2,"0")+'</div>'+
+   '<div class="model-bar-name"><strong>'+esc(name)+'</strong>'+(selected?'<small>RETENU APRÈS VALIDATION</small>':'')+'</div>'+
+   '<div class="model-bar-track" role="img" aria-label="'+esc(name)+' · score relatif '+fmt(width,1)+' pour cent"><div class="model-bar-fill '+(selected?'selected':(reference?'reference':''))+'" style="width:'+width.toFixed(1)+'%"></div></div>'+
+   '<div class="model-bar-value"><b>'+fmt(value,4)+'</b><small>bloc contrôle</small></div></div>';
  }).join("");
+ root.innerHTML='<div class="model-bars-intro"><div><span>INDICATEUR · '+esc(metric.toUpperCase())+'</span><b>'+esc(metricName)+'</b><small>'+direction+' · score normalisé parmi les modèles disponibles</small></div><div class="model-bars-count"><strong>'+rows.length+'</strong><span>MODÈLES</span></div></div>'+
+  (retained?'<div class="model-retained-strip"><div><span>MODÈLE RETENU SUR VALIDATION</span><b>'+esc(d.retenu)+'</b></div><strong>'+fmt(retainedValue,4)+'</strong></div>':'')+cards+
+  '<p class="model-chart-footnote">Classement descriptif du bloc de contrôle. Il ne modifie pas la sélection faite sur le bloc de validation.</p>';
 }
 
 function unitTable(headers,rows){
@@ -1115,7 +1154,7 @@ function unitReplaySvg(key,d,index){
  let hi=Math.max(...core,anSorted.length?anSorted[Math.ceil((anSorted.length-1)*.995)]:-Infinity);
  if(!Number.isFinite(lo)||!Number.isFinite(hi)){lo=0;hi=1;} if(hi-lo<1e-9){lo-=.5;hi+=.5;}
  const pad=(hi-lo)*.06;lo-=pad;hi+=pad;
- const W=1000,H=360,left=66,right=22,top=20,bottom=70,plotW=W-left-right,plotH=H-top-bottom;
+ const W=1100,H=400,left=78,right=30,top=24,bottom=78,plotW=W-left-right,plotH=H-top-bottom;
  const t0=Number(time[0]??0),t1=Number(time[count-1]??(count-1)),span=(t1-t0)||1;
  const X=i=>left+((Number(time[i]??i)-t0)/span)*plotW;
  const Y=v=>top+(1-(Math.max(lo,Math.min(hi,Number(v)))-lo)/(hi-lo))*plotH;
@@ -1195,15 +1234,13 @@ function startUnitReplay(key){
  const d=PORTAL.refineryExamples.units[unitMap[key]];if(!d)return;
  const count=unitReplaySeries(d,"publie").length;if(!count)return;
  const state=unitReplayState[key]||(unitReplayState[key]={index:count-1,timer:null});
- if(state.timer){stopUnitReplay(key);return;}
- if(state.index>=count-1){state.index=0;drawUnitSample(key,0,true);}
- document.querySelectorAll('[data-unit-replay-toggle="'+key+'"]').forEach(button=>{button.textContent="Ⅱ Pause";button.setAttribute("aria-label","Mettre en pause la séquence "+key);});
- const step=2;
- state.timer=setInterval(()=>{
-  state.index=Math.min(count-1,state.index+step);drawUnitSample(key,state.index,true);
-  if(state.index>=count-1)stopUnitReplay(key);
- },240);
+ if(state.timer){stopUnitReplay(key);return}
+ if(state.index>=count-1){state.index=0;drawUnitSample(key,0,true)}
+ document.querySelectorAll('[data-unit-replay-toggle="'+key+'"]').forEach(button=>{button.textContent="Ⅱ Pause";button.setAttribute("aria-label","Mettre en pause la séquence "+key)});
+ const step=1;
+ state.timer=setInterval(()=>{state.index=Math.min(count-1,state.index+step);drawUnitSample(key,state.index,true);if(state.index>=count-1)stopUnitReplay(key)},180);
 }
+
 function showUnitReplayTooltip(key,event,wrap){
  const d=PORTAL.refineryExamples.units[unitMap[key]];if(!d)return;
  const svg=wrap.querySelector('[data-unit-replay-svg="'+key+'"]'),tip=wrap.querySelector('[data-unit-replay-tooltip="'+key+'"]');

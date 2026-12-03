@@ -276,3 +276,24 @@ def test_portal_embeds_and_labels_the_three_original_20_seed_campaigns(tmp_path:
     assert 'data-campaign-filter="valid"' in html
     assert 'data-campaign-filter="failed"' in html
     assert 'campaignKey=key==="sulfur"?"sru":key' in html
+
+
+def test_portal_uses_ranked_model_cards_and_progressive_unit_charts(tmp_path: Path, monkeypatch):
+    import ronx.refinery_portal as portal_module
+
+    destination = tmp_path / "refinery" / "index.html"
+    missing_dashboard = tmp_path / "ronx" / "dashboard_ronx.html"
+    monkeypatch.setattr(portal_module, "_TEACHER_4PLOTS", {})
+    monkeypatch.setattr(portal_module, "_TEACHER_CAMPAIGN", tmp_path / "missing-campaign.json")
+
+    assert build_refinery_portal(destination, missing_dashboard) is False
+    html = destination.read_text(encoding="utf-8")
+
+    assert ".model-bar-rank" in html
+    assert "model-bars-intro" in html
+    assert "model-retained-strip" in html
+    assert "Classement descriptif du bloc de contrôle" in html
+    assert "@keyframes model-bar-grow" in html
+    assert "const W=1100,H=390" in html
+    assert "const W=1100,H=400" in html
+    assert "const step=1" in html

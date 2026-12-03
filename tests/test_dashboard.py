@@ -93,3 +93,16 @@ def test_dashboard_renders_optional_model_zoo_comparison_and_report_controls(tmp
     assert "RON-X sélectionné" in html
     assert '"n_common":12' in html
     assert "modelZooMetric" in html
+
+
+def test_dashboard_uses_progressive_traces_and_ranked_model_comparisons(tmp_path: Path, monkeypatch):
+    destination = tmp_path / "dashboard.html"
+    monkeypatch.setattr(dashboard_module, "_TEACHER_RON_4PLOT", tmp_path / "missing.png")
+    write_dashboard(destination, {"seed": 107094}, [{"index": 0, "ron_estimate": 98.1}])
+    html = destination.read_text(encoding="utf-8")
+
+    assert "function drawBenchmarkComparison(" in html
+    assert "SCORE RELATIF · PLUS LONG = MIEUX" in html
+    assert "const limit=Math.min(a.values.length-1,last)" in html
+    assert ".chartbox.model{height:470px}" in html
+    assert "},180);" in html
