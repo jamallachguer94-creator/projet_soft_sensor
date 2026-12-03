@@ -264,7 +264,6 @@ function drawBenchmarkComparison(canvasId,sourceRows,metric,selectedFn,reference
  rows.sort((a,b)=>lower?Number(a[1][metric])-Number(b[1][metric]):Number(b[1][metric])-Number(a[1][metric]));
  if(!rows.length){ctx.fillStyle=css("--m","#68727b");ctx.font='12px "IBM Plex Sans",sans-serif';ctx.fillText(emptyMessage||"Aucun résultat disponible.",14,28);return}
  const values=rows.map(([,m])=>Number(m[metric])),min=Math.min(...values),max=Math.max(...values),span=max-min,left=Math.min(340,Math.max(170,w*.35)),right=86,top=42,bottom=17,barX=left,barW=Math.max(55,w-left-right),rowH=(h-top-bottom)/rows.length;
- const round=(x,y,ww,hh,r)=>{const q=Math.min(r,ww/2,hh/2);ctx.beginPath();ctx.moveTo(x+q,y);ctx.arcTo(x+ww,y,x+ww,y+hh,q);ctx.arcTo(x+ww,y+hh,x,y+hh,q);ctx.arcTo(x,y+hh,x,y,q);ctx.arcTo(x,y,x+ww,y,q);ctx.closePath()};
  const shorten=(v,maxWidth)=>{let t=String(v??"");while(t.length>3&&ctx.measureText(t+"…").width>maxWidth)t=t.slice(0,-1);return t===String(v??"")?t:t+"…"};
  ctx.font='600 9px "IBM Plex Mono",monospace';ctx.fillStyle=css("--m","#68727b");ctx.textAlign="left";ctx.fillText("MODÈLE",4,18);ctx.fillText("SCORE RELATIF · PLUS LONG = MIEUX",barX,18);ctx.textAlign="right";ctx.fillText(metric.toUpperCase(),w-4,18);
  ctx.textAlign="center";ctx.font='9px "IBM Plex Mono",monospace';
@@ -275,7 +274,7 @@ function drawBenchmarkComparison(canvasId,sourceRows,metric,selectedFn,reference
   ctx.textAlign="left";ctx.font='500 9px "IBM Plex Mono",monospace';ctx.fillStyle=css("--m","#68727b");ctx.fillText(String(i+1).padStart(2,"0"),4,y+rowH*.57);
   ctx.font='600 11px "IBM Plex Sans",sans-serif';ctx.fillStyle=selected?css("--b","#2a78d6"):css("--t","#15191d");ctx.fillText(shorten(labelFn?labelFn(name):name,left-48),31,y+rowH*.48);
   if(selected&&rowH>29){ctx.font='500 8px "IBM Plex Mono",monospace';ctx.fillStyle=css("--b","#2a78d6");ctx.fillText("RETENU SUR VALIDATION",31,y+rowH*.76)}
-  const ty=y+rowH*.28,th=Math.min(18,Math.max(12,rowH*.38));round(barX,ty,barW,th,th/2);ctx.fillStyle=css("--grid","#dde0e2");ctx.fill();const fill=Math.max(th,barW*score),c1=selected?css("--b","#2a78d6"):(reference?css("--a","#eb6834"):"#82909c"),c2=selected?"#75b7f5":(reference?"#f2a071":"#b6c0c8"),grad=ctx.createLinearGradient(barX,0,barX+Math.max(th,fill),0);grad.addColorStop(0,c1);grad.addColorStop(1,c2);round(barX,ty,Math.min(barW,fill),th,th/2);ctx.fillStyle=grad;ctx.fill();ctx.beginPath();ctx.arc(barX+Math.min(barW,fill),ty+th/2,Math.max(2,th*.28),0,Math.PI*2);ctx.fillStyle=c2;ctx.fill();
+  const ty=y+rowH*.34,th=Math.min(14,Math.max(8,rowH*.30));ctx.fillStyle=css("--grid","#dde0e2");ctx.fillRect(barX,ty,barW,th);const fill=Math.max(2,barW*score),c1=selected?css("--b","#2a78d6"):(reference?css("--a","#eb6834"):"#82909c"),c2=selected?"#75b7f5":(reference?"#f2a071":"#b6c0c8"),grad=ctx.createLinearGradient(barX,0,barX+Math.max(2,fill),0);grad.addColorStop(0,c1);grad.addColorStop(1,c2);ctx.fillStyle=grad;ctx.fillRect(barX,ty,Math.min(barW,fill),th);
   ctx.textAlign="right";ctx.font='600 10px "IBM Plex Mono",monospace';ctx.fillStyle=css("--t","#15191d");ctx.fillText(fmt(value,4),w-4,y+rowH*.58)
  })
 }
