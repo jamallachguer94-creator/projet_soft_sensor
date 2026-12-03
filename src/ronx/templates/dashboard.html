@@ -199,9 +199,9 @@ function plot(id,series,marker,showState=false){
  c.strokeStyle=style.getPropertyValue('--m');c.beginPath();c.moveTo(l,t);c.lineTo(l,h-b+2);c.lineTo(w-r,h-b+2);c.stroke();
  const quantile=(values,q)=>{const a=values.filter(v=>v!==null&&v!==undefined&&Number.isFinite(Number(v))).map(Number).sort((a,b)=>a-b);return a.length?a[Math.floor((a.length-1)*q)]:0};
  const analyzer=series.find(a=>a.clip),lo=analyzer?quantile(analyzer.values,.01):-Infinity,hi=analyzer?quantile(analyzer.values,.99):Infinity;
- for(const a of series){c.beginPath();let started=false;for(let i=0;i<=last&&i<a.values.length;i++){let v=a.values[i];if(v===null||v===undefined||!Number.isFinite(Number(v))){started=false;continue}v=Number(v);if(a.clip)v=Math.max(lo,Math.min(hi,v));if(!started){c.moveTo(x(i),y(v));started=true}else c.lineTo(x(i),y(v))}c.strokeStyle=a.color;c.lineWidth=a.width||1.8;c.setLineDash(a.dash?[4,3]:[]);c.stroke()}
+ for(const a of series){c.beginPath();let started=false;for(let i=0;i<a.values.length;i++){let v=a.values[i];if(v===null||v===undefined||!Number.isFinite(Number(v))){started=false;continue}v=Number(v);if(a.clip)v=Math.max(lo,Math.min(hi,v));if(!started){c.moveTo(x(i),y(v));started=true}else c.lineTo(x(i),y(v))}c.strokeStyle=a.color;c.lineWidth=a.width||1.8;c.setLineDash(a.dash?[4,3]:[]);c.stroke()}
  c.setLineDash([]);
- if(showState){let start=0;while(start<=last){const state=D[start]?.guardian_severity||"normal";let end=start+1;while(end<=last&&(D[end]?.guardian_severity||"normal")===state)end++;const colors={normal:"#aab2b8",warning:"#e5a83b",critical:"#c75158"};c.fillStyle=colors[state]||colors.normal;c.fillRect(x(start),h-b+9,Math.max(1,x(Math.max(start,end-1))-x(start)+1),7);start=end}c.fillStyle=style.getPropertyValue('--m');c.font='9px "IBM Plex Mono",Consolas,monospace';c.fillText("STATUT GUARDIAN",l,h-5)}
+ if(showState){let start=0;while(start<D.length){const state=D[start]?.guardian_severity||"normal";let end=start+1;while(end<D.length&&(D[end]?.guardian_severity||"normal")===state)end++;const colors={normal:"#aab2b8",warning:"#e5a83b",critical:"#c75158"};c.fillStyle=colors[state]||colors.normal;c.fillRect(x(start),h-b+9,Math.max(1,x(Math.max(start,end-1))-x(start)+1),7);start=end}c.fillStyle=style.getPropertyValue('--m');c.font='9px "IBM Plex Mono",Consolas,monospace';c.fillText("STATUT GUARDIAN",l,h-5)}
  const xx=x(last);c.strokeStyle='#eb6834';c.setLineDash([4,4]);c.beginPath();c.moveTo(xx,t);c.lineTo(xx,h-b+7);c.stroke();c.setLineDash([]);
 }
 const values=k=>D.map(d=>d[k]===null?NaN:Number(d[k])),point=()=>D[Math.max(0,Math.min(D.length-1,Number($('slider').value||0)))];
@@ -253,7 +253,7 @@ $('playBtn').addEventListener('click',()=>{
  if(playing){stopRonReplay();return;}
  let current=Number($('slider').value);if(current>=D.length-1){current=0;$('slider').value=0;updateRonPlayback()}
  playing=true;$('playBtn').textContent='Ⅱ Pause';
- timer=setInterval(()=>{const next=Math.min(D.length-1,Number($('slider').value)+2);$('slider').value=next;updateRonPlayback();if(next>=D.length-1)stopRonReplay()},40);
+ timer=setInterval(()=>{const next=Math.min(D.length-1,Number($('slider').value)+1);$('slider').value=next;updateRonPlayback();if(next>=D.length-1)stopRonReplay()},120);
 });
 $('resetBtn').addEventListener('click',()=>{stopRonReplay();$('slider').value=0;updateRonPlayback()});
 function download(name,type,body){let blob=new Blob([body],{type:type+';charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;a.click();URL.revokeObjectURL(url)}
