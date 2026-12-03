@@ -15,8 +15,18 @@ def main():
                         help="Votre numéro étudiant utilisé comme graine")
     parser.add_argument("--output", type=Path, default=Path("results/ronx"))
     parser.add_argument("--no-dashboard", action="store_true")
+    parser.add_argument(
+        "--with-model-zoo",
+        action="store_true",
+        help="Ajouter le benchmark partagé de 7 modèles sur le bloc contrôle final",
+    )
     args = parser.parse_args()
-    result = run_experiment(args.seed, args.output, make_dashboard=not args.no_dashboard)
+    result = run_experiment(
+        args.seed,
+        args.output,
+        make_dashboard=not args.no_dashboard,
+        include_model_zoo=args.with_model_zoo,
+    )
     print("\n=== RON-X ===")
     print("Modèle choisi :", result["selected_model"])
     print("CSO retenu sur validation :", result["cso_selected"])

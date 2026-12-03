@@ -71,3 +71,22 @@ l'enseignant restent identifiées comme telles. Il faut d'abord obtenir les
 CSV/simulateurs et dictionnaires de tags officiels de chaque procédé. Ensuite
 seront ajoutés les adaptateurs propres aux procédés, la supervision et les
 campagnes appariées, en conservant les mêmes identifiants d'échantillons.
+
+
+## Premier benchmark RON-X (optionnel)
+
+La commande standard RON-X ne change pas. Pour lancer en plus le Model Zoo
+partagé sur le même seed et le même bloc contrôle final :
+
+```powershell
+python scripts/run_ronx.py --seed 107094 --output results/ronx --with-model-zoo
+```
+
+Cette option entraîne les sept candidats génériques sur le bloc train existant,
+puis les compare avec la meilleure référence et le modèle RON-X retenu sur les
+mêmes identifiants du bloc contrôle. Les hyperparamètres sont fixés et le
+résultat ne participe pas à la sélection ni à la calibration RON-X. Le rapport
+et `model_zoo_benchmark_ronx.json` enregistrent les scores et les temps.
+Le benchmark réutilise volontairement la préparation historique RON-X pour
+conserver les mêmes échantillons; le Hampel centré reste donc une étape hors
+ligne. Il ne s'agit pas d'une validation industrielle.
