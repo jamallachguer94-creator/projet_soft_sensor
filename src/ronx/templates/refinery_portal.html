@@ -362,15 +362,18 @@ function smallLineSvg(values,label){
  return '<svg class="dash-chart" viewBox="0 0 520 160" role="img" aria-label="'+esc(label)+'"><line class="gridline" x1="12" x2="508" y1="35" y2="35"/><line class="gridline" x1="12" x2="508" y1="78" y2="78"/><line class="gridline" x1="12" x2="508" y1="121" y2="121"/><path class="published" d="'+makePath(values,520,160,min,max)+'"/><text x="12" y="153">LAG / ÉCHANTILLON</text><text x="507" y="153" text-anchor="end">'+esc(label)+'</text></svg>';
 }
 
-function pickReplaySeries(container,names,output){
+function pickReplaySeries(container,names,output,outputIndex=0){
  if(!container||typeof container!=="object")return null;
  for(const name of names){
   const value=container[name];
-  if(Array.isArray(value))return Array.isArray(value[0])?(value[output]||value[0]):value;
+  if(Array.isArray(value)){
+   if(Array.isArray(value[0]))return value[outputIndex]||value[0]||[];
+   return value;
+  }
   if(value&&typeof value==="object"){
    if(output&&Array.isArray(value[output]))return value[output];
    const arrays=Object.values(value).filter(Array.isArray);
-   if(arrays.length)return arrays[0];
+   if(arrays.length)return arrays[Math.min(outputIndex,arrays.length-1)]||arrays[0];
   }
  }
  if(output&&Array.isArray(container[output]))return container[output];
@@ -380,8 +383,8 @@ function buildResidual4plot(d,info,key){
  const replay=d.rejeu||{},outputs=d.sorties&&d.sorties.length?d.sorties:[info.code||key.toUpperCase()],sections=[];
  for(let ix=0;ix<outputs.length;ix++){
   const output=String(outputs[ix]),nested=replay[output]&&typeof replay[output]==="object"?replay[output]:replay;
-  const truth=pickReplaySeries(nested,["vrai","truth","y_vrai","valeur_reelle"],output);
-  const estimate=pickReplaySeries(nested,["publie","published","prediction","pred","soft_sensor","estime"],output);
+  const truth=pickReplaySeries(nested,["vrai","truth","y_vrai","valeur_reelle"],output,ix)||pickReplaySeries(replay,["vrai","truth","y_vrai","valeur_reelle"],output,ix);
+  const estimate=pickReplaySeries(nested,["publie","published","prediction","pred","soft_sensor","estime"],output,ix)||pickReplaySeries(replay,["publie","published","prediction","pred","soft_sensor","estime"],output,ix);
   if(!truth||!estimate)continue;
   const times=Array.isArray(nested.t_h)?nested.t_h:(Array.isArray(replay.t_h)?replay.t_h:[]);
   const n=Math.min(truth.length,estimate.length),points=[];
@@ -1043,16 +1046,24 @@ function buildUnitView(key){
 
 function teacher4PlotPanel(key,d){
  const plots=PORTAL.teacher4Plots||{},src=plots[key];
- if(!src)return '<div class="panel"><h2>Visualisation du procédé · '+esc((meta[key]||{}).title||key)+'</h2>'+processDiagram(key)+'<div class="dash-note">Le 4-plot original du professeur n’est pas disponible dans cette installation. Ce schéma pédagogique animé présente le procédé sans se faire passer pour un diagnostic statistique ni remplacer les données manquantes.</div></div>';
  const config={
-  nox:{title:"Cheminées de raffinerie (NOx)",caption:"MLP 18-11-1 · figure originale du professeur · graine 0"},
-  sulfur:{title:"Récupération du soufre (H₂S / SO₂)",caption:"Empilement de 10 MLP (moyenne) · figure originale du professeur"},
-  c4:{title:"Colonne de débutanisation (C4)",caption:"MLP NARX (entrées + y publié) · figure originale du professeur · graine 0"},
-  ron:{title:"Unité de powerforming (RON)",caption:"RON professeur · figure originale de référence · graine 0"}
- }[key]||{title:"4-plot original",caption:"Figure issue de l’archive pédagogique"};
- return '<div class="panel"><div class="title"><h2>4-plot original · '+esc(config.title)+'</h2><small>'+esc(config.caption)+'</small></div>'+
- '<img class="teacher-4plot-image" src="'+src+'" alt="4-plot original '+esc(config.title)+'">'+
- '<div class="dash-note">Image du professeur utilisée sans reconstruction ni compression supplémentaire. Les diagnostics affichés sont ceux du visuel de référence.</div></div>';
+  nox:{title:"Cheminées de raffinerie (NOx)",caption:"MLP 18-11-1 · graine 0"},
+  sulfur:{title:"Récupération du soufre (H₂S / SO₂)",caption:"Empilement de 10 MLP (moyenne) · graine 0"},
+  c4:{title:"Colonne de débutanisation (C4)",caption:"MLP NARX (entrées + y publié) · graine 0"},
+  ron:{title:"Unité de powerforming (RON)",caption:"RON-X · référence pédagogique"}
+ }[key]||{title:"Diagnostic des résidus",caption:"Archive pédagogique"};
+ const diagnostic=src
+  ? '<img class="teacher-4plot-image" src="'+src+'" alt="4-plot original '+esc(config.title)+'"><div class="dash-note">Figure originale de référence, affichée sans reconstruction. Les courbes ci-dessous sont conservées comme diagnostic indépendant lorsqu’elles sont disponibles.</div>'
+  : buildResidual4plot(d,meta[key],key);
+ const replay=d.rejeu||{},count=Math.max(
+  (replay.vrai||[]).length||0,
+  (replay.publie||[]).length||0,
+  (replay.t_h||[]).length||0
+ );
+ return '<div class="panel"><div class="title"><h2>Diagnostic 4-plot · '+esc(config.title)+'</h2><small>'+esc(config.caption)+'</small></div>'+
+  '<div class="dash-note">Les quatre vues suivent le même principe que le diagnostic RON-X : résidu dans le temps, autocorrélation au retard 1, histogramme et probabilité normale. Le calcul utilise les séries de rejeu disponibles.</div>'+
+  diagnostic+
+  '<div class="dash-note">Source : exemple pédagogique, graine 0'+(count?' · '+fmt(count,0)+' points de rejeu':'')+'. Le rejeu hors ligne ne doit pas être confondu avec le bloc de contrôle final.</div></div>';
 }
 function c4ProcessPanel(d,info){
  const tags=[
@@ -1122,10 +1133,15 @@ function c4ModelsPanel(d){
 }
 function c4DiagnosticPanel(d){
  const q=d.diagnostic||{},summary=[["Autocorrélation lag 1",fmt(q.autocorrelation_lag1,5)],["Dérive moyenne",fmt(q.derive_moyenne,5)],["Asymétrie",fmt(q.asymetrie,4)],["Kurtosis excédentaire",fmt(q.kurtosis_exces,3)]];
- const image=PORTAL.teacher4Plots?.c4?'<img class="teacher-4plot-image" src="'+PORTAL.teacher4Plots.c4+'" alt="4-plot original C4 du professeur, NARX, bloc de contrôle, graine 0">':processDiagram("c4")+'<div class="dash-note">Le PNG original du professeur n’est pas présent. Le schéma du procédé reste visible ; aucun diagnostic statistique fictif n’est affiché.</div>';
- return '<div class="panel"><div class="title"><h2>4-plot original · bloc de contrôle</h2><small>Graine 0 · n = 1 134</small></div>'+image+'<div class="dash-note">Figure issue de l’archive pédagogique. Elle correspond au bloc de contrôle final, et non au rejeu de supervision de 800 échantillons.</div></div>'+
- '<div class="dash-grid"><div class="panel"><h2>Indicateurs des résidus du contrôle</h2><div class="dash-diagnostics">'+summary.map(x=>'<div class="dash-diag"><label>'+x[0]+'</label><b>'+x[1]+'</b></div>').join('')+'</div><div class="dash-note warning">Autocorrélation retard 1 = 0,79328 et kurtosis excédentaire = 61,337 : les résidus ne sont pas assimilables à un bruit blanc normal.</div></div>'+
- '<div class="panel"><h2>Diagnostic secondaire · rejeu supervision</h2><p>Fenêtre distincte : 800 points, 0–80 h.</p>'+buildResidual4plot(d,meta.c4,"c4")+'</div></div>';
+ const src=PORTAL.teacher4Plots?.c4;
+ const diagnostic=src
+  ? '<img class="teacher-4plot-image" src="'+src+'" alt="4-plot original C4 du professeur, NARX, bloc de contrôle, graine 0"><div class="dash-note">Figure originale du bloc de contrôle final (1 134 échantillons), conservée sans recompression.</div>'
+  : buildResidual4plot(d,meta.c4,"c4");
+ return '<div class="panel"><div class="title"><h2>Diagnostic 4-plot · débutanisation C4</h2><small>'+ (src?'Figure originale · graine 0':'Rejeu hors ligne · graine 0') +'</small></div>'+
+  '<div class="dash-note">Même structure de diagnostic que RON-X : séquence des résidus, autocorrélation retard 1, distribution des résidus et diagramme de probabilité normale.</div>'+
+  diagnostic+
+  '<div class="dash-note">Attention à la provenance : le bloc de contrôle final (1 134 points) et le rejeu de supervision (800 points) sont deux ensembles distincts.</div></div>'+
+ '<div class="panel"><h2>Indicateurs des résidus de référence</h2><div class="dash-diagnostics">'+summary.map(x=>'<div class="dash-diag"><label>'+x[0]+'</label><b>'+x[1]+'</b></div>').join('')+'</div><div class="dash-note warning">Ces indicateurs résument la référence C4 du simulateur. Ils ne doivent pas être attribués au rejeu de supervision si les fenêtres diffèrent.</div></div>';
 }
 function c4SupervisionPanel(d){
  const s=d.supervision||{},cal=s.calibration||{},det=d.extra?.detecteurs||{};
