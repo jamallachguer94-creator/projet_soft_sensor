@@ -2,7 +2,7 @@ name: RON-X tests
 
 on:
   push:
-    branches: [ron-x-dev]
+    branches: [ron-x-dev, refinery-intelligence-dev]
   pull_request:
     branches: [main, ron-x-dev]
 

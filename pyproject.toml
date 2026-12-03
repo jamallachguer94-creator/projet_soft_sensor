@@ -26,4 +26,4 @@ addopts = "-q"
 line-length = 100
 
 [tool.setuptools.package-data]
-ronx = ["templates/*.html"]
+ronx = ["templates/*.html", "templates/*.js", "templates/*.css"]

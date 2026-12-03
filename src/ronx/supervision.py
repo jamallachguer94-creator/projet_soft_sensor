@@ -19,13 +19,33 @@ def _robust_location_scale(residuals) -> tuple[float, float]:
     return center, scale
 
 
+CUSUM_H_FLOOR = 20.0
+CUSUM_H_MARGIN = 1.5
+
+
+def calibrate_cusum_h(calibration_residual, cusum_k: float = 1.0) -> float:
+    """Alarm threshold learned on healthy calibration residuals (analyser - soft sensor).
+
+    The largest CUSUM value reached on the healthy block, with a safety margin, never
+    below the historical threshold. The control replay plays no part in this value.
+    """
+    values = np.asarray(calibration_residual, dtype=float).reshape(-1)
+    center, scale = _robust_location_scale(values)
+    positive = negative = largest = 0.0
+    for z_score in (values[np.isfinite(values)] - center) / scale:
+        positive = max(0.0, positive + z_score - cusum_k)
+        negative = min(0.0, negative + z_score + cusum_k)
+        largest = max(largest, positive, -negative)
+    return float(max(CUSUM_H_FLOOR, CUSUM_H_MARGIN * largest))
+
+
 def supervise_analyzer(
     analyzer,
     soft_prediction,
     calibration_residual,
     *,
     cusum_k: float = 1.0,
-    cusum_h: float = 20.0,
+    cusum_h: float | None = None,
     freeze_window: int = 8,
     freeze_soft_span: float = 0.02,
 ) -> dict:
@@ -37,6 +57,8 @@ def supervise_analyzer(
     if len(measured) < 1:
         raise ValueError("La séquence de supervision est vide")
     center, scale = _robust_location_scale(calibration_residual)
+    if cusum_h is None:
+        cusum_h = calibrate_cusum_h(calibration_residual, cusum_k)
 
     flags = np.zeros(len(measured), dtype=bool)
     reasons = ["NOMINAL"] * len(measured)
@@ -170,6 +192,7 @@ def simulate_fault_scenarios(
         "fault_start": int(fault_start),
         "sampling_period_minutes": float(sampling_period_minutes),
         "nominal_false_alarms": int(len(nominal["events"])),
+        "cusum_h": calibrate_cusum_h(calibration_residual),
         "calibration_scale": float(scale),
         "injected_bias": float(bias_size),
         "injected_drift": float(drift_size),

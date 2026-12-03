@@ -9,7 +9,8 @@ from vendor.simulateurs import PROCEDES
 from .config import (ACCEPTANCE, CONFORMAL_ALPHA, CSO_MIN_VALIDATION_GAIN,
                      HIDDEN_NEURONS, MIN_ZONE_CALIBRATION, REGIME_TRANSITION_BAND,
                      TRAIN_FRACTION, VALIDATION_FRACTION, VALIDATION_BLOCK_SIZE)
-from .metrics import conformal_quantile, operating_zone, regression_metrics, residual_diagnostics
+from .metrics import (conformal_quantile, interval_metrics, operating_zone,
+                     regression_metrics, residual_diagnostics)
 from .models import EarlyStopMLP, fit_reference_models, model_parameter_count
 from .observer import CatalystStateObserver
 from .guardian import evaluate_guardian
@@ -261,6 +262,24 @@ def _write_report(path, result):
         f"- Couverture contre la mesure nettoyée y_mesure : **{cov_analyzer:.1%}**.",
         f"- Quantile global : **{cal['global_quantile']:.4f}**.",
         "",
+        "### Comparaison descriptive des intervalles sur le même contrôle",
+        "",
+        "| Méthode | Couverture y_vrai | Couverture y_mesure | Largeur moyenne | y_vrai sous / au-dessus | y_mesure sous / au-dessus |",
+        "|---|---:|---:|---:|---:|---:|",
+        *[
+            "| {} | {:.1%} | {:.1%} | {:.4f} | {} / {} | {} / {} |".format(
+                label, values["truth"]["coverage"], values["analyzer"]["coverage"],
+                values["mean_width"], values["truth"]["below_lower"],
+                values["truth"]["above_upper"], values["analyzer"]["below_lower"],
+                values["analyzer"]["above_upper"])
+            for label, values in (
+                ("Par régime", result["interval_diagnostics"]["regime_conditioned"]),
+                ("Quantile global", result["interval_diagnostics"]["global"]),
+            )
+        ],
+        "",
+        result["interval_diagnostics"]["note"],
+        "",
         "Les quantiles sont calibrés sur les résidus de la sortie nettoyée de l'analyseur y_mesure. La couverture contre y_vrai est un diagnostic rendu possible par le simulateur ; y_vrai n'est pas une entrée disponible en exploitation réelle.",
         "",
         "| Régime | n calibration | Quantile | n contrôle | Couverture y_mesure | Couverture y_vrai |",
@@ -337,7 +356,7 @@ def _write_report(path, result):
         "",
         "### Critères complémentaires de démonstration",
         "",
-        "Ces critères reprennent la logique visible dans le fichier de démonstration du professeur. La tolérance ±50 % des échelons est un seuil explicite ajouté à RON-X.",
+        "Ces critères suivent la logique du cours. La tolérance ±50 % des échelons est un seuil explicite ajouté à RON-X.",
         "",
         "| Critère | Valeur | Seuil | Résultat |",
         "|---|---:|---:|---|",
@@ -356,16 +375,69 @@ def _write_report(path, result):
         "",
         "Commande :",
         "",
-        f"    python scripts/run_ronx.py --seed {result['seed']} --output results/ronx",
+        f"    python scripts/run_ronx.py --seed {result['seed']} --output results/ronx" + (" --with-model-zoo" if result.get("model_zoo_benchmark") else ""),
         "",
         "Les résultats détaillés sont fournis dans resultats_ronx.json ; la séquence exportée et le tableau de bord sont générés dans le même dossier.",
         ""
     ]
+    zoo_result = result.get("model_zoo_benchmark")
+    if zoo_result:
+        zoo_models = zoo_result["comparison"]["models"]
+        zoo_block = [
+            "",
+            "## Comparaison complémentaire — Model Zoo partagé",
+            "",
+            "Cette comparaison est un benchmark secondaire à hyperparamètres fixés. "
+            "Elle n'intervient pas dans la sélection RON-X ni dans la sélection du CSO.",
+            "",
+            f"- Échantillons train : **{zoo_result['training_rows']}**.",
+            f"- Échantillons contrôle communs : **{zoo_result['comparison']['n_common']} / {zoo_result['evaluation_rows']}**.",
+            "- Cible d'apprentissage : RON mesuré par l'analyseur; cible de contrôle : RON vrai du simulateur.",
+            "",
+            "| Modèle | RMSE | MAE | R² | R | Biais prédiction − vérité | n commun |",
+            "|---|---:|---:|---:|---:|---:|---:|",
+        ]
+        for name, values in sorted(zoo_models.items(), key=lambda item: item[1]["RMSE"]):
+            r2_text = "n/d" if values["R2"] is None else f"{values['R2']:.4f}"
+            r_text = "n/d" if values["R"] is None else f"{values['R']:.4f}"
+            zoo_block.append(
+                "| {} | {:.4f} | {:.4f} | {} | {} | {:+.4f} | {} |".format(
+                    name, values["RMSE"], values["MAE"], r2_text, r_text,
+                    values["bias_prediction_minus_truth"], values["n"]
+                )
+            )
+        zoo_block.extend([
+            "",
+            "### Temps d'exécution",
+            "",
+            "| Modèle | Entraînement (s) | Inférence (s) |",
+            "|---|---:|---:|",
+        ])
+        for name, timing in zoo_result["runtime"].items():
+            zoo_block.append(
+                f"| {name} | {timing['fit_seconds']:.4f} | {timing['predict_seconds']:.4f} |"
+            )
+        if zoo_result["failed_models"]:
+            zoo_block.extend(["", "Modèles non évalués :"])
+            zoo_block.extend(
+                f"- {name} : {error}" for name, error in zoo_result["failed_models"].items()
+            )
+        zoo_block.extend([
+            "",
+            zoo_result["protocol_note"],
+            zoo_result["architecture_note"],
+            zoo_result["preprocessing_note"],
+            "",
+        ])
+        insertion = lines.index("## 4. Critères d'acceptation du cas RON")
+        lines[insertion:insertion] = zoo_block
+
     path.write_text("\n".join(lines), encoding="utf-8")
 
 
 def run_experiment(seed: int, output_dir: str | Path | None = None,
-                   make_dashboard: bool = True) -> dict:
+                   make_dashboard: bool = True,
+                   include_model_zoo: bool = False) -> dict:
     """Run the full experiment. Simulator truth is opened only after selection/calibration."""
     seed = int(seed)
     data = PROCEDES["ron"].generer(graine=seed)
@@ -469,8 +541,86 @@ def run_experiment(seed: int, output_dir: str | Path | None = None,
     coverage = float(np.mean((truth >= lower) & (truth <= upper)))
     ref_pred = best_ref.predict(regressors.loc[idx_control].to_numpy(float))
     ref_metrics = regression_metrics(truth, ref_pred)
+
+    # Optional, frozen-protocol benchmark: train on the existing RON-X train block
+    # and compare every candidate on the exact same final control sample IDs.
+    # It is reporting-only and never participates in CSO/model selection.
+    model_zoo_benchmark = None
+    if include_model_zoo:
+        from refinery_intelligence.benchmark import compare_regression_predictions
+        from refinery_intelligence.model_zoo import (
+            benchmark_model_zoo,
+            create_default_model_zoo,
+        )
+
+        zoo_run = benchmark_model_zoo(
+            zoo=create_default_model_zoo(seed=seed),
+            x_train=x_train,
+            y_train=y_train,
+            x_eval=regressors.loc[idx_control].to_numpy(float),
+            y_eval=truth,
+            sample_ids=idx_control,
+            unit="RON",
+        )
+        combined_predictions = dict(zoo_run.predictions)
+        combined_predictions["Meilleure référence RON-X"] = ref_pred
+        combined_predictions["RON-X sélectionné (avec CSO si retenu)"] = pred
+        combined_comparison = compare_regression_predictions(
+            y_true=truth,
+            predictions=combined_predictions,
+            sample_ids=idx_control,
+            unit="RON",
+        )
+        model_zoo_benchmark = {
+            "comparison": combined_comparison,
+            "runtime": zoo_run.runtime,
+            "failed_models": zoo_run.failed_models,
+            "model_descriptions": zoo_run.model_descriptions,
+            "training_rows": int(len(x_train)),
+            "evaluation_rows": int(len(truth)),
+            "feature_names": list(regressors.columns),
+            "training_target": "RON mesuré par l'analyseur (bloc apprentissage)",
+            "evaluation_target": "RON vrai du simulateur (bloc contrôle final)",
+            "protocol_note": (
+                "Les modèles génériques sont entraînés uniquement sur le bloc "
+                "apprentissage existant et comparés sur les mêmes identifiants "
+                "du bloc contrôle que RON-X. Les hyperparamètres sont fixés "
+                "avant cette évaluation. Le résultat ne modifie jamais la "
+                "sélection RON-X/CSO."
+            ),
+            "architecture_note": (
+                "Les candidats génériques utilisent les retards des variables "
+                "procédé. RON-X conserve son architecture sélectionnée et peut "
+                "aussi utiliser l'état latent du CSO."
+            ),
+            "preprocessing_note": (
+                "Pour comparer sur le même jeu RON-X, cette expérience réutilise "
+                "la préparation historique actuelle; le filtre Hampel centré "
+                "reste un traitement hors ligne et non un pipeline temps réel."
+            ),
+        }
     analyzer_control = y_clean.loc[idx_control, "RON"].to_numpy(float)
     coverage_analyzer = float(np.mean((analyzer_control >= lower) & (analyzer_control <= upper)))
+    global_half_width = np.full_like(pred, cal_info["global_quantile"], dtype=float)
+    global_lower, global_upper = pred - global_half_width, pred + global_half_width
+    interval_diagnostics = {
+        "nominal_coverage": float(1.0 - cal_info["alpha"]),
+        "regime_conditioned": {
+            "mean_width": float(np.mean(upper - lower)),
+            "truth": interval_metrics(truth, lower, upper),
+            "analyzer": interval_metrics(analyzer_control, lower, upper),
+        },
+        "global": {
+            "mean_width": float(np.mean(global_upper - global_lower)),
+            "truth": interval_metrics(truth, global_lower, global_upper),
+            "analyzer": interval_metrics(analyzer_control, global_lower, global_upper),
+        },
+        "note": (
+            "Les deux méthodes utilisent le même bloc de calibration validation et sont "
+            "évaluées sur le même bloc contrôle. La comparaison globale est un diagnostic "
+            "secondaire : le contrôle n'est pas utilisé pour choisir la méthode."
+        ),
+    }
     model_comparison = {}
     reference_control_x = regressors.loc[idx_control].to_numpy(float)
     for model_name, candidate in refs.items():
@@ -548,8 +698,10 @@ def run_experiment(seed: int, output_dir: str | Path | None = None,
         "selected_model": selected_name, "interval_calibration": cal_info,
         "interval_control_coverage": coverage, "interval_control_coverage_by_zone": coverage_by_zone,
         "interval_control_coverage_analyzer": coverage_analyzer,
+        "interval_diagnostics": interval_diagnostics,
         "interval_control_coverage_analyzer_by_zone": coverage_by_zone_analyzer,
         "model_comparison": model_comparison, "data_quality": data_quality,
+        "model_zoo_benchmark": model_zoo_benchmark,
         "guardian": guardian_result["summary"], "guardian_alerts": guardian_result["events"],
         "residual_diagnostics": residual_info, "step_tests": step_tests,
         "fault_campaign": fault_campaign, "demo_criteria": demo_criteria,
@@ -565,6 +717,11 @@ def run_experiment(seed: int, output_dir: str | Path | None = None,
     if output_dir is not None:
         out = Path(output_dir); out.mkdir(parents=True, exist_ok=True)
         (out / "resultats_ronx.json").write_text(json.dumps(result, ensure_ascii=False, indent=2, allow_nan=False), encoding="utf-8")
+        if model_zoo_benchmark is not None:
+            (out / "model_zoo_benchmark_ronx.json").write_text(
+                json.dumps(model_zoo_benchmark, ensure_ascii=False, indent=2, allow_nan=False),
+                encoding="utf-8",
+            )
         items = []
         raw_control = x_clean.loc[idx_control]
         analyzer_series = y_clean.loc[idx_control, "RON"]
@@ -580,6 +737,9 @@ def run_experiment(seed: int, output_dir: str | Path | None = None,
                 "rx3": number_or_none(row["RX3"]), "rx4": number_or_none(row["RX4"]),
                 "debit": number_or_none(row["debit"]), "pressure": number_or_none(row["P_debut"]),
                 "ron_analyzer": number_or_none(analyzer_series.loc[ix]),
+                # Ground truth is exported only for offline replay/diagnostics after
+                # model selection and final scoring; it is never a model input.
+                "ron_truth": float(truth[i]),
                 "ron_estimate": float(pred[i]), "lower": float(lower[i]), "upper": float(upper[i]),
                 "regime": str(zones[i]), "confidence": confidence[i], "uncertainty_reason": reasons[i],
                 "cat_age_log": number_or_none(state["cat_age_log"]),

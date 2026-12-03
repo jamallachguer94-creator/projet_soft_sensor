@@ -72,3 +72,25 @@ def operating_zone(debit, center: float, transition_band: float = 7.0) -> np.nda
         "transition",
         np.where(values >= center, "high", "low"),
     )
+
+def interval_metrics(y, lower, upper) -> dict[str, float | int]:
+    """Summarize empirical interval coverage and the direction of misses."""
+    truth = np.asarray(y, dtype=float).reshape(-1)
+    low = np.asarray(lower, dtype=float).reshape(-1)
+    high = np.asarray(upper, dtype=float).reshape(-1)
+    if truth.shape != low.shape or truth.shape != high.shape:
+        raise ValueError("y, lower et upper doivent avoir la même forme.")
+    valid = np.isfinite(truth) & np.isfinite(low) & np.isfinite(high)
+    if not valid.any():
+        raise ValueError("Aucune observation finie pour évaluer les intervalles.")
+    if np.any(low[valid] > high[valid]):
+        raise ValueError("La borne inférieure ne peut pas dépasser la borne supérieure.")
+    values, lo, hi = truth[valid], low[valid], high[valid]
+    below = values < lo
+    above = values > hi
+    return {
+        "n": int(len(values)),
+        "coverage": float(np.mean(~(below | above))),
+        "below_lower": int(below.sum()),
+        "above_upper": int(above.sum()),
+    }
