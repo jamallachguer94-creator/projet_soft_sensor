@@ -1679,7 +1679,7 @@ document.addEventListener("click",event=>{
  const campaignSummary=(campaign?.synthese||[]).find(item=>item.nom===campaignKey);
  const campaignDetail=campaign?.detail?.[campaignKey];
  if(kind==="campaign-json"&&campaignDetail){
-  const data={graines:campaign.graines,synthese:campaignSummary,detail:{[campaignKey]:campaignDetail}};
+  const data={graines:campaign.graines,synthese:campaignSummary?[campaignSummary]:[],detail:{[campaignKey]:campaignDetail}};
   const blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json;charset=utf-8"});
   const url=URL.createObjectURL(blob),a=document.createElement("a");
   a.href=url;a.download=key+"_campaign_seeds_100_119.json";a.click();URL.revokeObjectURL(url);
