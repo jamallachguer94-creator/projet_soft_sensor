@@ -1,8 +1,10 @@
+import json
+
 from ronx.experiment import run_experiment
 
 
-def test_end_to_end_returns_metrics_and_keeps_split_sizes():
-    r = run_experiment(12345, output_dir=None, make_dashboard=False)
+def test_end_to_end_returns_metrics_and_keeps_split_sizes(tmp_path):
+    r = run_experiment(12345, output_dir=tmp_path, make_dashboard=False)
     s = r["split"]
     assert s["train"] + s["validation"] + s["control"] > 0
     assert (
@@ -34,3 +36,10 @@ def test_end_to_end_returns_metrics_and_keeps_split_sizes():
     assert len(r["step_tests"]["tests"]) == 2
     assert len(r["fault_campaign"]["scenarios"]) == 4
     assert len(r["demo_criteria"]) == 5
+
+    # Ground truth is exported for offline visualization only, after selection/scoring.
+    sequence = json.loads((tmp_path / "sequence_ronx.json").read_text(encoding="utf-8"))
+    assert len(sequence["items"]) == s["control"]
+    assert all("ron_truth" in row for row in sequence["items"])
+    assert all("ron_estimate" in row for row in sequence["items"])
+    assert "ron_truth" not in r["data_quality"]

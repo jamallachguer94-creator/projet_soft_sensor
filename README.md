@@ -74,3 +74,8 @@ Puis ouvrir `results/refinery_intelligence/index.html`. Les trois nouveaux espac
 
 
 **Attention SRU (archive de référence, graine 0)** : 686 fausses alarmes nominales sont constatées, alors que le critère exige 0. Ce point reste affiché comme non conforme et doit être amélioré avant de considérer le module validé.
+
+
+## Dossier original `resultats/` du professeur
+
+Le dossier pédagogique `resultats/` est fourni dans l'archive téléchargeable `resultats_professeur_et_4plots.zip`. Décompresse cette archive à la racine du dépôt avant de reconstruire le portail. Elle contient `graine_0/metriques.json`, le rapport, les quatre PNG originaux 4-plot, les figures de suivi/corrélation/supervision et la campagne complète `campagne/campagne.json` (graines 100–119). Les PNG ne sont ni convertis en WebP ni recompressés. Le code privilégie le dossier original et prévoit des chemins de repli dans `src/ronx/data/`.

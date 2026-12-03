@@ -580,6 +580,9 @@ def run_experiment(seed: int, output_dir: str | Path | None = None,
                 "rx3": number_or_none(row["RX3"]), "rx4": number_or_none(row["RX4"]),
                 "debit": number_or_none(row["debit"]), "pressure": number_or_none(row["P_debut"]),
                 "ron_analyzer": number_or_none(analyzer_series.loc[ix]),
+                # Ground truth is exported only for offline replay/diagnostics after
+                # model selection and final scoring; it is never a model input.
+                "ron_truth": float(truth[i]),
                 "ron_estimate": float(pred[i]), "lower": float(lower[i]), "upper": float(upper[i]),
                 "regime": str(zones[i]), "confidence": confidence[i], "uncertainty_reason": reasons[i],
                 "cat_age_log": number_or_none(state["cat_age_log"]),

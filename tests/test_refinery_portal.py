@@ -109,10 +109,19 @@ def test_portal_embeds_four_unit_reference_dashboards_and_ron(tmp_path: Path, mo
     assert "Source publiée" in html
     assert "FO1–FO6" in html
     assert "FG1–FG12" in html
+    assert "viewBox=\"0 0 820 310\"" in html
+    assert "Schéma du procédé · combustibles vers cheminée" in html
+    assert "Les neuf tags C4 du simulateur" in html
+    assert "Retour de correction vers AIR_MEA_2" in html
+    assert "AIR_MEA_2(k) = clip₀₋₁₂[AIR_MEA_2(k−1) + 0,05 × signal_trim(k−7)]" in html
+    assert 'const campaignKey=key==="sulfur"?"sru":key' in html
+    assert "Famille 1 · Fuel oil (6 tags)" in html
+    assert "Famille 2 · Fuel gas (12 tags)" in html
     assert "AIR_MEA_2" in html
     assert "686" in html
 
     assert "drawUnitSample(key,index)" in html
+    assert "const step=2" in html
     assert "unitPageSection(key," in html
     assert "quality:{eyebrow:" in html
     assert "exports:{eyebrow:" in html
@@ -150,7 +159,7 @@ def test_builder_embeds_original_pngs_and_full_teacher_campaign(tmp_path: Path, 
         "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/p9sAAAAASUVORK5CYII="
     )
     image_paths = {}
-    for unit in ("nox", "sulfur", "c4"):
+    for unit in ("nox", "ron", "sulfur", "c4"):
         image_path = assets / f"teacher_4plot_{unit}.png"
         image_path.write_bytes(one_pixel_png)
         image_paths[unit] = image_path
@@ -183,7 +192,7 @@ def test_builder_embeds_original_pngs_and_full_teacher_campaign(tmp_path: Path, 
     html = destination.read_text(encoding="utf-8")
     encoded = base64.b64encode(one_pixel_png).decode("ascii")
 
-    for unit in ("nox", "sulfur", "c4"):
+    for unit in ("nox", "ron", "sulfur", "c4"):
         assert f'"{unit}":"data:image/png;base64,{encoded}"' in html
 
     assert '"teacherCampaign":{"graines":[100,101]' in html

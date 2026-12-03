@@ -9,13 +9,27 @@ from pathlib import Path
 from urllib.parse import quote
 
 _TEMPLATE = Path(__file__).with_name("templates") / "refinery_portal.html"
-_EXAMPLE_DATA = Path(__file__).with_name("data") / "refinery_examples_seed0.json.gz"
-_C4_CAMPAIGN = Path(__file__).with_name("data") / "c4_campaign_100_119.json"
-_TEACHER_CAMPAIGN = Path(__file__).with_name("data") / "teacher_campaign_100_119.json"
+_REPO_ROOT = Path(__file__).resolve().parents[2]
+_RESULTS_ROOT = _REPO_ROOT / "resultats"
+_DATA_ROOT = Path(__file__).with_name("data")
+_EXAMPLE_DATA = _DATA_ROOT / "refinery_examples_seed0.json.gz"
+_C4_CAMPAIGN = _DATA_ROOT / "c4_campaign_100_119.json"
+
+
+def _teacher_asset(result_path: str, fallback_name: str) -> Path:
+    """Prefer the teacher's original resultats folder, then bundled reference assets."""
+    original = _RESULTS_ROOT / result_path
+    return original if original.is_file() else _DATA_ROOT / fallback_name
+
+
+_TEACHER_CAMPAIGN = _teacher_asset(
+    "campagne/campagne.json", "teacher_campaign_100_119.json"
+)
 _TEACHER_4PLOTS = {
-    "nox": Path(__file__).with_name("data") / "teacher_4plots" / "teacher_4plot_nox.png",
-    "c4": Path(__file__).with_name("data") / "teacher_4plots" / "teacher_4plot_c4.png",
-    "sulfur": Path(__file__).with_name("data") / "teacher_4plots" / "teacher_4plot_sulfur.png",
+    "nox": _teacher_asset("graine_0/figures/nox_4plot.png", "teacher_4plot_nox.png"),
+    "ron": _teacher_asset("graine_0/figures/ron_4plot.png", "teacher_4plot_ron.png"),
+    "sulfur": _teacher_asset("graine_0/figures/sru_4plot.png", "teacher_4plot_sulfur.png"),
+    "c4": _teacher_asset("graine_0/figures/c4_4plot.png", "teacher_4plot_c4.png"),
 }
 
 

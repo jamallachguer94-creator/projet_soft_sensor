@@ -81,3 +81,17 @@ Les pages NOx, SRU et C4 utilisent le même rejeu interactif : bouton Rejouer/Pa
 La campagne complète de 20 graines est exportée pour les trois unités. La vue distingue le nombre de graines ayant une fausse alarme du nombre total d’alarmes nominales.
 
 Les figures de référence attendues sont les PNG originaux du professeur dans `src/ronx/data/teacher_4plots/`. Aucun WebP n’est accepté comme remplacement. La campagne complète est `src/ronx/data/teacher_campaign_100_119.json`.
+
+
+## Rejeu multi-unités et images pédagogiques originales
+
+Le rejeu des quatre unités reprend la lecture de la démonstration du professeur : courbes progressives au rythme de deux échantillons par pas de 40 ms, position temporelle partagée, curseur vertical, bande d'état et info-bulle. Pour RON-X, la vérité simulée est enregistrée uniquement dans le fichier d'export de séquence après la sélection et l'évaluation du modèle ; elle n'est pas une variable d'apprentissage ni une entrée de prédiction.
+
+Les 4-plot de référence du professeur sont quatre PNG distincts : NOx, RON, SRU et C4. Le 4-plot RON de l'enseignant est présenté à part du 4-plot calculé par RON-X. Aucune conversion WebP ni recompression n'est appliquée.
+
+Le dossier source `resultats/` de l'enseignant contient le rapport et les métriques de la graine 0, les figures de chaque unité ainsi que la campagne des graines 100–119. Une copie de la campagne est embarquée dans `src/ronx/data/teacher_campaign_100_119.json` pour alimenter les pages multi-graines NOx, SRU et C4.
+
+
+### Emplacement canonique des résultats de référence
+
+Le dossier original de l'enseignant est fourni dans l'archive `resultats_professeur_et_4plots.zip`, à décompresser à la racine du dépôt. Le portail charge en priorité les quatre PNG depuis `resultats/graine_0/figures/` et la campagne depuis `resultats/campagne/campagne.json`. Des fichiers de repli sont prévus sous `src/ronx/data/` pour permettre un lancement lorsque l'archive n'a pas été extraite. Les figures PNG d'origine ne sont pas recompressées ni transformées en WebP.

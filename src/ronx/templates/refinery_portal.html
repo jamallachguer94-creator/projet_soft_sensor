@@ -489,13 +489,84 @@ function residualQQSvg(v,unit){
 }
 
 function processDiagram(key){
- const commonStart='<svg class="dash-chart" viewBox="0 0 620 230" role="img" aria-label="Schéma conceptuel du procédé"><path class="gridline" d="M20 190H600"/>';
- let body="";
- if(key==="nox")body='<rect x="38" y="108" width="90" height="68" rx="3" fill="var(--panel2)" stroke="var(--muted)"/><path d="M82 108V42H106V25M106 25q-12 -12 0 -22" stroke="var(--orange)" fill="none" stroke-width="3"/><rect x="230" y="70" width="105" height="106" rx="3" fill="var(--panel2)" stroke="var(--muted)"/><path d="M254 70V24H311V70M282 24V8" stroke="var(--muted)" fill="none" stroke-width="2"/><rect x="430" y="115" width="95" height="61" rx="3" fill="var(--panel2)" stroke="var(--muted)"/><path d="M128 142H230M335 142H430M525 142H590" stroke="var(--blue)" fill="none" stroke-width="3"/><circle cx="382" cy="142" r="7" fill="var(--soft)" stroke="var(--blue)" stroke-width="2"/><path d="M382 135V90H430" stroke="var(--blue)" fill="none"/><g fill="var(--text)" font-size="11" font-family="IBM Plex Mono"><text x="83" y="148" text-anchor="middle">FUEL</text><text x="282" y="125" text-anchor="middle">FURNACE</text><text x="477" y="148" text-anchor="middle">STACK</text><text x="433" y="84">NOx</text></g>';
- else if(key==="sulfur")body='<rect x="35" y="85" width="100" height="82" rx="4" fill="var(--panel2)" stroke="var(--muted)"/><rect x="205" y="61" width="110" height="106" rx="4" fill="var(--panel2)" stroke="var(--muted)"/><rect x="390" y="40" width="95" height="65" rx="4" fill="var(--panel2)" stroke="var(--muted)"/><rect x="390" y="132" width="95" height="65" rx="4" fill="var(--panel2)" stroke="var(--muted)"/><path d="M135 126H205M315 95H390M315 145H390M485 72H584M485 163H584" stroke="var(--blue)" fill="none" stroke-width="3"/><path d="M350 95V45H390M350 145V185H390" stroke="var(--orange)" fill="none" stroke-width="2.5"/><g fill="var(--text)" font-size="11" font-family="IBM Plex Mono"><text x="85" y="124" text-anchor="middle">FEED</text><text x="260" y="119" text-anchor="middle">CLAUS</text><text x="437" y="78" text-anchor="middle">H₂S</text><text x="437" y="170" text-anchor="middle">SO₂</text><text x="584" y="61" text-anchor="end">ANALYZER</text></g>';
- else if(key==="c4")body='<rect x="18" y="99" width="94" height="64" rx="4" fill="var(--panel2)" stroke="var(--muted)"/><path d="M112 131H198" stroke="var(--blue)" stroke-width="3" fill="none"/><rect x="198" y="22" width="112" height="177" rx="23" fill="var(--panel2)" stroke="var(--muted)" stroke-width="2"/><path d="M207 58H301M207 86H301M207 114H301M207 142H301M207 170H301" stroke="var(--muted)" stroke-width="1.3"/><path d="M254 22V7H382V37" stroke="var(--orange)" stroke-width="2.5" fill="none"/><rect x="350" y="37" width="75" height="40" rx="4" fill="var(--panel2)" stroke="var(--muted)"/><path d="M425 57H458V99H310" stroke="var(--blue)" stroke-width="2.5" fill="none"/><rect x="350" y="146" width="80" height="42" rx="4" fill="var(--panel2)" stroke="var(--muted)"/><path d="M310 170H350M390 188V214H254V199" stroke="var(--orange)" stroke-width="2.5" fill="none"/><rect x="486" y="103" width="108" height="58" rx="4" fill="var(--panel2)" stroke="var(--muted)"/><path d="M310 114H486" stroke="var(--blue)" stroke-width="3" fill="none"/><g fill="var(--text)" font-size="10" font-family="IBM Plex Mono"><text x="65" y="125" text-anchor="middle">FEED</text><text x="65" y="140" text-anchor="middle">u8</text><text x="254" y="108" text-anchor="middle">COLUMN</text><text x="387" y="62" text-anchor="middle">CONDENSER</text><text x="390" y="172" text-anchor="middle">REBOILER</text><text x="540" y="128" text-anchor="middle">C4 BOTTOM</text><text x="540" y="144" text-anchor="middle">ANALYZER</text><text x="320" y="12" fill="var(--orange)">TOP VAPOR</text></g>';
- else body='<rect x="70" y="80" width="95" height="92" rx="4" fill="var(--panel2)" stroke="var(--muted)"/><rect x="250" y="30" width="105" height="164" rx="26" fill="var(--panel2)" stroke="var(--muted)"/><path d="M258 70H347M258 98H347M258 126H347M258 154H347" stroke="var(--muted)" fill="none"/><rect x="455" y="37" width="90" height="42" rx="3" fill="var(--panel2)" stroke="var(--muted)"/><rect x="455" y="147" width="90" height="42" rx="3" fill="var(--panel2)" stroke="var(--muted)"/><path d="M165 125H250M302 30V12H500V37M302 194V214H500V189" stroke="var(--blue)" fill="none" stroke-width="3"/><path d="M545 58H595M545 169H595" stroke="var(--orange)" fill="none" stroke-width="2.5"/><g fill="var(--text)" font-size="11" font-family="IBM Plex Mono"><text x="118" y="130" text-anchor="middle">FEED</text><text x="302" y="117" text-anchor="middle">COLUMN</text><text x="500" y="62" text-anchor="middle">TOP</text><text x="500" y="173" text-anchor="middle">BOTTOM</text></g>';
- return commonStart+body+'<text x="20" y="219" fill="var(--muted)" font-size="9">SCHEMA CONCEPTUEL · PAS UN P&amp;ID D’INGÉNIERIE</text></svg>';
+ const arrow='url(#flow-arrow-'+key+')';
+ const loop='url(#loop-arrow-'+key+')';
+ const defs='<defs><marker id="flow-arrow-'+key+'" markerWidth="9" markerHeight="7" refX="8" refY="3.5" orient="auto"><path d="M0 0L9 3.5L0 7Z" fill="var(--blue)"/></marker><marker id="loop-arrow-'+key+'" markerWidth="9" markerHeight="7" refX="8" refY="3.5" orient="auto"><path d="M0 0L9 3.5L0 7Z" fill="var(--orange)"/></marker></defs>';
+ const label=(x,y,value,anchor="middle",size=11,color="var(--text)")=>'<text x="'+x+'" y="'+y+'" text-anchor="'+anchor+'" font-size="'+size+'" fill="'+color+'" font-family="IBM Plex Mono,monospace">'+esc(value)+'</text>';
+ let title="",body="";
+ if(key==="nox"){
+  title="NOx · combustibles, four et cheminée";
+  body=
+   '<rect x="20" y="42" width="150" height="68" rx="5" fill="var(--panel2)" stroke="var(--line)"/>'+
+   '<rect x="20" y="188" width="150" height="68" rx="5" fill="var(--panel2)" stroke="var(--line)"/>'+
+   '<rect x="238" y="106" width="120" height="90" rx="5" fill="var(--panel2)" stroke="var(--muted)" stroke-width="1.5"/>'+
+   '<rect x="432" y="92" width="135" height="120" rx="5" fill="var(--panel2)" stroke="var(--muted)" stroke-width="1.5"/>'+
+   '<path d="M478 92V33H522V92" fill="none" stroke="var(--muted)" stroke-width="3"/>'+
+   '<rect x="680" y="118" width="120" height="76" rx="5" fill="var(--panel2)" stroke="var(--orange)" stroke-width="1.6"/>'+
+   '<path d="M170 76H205V139H238M170 222H205V165H238M358 151H432M567 151H680" fill="none" stroke="var(--blue)" stroke-width="2.8" marker-end="'+arrow+'"/>'+
+   '<path d="M299 106V65H378" fill="none" stroke="var(--orange)" stroke-width="2.2" stroke-dasharray="5 4" marker-end="'+loop+'"/>'+
+   label(95,70,"FUEL OIL")+label(95,91,"FO1–FO6","middle",10,"var(--muted)")+
+   label(95,216,"FUEL GAS")+label(95,238,"FG1–FG12","middle",10,"var(--muted)")+
+   label(298,144,"BRÛLEURS")+label(298,166,"Combustion")+
+   label(499,142,"FOUR")+label(499,164,"Gaz chauds","middle",10,"var(--muted)")+
+   label(740,145,"CHEMINÉE")+label(740,167,"Analyseur NOx","middle",10,"var(--muted)")+
+   label(382,54,"Air de combustion","middle",10,"var(--orange)");
+ }else if(key==="sulfur"){
+  title="SRU · alimentation, réaction, sorties et boucle d'air";
+  body=
+   '<rect x="18" y="73" width="160" height="154" rx="5" fill="var(--panel2)" stroke="var(--line)"/>'+
+   '<rect x="246" y="104" width="150" height="92" rx="5" fill="var(--panel2)" stroke="var(--muted)" stroke-width="1.5"/>'+
+   '<rect x="488" y="48" width="142" height="68" rx="5" fill="var(--panel2)" stroke="var(--muted)"/>'+
+   '<rect x="488" y="164" width="142" height="68" rx="5" fill="var(--panel2)" stroke="var(--muted)"/>'+
+   '<rect x="684" y="94" width="116" height="118" rx="5" fill="var(--panel2)" stroke="var(--orange)" stroke-width="1.5"/>'+
+   '<path d="M178 148H246M396 128H488M396 175H488M630 82H684M630 198H684" fill="none" stroke="var(--blue)" stroke-width="2.8" marker-end="'+arrow+'"/>'+
+   '<path d="M742 212V270H318V197" fill="none" stroke="var(--orange)" stroke-width="2.4" stroke-dasharray="6 4" marker-end="'+loop+'"/>'+
+   label(98,106,"GAZ AMINE")+label(98,129,"MEA_GAS","middle",10,"var(--muted)")+
+   label(98,158,"AIR_MEA","middle",10,"var(--muted)")+
+   label(98,182,"AIR_MEA_2","middle",10,"var(--orange)")+
+   label(98,205,"GAZ / AIR SWS","middle",10,"var(--muted)")+
+   label(321,142,"RÉACTION")+label(321,165,"Récupération")+
+   label(559,76,"H₂S")+label(559,99,"Sortie 1","middle",10,"var(--muted)")+
+   label(559,192,"SO₂")+label(559,215,"Sortie 2","middle",10,"var(--muted)")+
+   label(742,135,"MESURES")+label(742,158,"H₂S − 2 × SO₂","middle",10,"var(--muted)")+
+   label(530,266,"Retour de correction vers AIR_MEA_2","middle",10,"var(--orange)");
+ }else if(key==="c4"){
+  title="C4 · alimentation, séparation, reflux, rebouilleur et mesure";
+  body=
+   '<rect x="18" y="126" width="112" height="72" rx="5" fill="var(--panel2)" stroke="var(--line)"/>'+
+   '<rect x="246" y="37" width="150" height="223" rx="23" fill="var(--panel2)" stroke="var(--muted)" stroke-width="1.6"/>'+
+   '<path d="M260 77H382M260 108H382M260 139H382M260 170H382M260 201H382" stroke="var(--line)" stroke-width="1.4"/>'+
+   '<rect x="488" y="30" width="130" height="68" rx="5" fill="var(--panel2)" stroke="var(--muted)"/>'+
+   '<rect x="488" y="208" width="130" height="68" rx="5" fill="var(--panel2)" stroke="var(--muted)"/>'+
+   '<rect x="684" y="126" width="116" height="72" rx="5" fill="var(--panel2)" stroke="var(--orange)" stroke-width="1.5"/>'+
+   '<path d="M130 162H246M321 37V15H432V64H488M618 64H652V105H321V77" fill="none" stroke="var(--blue)" stroke-width="2.8" marker-end="'+arrow+'"/>'+
+   '<path d="M321 260V294H430V243H488" fill="none" stroke="var(--orange)" stroke-width="2.4" marker-end="'+loop+'"/>'+
+   '<path d="M396 240H445V162H684" fill="none" stroke="var(--blue)" stroke-width="2.8" marker-end="'+arrow+'"/>'+
+   label(74,153,"CHARGE")+label(74,176,"u8_charge","middle",10,"var(--muted)")+
+   label(321,132,"COLONNE")+label(321,155,"Plateaux")+
+   label(553,58,"CONDENSEUR")+label(553,80,"Vapeur de tête","middle",10,"var(--muted)")+
+   label(553,234,"REBOUILLEUR")+label(553,255,"Chauffage bas","middle",10,"var(--muted)")+
+   label(742,153,"C4 EN PIED")+label(742,176,"Analyseur","middle",10,"var(--muted)")+
+   label(436,13,"Reflux","middle",10,"var(--blue)")+
+   label(455,182,"Produit de fond","middle",10,"var(--blue)");
+ }else{
+  title="Powerforming · quatre réacteurs et sortie RON";
+  body=
+   '<rect x="20" y="106" width="126" height="86" rx="5" fill="var(--panel2)" stroke="var(--line)"/>'+
+   '<rect x="220" y="42" width="370" height="214" rx="8" fill="var(--panel2)" stroke="var(--muted)" stroke-width="1.5"/>'+
+   '<rect x="254" y="83" width="62" height="130" rx="7" fill="var(--panel)" stroke="var(--muted)"/>'+
+   '<rect x="338" y="83" width="62" height="130" rx="7" fill="var(--panel)" stroke="var(--muted)"/>'+
+   '<rect x="422" y="83" width="62" height="130" rx="7" fill="var(--panel)" stroke="var(--muted)"/>'+
+   '<rect x="506" y="83" width="62" height="130" rx="7" fill="var(--panel)" stroke="var(--muted)"/>'+
+   '<rect x="650" y="113" width="150" height="78" rx="5" fill="var(--panel2)" stroke="var(--orange)"/>'+
+   '<path d="M146 148H220M590 148H650" fill="none" stroke="var(--blue)" stroke-width="3" marker-end="'+arrow+'"/>'+
+   label(83,139,"CHARGE")+label(83,162,"Débit / pression","middle",10,"var(--muted)")+
+   label(285,152,"RX1")+label(369,152,"RX2")+label(453,152,"RX3")+label(537,152,"RX4")+
+   label(405,26,"POWERFORMER","middle",11,"var(--text)")+
+   label(725,145,"RON")+label(725,166,"Analyseur","middle",10,"var(--muted)");
+ }
+ return '<svg class="dash-chart unit-process-svg" viewBox="0 0 820 310" role="img" aria-label="'+esc(title)+'">'+defs+body+
+  '<text x="18" y="303" fill="var(--muted)" font-size="9" font-family="IBM Plex Mono,monospace">SCHÉMA CONCEPTUEL DU SIMULATEUR · PAS UN P&amp;ID D’INGÉNIERIE</text></svg>';
 }
 
 function kpisFor(key,d,m){
@@ -568,8 +639,9 @@ function unitTable(headers,rows){
 }
 function teacherCampaignPanel(key){
  const campaign=PORTAL.teacherCampaign;
- const summary=(campaign?.synthese||[]).find(item=>item.nom===key);
- const detail=campaign?.detail?.[key];
+ const campaignKey=key==="sulfur"?"sru":key;
+ const summary=(campaign?.synthese||[]).find(item=>item.nom===campaignKey);
+ const detail=campaign?.detail?.[campaignKey];
  if(!summary||!detail||!Array.isArray(detail.lignes)){
   const fallback=(PORTAL.refineryExamples.campagne?.synthese||[]).find(item=>item.nom===unitMap[key]);
   if(!fallback)return '<div class="panel"><h2>Campagne multi-graines</h2><div class="dash-note warning">Le détail campagne original est absent. Ajoute teacher_campaign_100_119.json au dossier src/ronx/data/ puis reconstruis le portail.</div></div>';
@@ -813,7 +885,7 @@ function startUnitReplay(key){
  if(state.timer){stopUnitReplay(key);return;}
  if(state.index>=count-1)drawUnitSample(key,0);
  document.querySelectorAll('[data-unit-replay-toggle="'+key+'"]').forEach(button=>{button.textContent="Ⅱ Pause";button.setAttribute("aria-label","Mettre en pause la séquence "+key);});
- const step=Math.max(1,Math.round(count/250));
+ const step=2;
  state.timer=setInterval(()=>{
   state.index=Math.min(count-1,state.index+step);drawUnitSample(key,state.index);
   if(state.index>=count-1)stopUnitReplay(key);
@@ -886,11 +958,11 @@ function buildUnitView(key){
  out+=unitPageSection(key,"overview",c,true);
 
  if(key==="nox"){
-  const rows=[["FO1–FO6","Débits fuel oil","Combustible liquide"],["FG1–FG12","Débits fuel gas","Combustible gazeux"],["Combustion","Réaction avec l’air","Formation des gaz de combustion"],["Cheminée","NOx · mg/Nm³","Sortie estimée par le MLP"]];
-  c='<div class="dash-grid"><div class="panel"><h2>Schéma fonctionnel de la cheminée</h2><p>Combustibles, combustion puis estimation de la concentration NOx.</p>'+processDiagram(key)+'</div><div class="panel"><h2>Étapes du procédé et entrées</h2>'+unitTable(["Étape / tag","Grandeur","Rôle"],rows)+'<div class="dash-note">Le cas pédagogique utilise 18 débits : FO1 à FO6 et FG1 à FG12. L’échantillonnage est horaire.</div></div></div>';
+  const rows=[["Fuel oil","FO1–FO6","6 débits de combustible liquide"],["Fuel gas","FG1–FG12","12 débits de combustible gazeux"],["Combustion","Air + combustibles","Réaction thermique dans le four"],["Cheminée","NOx · mg/Nm³","Sortie estimée par le MLP 18-11-1"]];
+  c='<div class="dash-grid"><div class="panel"><h2>Schéma du procédé · combustibles vers cheminée</h2><p>Les deux familles de débits alimentent les brûleurs, puis les gaz de combustion passent vers la cheminée.</p>'+processDiagram(key)+'</div><div class="panel"><h2>Étapes et entrées NOx</h2>'+unitTable(["Étape","Tags / grandeurs","Rôle"],rows)+'<div class="dash-note">Le jeu pédagogique comprend 18 débits de combustible, échantillonnés toutes les 60 minutes. Le schéma est conceptuel.</div></div></div>';
  }else if(key==="sulfur"){
-  const rows=[["Gaz amine","MEA_GAS","Débit gaz vers la section amine"],["Air amine","AIR_MEA","Débit d’air de la section amine"],["Air de réglage","AIR_MEA_2","Entrée d’air ajustée par la boucle de trim"],["Gaz SWS","SWS_GAS_TOT","Débit total de gaz sour water stripping"],["Air SWS","AIR_SWS_TOT","Débit total d’air SWS"],["Sorties","H₂S / SO₂","Deux concentrations prédites"]];
-  c='<div class="dash-grid"><div class="panel"><h2>Schéma fonctionnel de la récupération du soufre</h2><p>Gaz acide, air, réaction, récupération et mesure H₂S / SO₂.</p>'+processDiagram(key)+'</div><div class="panel"><h2>Flux et boucle de réglage</h2>'+unitTable(["Flux","Tag","Rôle"],rows)+'<div class="dash-note">AIR_MEA_2 est ajusté en boucle fermée à partir de l’erreur mesurée H₂S − 2 × SO₂. Le schéma reste conceptuel.</div></div></div>';
+  const rows=[["MEA_GAS","Débit de gaz vers la section amine"],["AIR_MEA","Débit d’air principal amine"],["AIR_MEA_2","Débit d’air de trim corrigé par la boucle"],["SWS_GAS_TOT","Débit total de gaz SWS"],["AIR_SWS_TOT","Débit total d’air SWS"]];
+  c='<div class="dash-grid"><div class="panel"><h2>Schéma de la récupération du soufre</h2><p>Gaz, air, réaction, deux sorties et retour de la mesure vers la commande d’air.</p>'+processDiagram(key)+'</div><div class="panel"><h2>Les cinq entrées SRU</h2>'+unitTable(["Tag exact","Grandeur"],rows)+'<h2 style="margin-top:13px">Deux sorties prédites</h2>'+unitTable(["Sortie","Unité"],[["H₂S","% mol"],["SO₂","% mol"]])+'<div class="dash-note">AIR_MEA_2 est l’entrée de trim de la boucle de régulation. Ts = 1 minute.</div></div></div>';
  }else{
   c='<div class="dash-grid"><div class="panel"><h2>Schéma fonctionnel du procédé</h2><p>Vue conceptuelle des entrées, de l’équipement et des sorties.</p>'+processDiagram(key)+'</div><div class="panel"><h2>Chaîne de traitement</h2><div class="dash-flow">'+info.flow.map((v,i)=>'<div class="dash-flow-step"><b>0'+(i+1)+' · '+["DATA","PROCESS","SOFT SENSOR","OUTPUT"][i]+'</b><span>'+esc(v)+'</span></div>').join('')+'</div><div class="dash-note">Schéma conceptuel ; il ne remplace pas un P&amp;ID.</div></div></div>';
  };
@@ -900,15 +972,22 @@ function buildUnitView(key){
  out+=unitPageSection(key,"prediction",c);
 
  if(key==="nox"){
-  const tags=[["FO1","Fuel oil 1"],["FO2","Fuel oil 2"],["FO3","Fuel oil 3"],["FO4","Fuel oil 4"],["FO5","Fuel oil 5"],["FO6","Fuel oil 6"],["FG1","Fuel gas 1"],["FG2","Fuel gas 2"],["FG3","Fuel gas 3"],["FG4","Fuel gas 4"],["FG5","Fuel gas 5"],["FG6","Fuel gas 6"],["FG7","Fuel gas 7"],["FG8","Fuel gas 8"],["FG9","Fuel gas 9"],["FG10","Fuel gas 10"],["FG11","Fuel gas 11"],["FG12","Fuel gas 12"]];
-  c='<div class="dash-grid"><div class="panel"><h2>Les 18 débits d’entrée</h2>'+unitTable(["Tag","Grandeur"],tags)+'<div class="dash-note">La structure est statique : y(k) = f(u1(k), …, u18(k)). Aucun historique de sortie n’est utilisé.</div></div><div class="panel"><h2>Configuration d’acquisition</h2>'+unitTable(["Paramètre","Valeur"],[["Cible","NOx · mg/Nm³"],["Entrées","18 débits fuel oil / fuel gas"],["Échantillonnage","60 min"],["Apprentissage",fmt(sizes.apprentissage,0)],["Validation",fmt(sizes.validation,0)],["Contrôle final",fmt(sizes.controle,0)],["Modèle retenu",d.retenu]])+'<div class="module-code">'+esc(d.structure)+'</div></div></div>';
+  const fuelOil=Array.from({length:6},(_,i)=>["FO"+(i+1),"Fuel oil · ligne "+(i+1),"Débit de combustible liquide"]);
+  const fuelGas=Array.from({length:12},(_,i)=>["FG"+(i+1),"Fuel gas · ligne "+(i+1),"Débit de combustible gazeux"]);
+  c='<div class="dash-grid"><div class="panel"><h2>Famille 1 · Fuel oil (6 tags)</h2>'+unitTable(["Tag exact","Grandeur","Rôle"],fuelOil)+
+  '<h2 style="margin-top:14px">Famille 2 · Fuel gas (12 tags)</h2>'+unitTable(["Tag exact","Grandeur","Rôle"],fuelGas)+'</div>'+
+  '<div class="panel"><h2>Configuration d’acquisition</h2>'+unitTable(["Paramètre","Valeur"],[["Cible","NOx · mg/Nm³"],["Entrées","18 débits de combustible"],["Échantillonnage","60 min"],["Apprentissage",fmt(sizes.apprentissage,0)],["Validation",fmt(sizes.validation,0)],["Contrôle final",fmt(sizes.controle,0)],["Modèle retenu",d.retenu]])+
+  '<div class="module-code">'+esc(d.structure)+'</div><div class="dash-note">Le modèle NOx est statique : il utilise les 18 entrées contemporaines sans historique de sortie.</div></div></div>';
  }else if(key==="sulfur"){
-  const tags=[["MEA_GAS","Débit de gaz amine"],["AIR_MEA","Débit d’air amine"],["AIR_MEA_2","Débit d’air de trim"],["SWS_GAS_TOT","Débit total gaz SWS"],["AIR_SWS_TOT","Débit total air SWS"]];
+  const tags=[["MEA_GAS","Débit de gaz amine"],["AIR_MEA","Débit d’air principal amine"],["AIR_MEA_2","Débit d’air de trim (feedback)"],["SWS_GAS_TOT","Débit total gaz SWS"],["AIR_SWS_TOT","Débit total air SWS"]];
   const corr=d.extra?.correlation_air_so2||{},corrRows=Object.entries(corr).map(([lag,value])=>[esc(lag),fmt(value,6)]);
-  c='<div class="dash-grid"><div class="panel"><h2>Les cinq tags d’entrée</h2>'+unitTable(["Tag","Grandeur"],tags)+'<h2 style="margin-top:12px">Sorties</h2>'+unitTable(["Sortie","Unité"],[["H₂S","% mol"],["SO₂","% mol"]])+'</div>'+
-  '<div class="panel"><h2>Retards candidats</h2>'+unitTable(["Retard","Valeur"],[["k","0"],["k−5","5 échantillons"],["k−7","7 échantillons"],["k−9","9 échantillons"]])+
-  '<div class="module-code">'+esc(d.structure)+'</div><div class="dash-note">Ts = 1 min. La boucle de trim d’AIR_MEA_2 utilise l’analyseur précédent : H₂S − 2 × SO₂.</div></div></div>'+
-  '<div class="panel"><h2>Corrélation temporelle air / SO₂</h2>'+unitTable(["Retard","Corrélation"],corrRows)+'<div class="dash-note warning">Le maximum est faible (0,096827 au retard 5). Il ne faut pas interpréter cette corrélation comme une relation causale forte.</div></div>';
+  c='<div class="dash-grid"><div class="panel"><h2>Les cinq tags d’entrée SRU</h2>'+unitTable(["Tag exact","Grandeur"],tags)+
+  '<h2 style="margin-top:14px">Les deux sorties</h2>'+unitTable(["Sortie","Unité","Usage"],[["H₂S","% mol","Sortie suivie dans le rejeu temporel et dans la boucle"],["SO₂","% mol","Deuxième sortie du modèle et terme de la boucle de trim"]])+'</div>'+
+  '<div class="panel"><h2>Retards candidats du modèle</h2>'+unitTable(["Retard","Échantillons"],[["k","0"],["k−5","5"],["k−7","7"],["k−9","9"]])+
+  '<div class="module-code">'+esc(d.structure)+'</div><div class="dash-note">Ts = 1 min. Le NMA utilise les cinq entrées retardées ; il n’ajoute pas de sortie passée en entrée.</div>'+
+  '<h2 style="margin-top:14px">Boucle AIR_MEA_2</h2><div class="module-code">signal_trim(k−7) = analyseur[H₂S − 2 × SO₂]<br>AIR_MEA_2(k) = clip₀₋₁₂[AIR_MEA_2(k−1) + 0,05 × signal_trim(k−7)]</div>'+
+  '<p>La boucle ajuste le débit d’air de trim à partir de l’analyseur précédent.</p></div></div>'+
+  '<div class="panel"><h2>Corrélation temporelle air / SO₂</h2>'+unitTable(["Retard","Corrélation"],corrRows)+'<div class="dash-note warning">Le maximum documenté est faible (0,096827 au retard 5) ; cette corrélation ne démontre pas une causalité.</div></div>';
  }else{
   c='<div class="dash-grid"><div class="panel"><h2>Variables et capteurs</h2><div class="dash-meta"><div><label>Cible</label><b>'+esc(info.target)+' · '+esc(info.unit)+'</b></div><div><label>Sorties simulateur</label><b>'+esc((d.sorties||[]).join(" / "))+'</b></div><div><label>Entrées</label><b>'+esc(info.inputs)+'</b></div><div><label>Échantillonnage</label><b>'+fmt(d.Ts_min,0)+' min</b></div></div><div class="dash-note">Les variables et retards sont spécifiques à cette unité.</div></div><div class="panel"><h2>Structure du modèle</h2><div class="module-code">'+esc(d.structure)+'</div></div></div>';
  };
@@ -963,22 +1042,44 @@ function buildUnitView(key){
 
 function teacher4PlotPanel(key,d){
  const plots=PORTAL.teacher4Plots||{},src=plots[key];
- if(!src)return '<div class="panel"><h2>4-plot original du professeur</h2><div class="dash-note warning">Le PNG original est absent. Ajoute teacher_4plot_'+(key==="sulfur"?"sulfur":key)+'.png dans src/ronx/data/teacher_4plots/ puis reconstruis le portail. Aucun tracé du rejeu ne sera présenté à sa place.</div></div>';
+ if(!src)return '<div class="panel"><h2>4-plot original du professeur</h2><div class="dash-note warning">Le PNG original est absent. Ajoute teacher_4plot_'+(key==="sulfur"?"sulfur":key)+'.png dans resultats/graine_0/figures/ ou src/ronx/data/teacher_4plots/ puis reconstruis le portail. Aucun tracé du rejeu ne sera présenté à sa place.</div></div>';
  const config={
   nox:{title:"Cheminées de raffinerie (NOx)",caption:"MLP 18-11-1 · figure originale du professeur · graine 0"},
   sulfur:{title:"Récupération du soufre (H₂S / SO₂)",caption:"Empilement de 10 MLP (moyenne) · figure originale du professeur"},
-  c4:{title:"Colonne de débutanisation (C4)",caption:"MLP NARX (entrées + y publié) · figure originale du professeur · graine 0"}
+  c4:{title:"Colonne de débutanisation (C4)",caption:"MLP NARX (entrées + y publié) · figure originale du professeur · graine 0"},
+  ron:{title:"Unité de powerforming (RON)",caption:"RON professeur · figure originale de référence · graine 0"}
  }[key]||{title:"4-plot original",caption:"Figure issue de l’archive pédagogique"};
  return '<div class="panel"><div class="title"><h2>4-plot original · '+esc(config.title)+'</h2><small>'+esc(config.caption)+'</small></div>'+
  '<img class="teacher-4plot-image" src="'+src+'" alt="4-plot original '+esc(config.title)+'">'+
  '<div class="dash-note">Image du professeur utilisée sans reconstruction ni compression supplémentaire. Les diagnostics affichés sont ceux du visuel de référence.</div></div>';
 }
 function c4ProcessPanel(d,info){
- const rows=[["u8_charge","Débit de charge","Alimentation"],["u3_reflux","Débit de reflux","Recyclage du distillat"],["u2_P_tete","Pression de tête","Pression de colonne"],["u5_T_plateau6","Température plateau 6","Température interne"],["u67_T_pied","Température de pied fusionnée","Moyenne de u6 et u7"]];
- const data=rows.map(x=>[x[0],x[1],x[2]]);
- return '<div class="dash-grid"><div class="panel"><h2>Schéma fonctionnel de la colonne</h2><p>Alimentation, colonne, condenseur, reflux et rebouilleur.</p>'+processDiagram("c4")+'<div class="dash-note">Schéma conceptuel du simulateur ; il ne remplace pas un P&amp;ID d’ingénierie.</div></div>'+
- '<div class="panel"><h2>Grandeurs déterminantes</h2>'+unitTable(["Tag","Grandeur","Rôle"],data)+'<div class="dash-note">La composition de charge z agit dans le simulateur, mais elle est non mesurée et n’est pas fournie au Soft Sensor.</div></div></div>'+
- '<div class="panel"><h2>Équation du procédé · vue pédagogique</h2><div class="module-code c4-equation">t_pied = (u6_T_pied + u7_T_pied) / 2<br>t_f = filtre₁(retard₃(t_pied))<br>ln(C4) = f(t_f, reflux, charge, pression, z)</div><p>Le simulateur filtre la température de pied retardée de 3 pas, le reflux, le débit de charge et la pression. La composition z reste latente.</p></div>';
+ const tags=[
+  ["u1_T_tete","Température de tête","Suivi thermique en partie haute"],
+  ["u2_P_tete","Pression de tête","Pression de la colonne"],
+  ["u3_reflux","Débit de reflux","Liquide renvoyé du condenseur vers la colonne"],
+  ["u4_vers_aval","Débit vers l’aval","Flux produit envoyé à l’équipement suivant"],
+  ["u5_T_plateau6","Température du plateau 6","Température interne de la colonne"],
+  ["u6_T_pied","Température de pied 1","Première mesure thermique de fond"],
+  ["u7_T_pied","Température de pied 2","Deuxième mesure thermique de fond"],
+  ["u8_charge","Débit de charge","Alimentation de la colonne"],
+  ["u9_T_eau","Température d’eau","Tag disponible, mais absent de l’équation du procédé"]
+ ];
+ const processRows=[
+  ["1 · Alimentation","u8_charge","Entrée de la charge dans la colonne"],
+  ["2 · Séparation","u1_T_tete · u2_P_tete · u5_T_plateau6","Température et pression dans la colonne"],
+  ["3 · Condensation / reflux","u3_reflux","Une partie du courant supérieur revient dans la colonne"],
+  ["4 · Rebouillage","u6_T_pied · u7_T_pied","Les deux températures de pied sont fusionnées"],
+  ["5 · Sorties / suivi","u4_vers_aval","Flux aval ; l’analyseur C4 reste retardé"]
+ ];
+ return '<div class="dash-grid"><div class="panel"><h2>Schéma du procédé · alimentation, colonne et boucles</h2><p>Vue fonctionnelle du simulateur : charge, séparation, condensation, reflux, rebouilleur et suivi C4 en pied.</p>'+
+ processDiagram("c4")+'<div class="dash-note">Schéma pédagogique des variables simulées ; il ne remplace pas un P&amp;ID d’ingénierie.</div></div>'+
+ '<div class="panel"><h2>Étapes et variables associées</h2>'+unitTable(["Étape","Tags","Rôle"],processRows)+
+ '<div class="dash-note">La composition de charge z influence la vérité simulée, mais reste latente et n’est pas fournie au Soft Sensor.</div></div></div>'+
+ '<div class="panel"><h2>Les neuf tags C4 du simulateur</h2>'+unitTable(["Tag exact","Grandeur","Rôle / traitement"],tags)+
+ '<div class="dash-note warning">u9_T_eau est disponible dans les données, mais n’entre pas dans l’équation du procédé ni dans la sélection VIP-PLS.</div></div>'+
+ '<div class="dash-grid"><div class="panel"><h2>Retard de l’analyseur</h2>'+unitTable(["Composant","Valeur"],[["Transport échantillon","30 min"],["Cycle de publication","15 min"],["Retard moyen annoncé","≈ 45 min"],["Échantillonnage procédé","Ts = 6 min"],["Alignement utilisé","6 échantillons = 36 min"]])+'</div>'+
+ '<div class="panel"><h2>Traitement des températures de pied</h2><div class="module-code c4-equation">u67_T_pied = moyenne(u6_T_pied, u7_T_pied)<br>t_f = filtre₁(retard₃(u67_T_pied))<br>ln(C4) = f(t_f, reflux, charge, pression, z)</div><p>u6_T_pied et u7_T_pied sont fusionnées en moyenne pour limiter la colinéarité.</p></div></div>';
 }
 function c4PredictionPanel(d){
  const analyzer=d.tableau?.["Analyseur seul (valeur retardée)"]||{},narx=d.tableau?.[d.retenu]||{},nma=d.tableau?.["MLP NMA, sélection VIP-PLS"]||{};
@@ -990,11 +1091,26 @@ function c4PredictionPanel(d){
  '</div><div class="dash-note">Le NARX utilise les sorties analyseur disponibles. Le NMA de secours est indépendant de cette mesure et sert à la supervision.</div></div></div>';
 }
 function c4VariablesPanel(d){
- const tags=[["u1_T_tete","Température de tête","Mesure thermique"],["u2_P_tete","Pression de tête","Pression de colonne"],["u3_reflux","Débit de reflux","Recyclage du distillat"],["u4_vers_aval","Débit vers l’aval","Flux produit"],["u5_T_plateau6","Température du plateau 6","Température interne"],["u6_T_pied","Température de pied 1","Fusionnée dans u67"],["u7_T_pied","Température de pied 2","Fusionnée dans u67"],["u8_charge","Débit de charge","Alimentation"],["u9_T_eau","Température d’eau","Tag lent, corrélation simple potentiellement trompeuse"]];
- const vip=d.extra?.selection?.vip||[],vipVals=d.extra?.vip||{},vipRows=vip.map(name=>[esc(name),fmt(vipVals[name],4),vipVals[name]>1?"Retenu par VIP":""]);
- const lags=[["Entrées procédé","0, 4, 8","0, 24, 48 min"],["Historique de sortie publiée","0, 3, 6","0, 18, 36 min"]];
- return '<div class="dash-grid"><div class="panel"><h2>Les neuf tags du simulateur</h2>'+unitTable(["Tag","Grandeur","Traitement / rôle"],tags)+'<div class="dash-note">u6_T_pied et u7_T_pied sont quasi colinéaires : leur moyenne donne u67_T_pied. Le modèle reçoit ainsi 8 entrées process après fusion.</div></div>'+
- '<div class="panel"><h2>Retards réellement utilisés</h2>'+unitTable(["Famille","Échantillons","Temps à Ts = 6 min"],lags)+'<h2 style="margin-top:14px">Sélection VIP-PLS</h2>'+unitTable(["Régresseur retenu","VIP","Décision"],vipRows)+'<div class="dash-note warning">u9_T_eau atteint une corrélation simple proche de 0,251 sur la graine 0, mais n’apparaît pas dans l’équation du simulateur et n’est pas retenu par VIP-PLS. Une corrélation simple ne prouve pas une causalité.</div></div></div>';
+ const tags=[
+  ["u1_T_tete","Température de tête","Entrée procédé","0 / 4 / 8"],
+  ["u2_P_tete","Pression de tête","Entrée procédé","0 / 4 / 8"],
+  ["u3_reflux","Débit de reflux","Entrée procédé","0 / 4 / 8"],
+  ["u4_vers_aval","Débit vers l’aval","Entrée procédé","0 / 4 / 8"],
+  ["u5_T_plateau6","Température du plateau 6","Entrée procédé","0 / 4 / 8"],
+  ["u6_T_pied","Température de pied 1","Fusionnée dans u67_T_pied","0 / 4 / 8"],
+  ["u7_T_pied","Température de pied 2","Fusionnée dans u67_T_pied","0 / 4 / 8"],
+  ["u8_charge","Débit de charge","Entrée procédé","0 / 4 / 8"],
+  ["u9_T_eau","Température d’eau","Tag lent, hors équation et VIP","Non retenu"]
+ ];
+ const vip=d.extra?.selection?.vip||[],vipVals=d.extra?.vip||{};
+ const vipRows=vip.map(name=>[esc(name),fmt(vipVals[name],4),vipVals[name]>1?'<span class="dash-status good">RETENU</span>':"—"]);
+ const lags=[["Entrées procédé","0, 4, 8","0, 24, 48 min"],["Sortie analyseur publiée","0, 3, 6","0, 18, 36 min"]];
+ return '<div class="dash-grid"><div class="panel"><h2>Les neuf tags bruts</h2>'+unitTable(["Tag exact","Grandeur","Traitement","Retards candidats"],tags)+
+ '<div class="dash-note">u6_T_pied et u7_T_pied sont remplacés par leur moyenne u67_T_pied. Le modèle NARX reçoit 8 entrées procédé après fusion.</div></div>'+
+ '<div class="panel"><h2>Sorties et variables latentes</h2>'+unitTable(["Type","Nom","Disponibilité"],[["Cible","C4 · % mol","Estimation Soft Sensor"],["Sortie analyseur","y_pub","Valeur publiée avec retard"],["Composition de charge","z","Latente, non mesurée et non fournie au modèle"],["Température d’eau","u9_T_eau","Tag disponible, mais hors équation et hors sélection VIP-PLS"]])+
+ '<h2 style="margin-top:14px">Retards et temps associé</h2>'+unitTable(["Famille","Échantillons","Temps à Ts = 6 min"],lags)+'</div></div>'+
+ '<div class="panel"><h2>Régresseurs VIP-PLS retenus</h2>'+unitTable(["Régresseur","VIP","Décision"],vipRows)+
+ '<div class="dash-note warning">u9_T_eau présente une corrélation simple proche de 0,251 sur la graine 0, mais n’apparaît pas dans l’équation du procédé ni dans la sélection VIP-PLS : corrélation ne signifie pas causalité.</div></div>';
 }
 function c4ModelsPanel(d){
  const nma=d.tableau?.["MLP NMA, sélection VIP-PLS"]||{},narx=d.tableau?.[d.retenu]||{};
@@ -1168,7 +1284,6 @@ document.addEventListener("click",event=>{
   b.classList.toggle("active",active);
   b.setAttribute("aria-selected",active?"true":"false");
   b.setAttribute("tabindex",active?"0":"-1");
-  b.setAttribute("tabindex",active?"0":"-1");
  });
  root.querySelectorAll("[data-unit-panel]").forEach(p=>p.classList.toggle("active",p.dataset.unitPanel===panel));
  updateUnitGuide(key,panel);
@@ -1189,12 +1304,7 @@ document.addEventListener("click",event=>{
  const reset=event.target.closest("[data-unit-replay-reset]");
  if(reset){const key=reset.dataset.unitReplayReset;stopUnitReplay(key);drawUnitSample(key,0);return;}
 });
-document.addEventListener("input",event=>{
- const slider=event.target.closest("[data-unit-scrubber]");
- if(!slider)return;
- stopUnitReplay(slider.dataset.unitScrubber);
- drawUnitSample(slider.dataset.unitScrubber,Number(slider.value));
-});
+
 document.addEventListener("keydown",event=>{
  const tab=event.target.closest("[data-unit-tab]");if(!tab)return;
  const nav=tab.closest("[data-unit-subnav]");if(!nav)return;
