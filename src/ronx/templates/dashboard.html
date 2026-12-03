@@ -62,6 +62,7 @@ footer{text-align:center;color:var(--m);font-size:11px;margin:24px 0 0;padding:1
 .legend{gap:16px;font-size:12px;margin:7px 0 9px}.legend .sw{width:21px;height:3px;border-radius:2px}
 @media(max-width:760px){.chartbox{height:270px}.chartbox.tall{height:330px}.chartbox.model{height:510px}}
 @media(prefers-reduced-motion:reduce){.model-rank-row,.model-rank-fill{animation:none!important;transition:none!important}}
+__CHARTS_CSS__
 </style></head><body><div class="app">
 <aside><div class="brand"><div class="logo">RX</div><div><strong>RON-X</strong><small>POWERFORMING INTELLIGENCE</small></div></div>
 <div><div class="navtitle">WORKSPACE</div><nav class="nav">
@@ -100,22 +101,15 @@ footer{text-align:center;color:var(--m);font-size:11px;margin:24px 0 0;padding:1
 <section class="page" id="page-models">
 <div class="head"><div><div class="eyebrow">BENCHMARK · MÊME BLOC DE CONTRÔLE</div><h1>Comparaison des modèles</h1><p>Les six méthodes sont évaluées sur exactement les mêmes points de contrôle.</p></div></div>
 <div class="grid kpis"><div class="card"><div class="kt">Meilleure référence</div><div class="val" id="bestRef" style="font-size:15px">—</div></div><div class="card"><div class="kt">Modèle retenu</div><div class="val" id="selected" style="font-size:15px">—</div></div><div class="card"><div class="kt">Gain RMSE vs meilleure référence</div><div class="val" id="gain">—</div></div><div class="card"><div class="kt">Critères du sujet atteints</div><div class="val" id="criteria">—</div></div></div>
-<div class="panneau"><div class="title"><div><h2>Classement visuel des modèles</h2><small>RMSE / MAE : plus bas est meilleur. R / R² : plus haut est meilleur.</small></div><div class="metric-tools"><label for="modelMetric">Indicateur</label><select class="select" id="modelMetric"><option value="RMSE">RMSE ↓</option><option value="MAE">MAE ↓</option><option value="R">Corrélation R ↑</option><option value="R2">Coefficient R² ↑</option></select></div></div><div class="legend"><span><i class="sw" style="background:var(--b)"></i>Modèle retenu</span><span><i class="sw" style="background:#aab2b8"></i>Autres modèles</span></div><div class="chartbox model"><canvas id="modelComparisonChart" role="img" aria-label="Comparaison visuelle des modèles RON-X"></canvas></div><p class="section-note">Score relatif normalisé : une barre plus longue indique une meilleure valeur pour l’indicateur choisi. Le classement décrit le bloc de contrôle ; la sélection reste faite sur validation.</p></div>
+<div class="panneau"><div class="title"><div><h2>Comparaison des modèles en colonnes</h2><small>RMSE / MAE : plus bas est meilleur. R / R² : plus haut est meilleur.</small></div><div class="metric-tools"><label for="modelMetric">Indicateur</label><select class="select" id="modelMetric"><option value="RMSE">RMSE ↓</option><option value="MAE">MAE ↓</option><option value="R">Corrélation R ↑</option><option value="R2">Coefficient R² ↑</option></select></div></div><div id="modelComparisonChart"></div><p class="section-note">Valeurs réelles sur le bloc de contrôle, axe à partir de zéro. Le modèle retenu est choisi sur la validation, pas sur ce graphique.</p></div>
 <div class="two"><div class="panneau"><h2>Résultats mesurés sur notre contrôle</h2><div class="tablewrap"><table><thead><tr><th>Modèle</th><th>RMSE</th><th>MAE</th><th>R</th><th>R²</th><th>σ résidu</th><th>Param.</th><th>État</th></tr></thead><tbody id="models"></tbody></table></div></div>
 <div class="panneau"><h2>Critères d'acceptation du sujet</h2><p class="section-note">Seuils formels du sujet RON, testés sur le bloc de contrôle indépendant.</p><div class="tablewrap"><table><thead><tr><th>Critère</th><th>Valeur</th><th>Seuil</th><th>État</th></tr></thead><tbody id="criteriaRows"></tbody></table></div></div></div>
 <div class="panneau"><h2>Essais en échelon RX1–RX4</h2><p class="section-note">Réponse du procédé simulé face à la réponse du modèle. Tolérance complémentaire RON-X : ±50 % sur le gain.</p><div class="tablewrap"><table><thead><tr><th>Échelon</th><th>Procédé</th><th>Modèle</th><th>Ratio modèle / procédé</th><th>Erreur de gain</th><th>Verdict</th></tr></thead><tbody id="stepRows"></tbody></table></div><p class="section-note" id="stepNote"></p></div>
 <div class="panneau" id="modelZooPanel"><div class="title"><div><h2>Comparaison élargie · Model Zoo partagé</h2><small>Benchmark complémentaire : les sept modèles génériques face aux deux références RON-X.</small></div><div class="metric-tools"><label for="modelZooMetric">Indicateur</label><select class="select" id="modelZooMetric"><option value="RMSE">RMSE ↓</option><option value="MAE">MAE ↓</option><option value="R">Corrélation R ↑</option><option value="R2">Coefficient R² ↑</option></select></div></div>
-<div class="legend"><span><i class="sw" style="background:var(--b)"></i>RON-X sélectionné</span><span><i class="sw" style="background:var(--a)"></i>Meilleure référence RON-X</span><span><i class="sw" style="background:#aab2b8"></i>Modèles génériques</span></div>
-<div class="chartbox model"><canvas id="modelZooChart" role="img" aria-label="Comparaison visuelle des neuf modèles du Model Zoo"></canvas></div><p class="section-note">Le benchmark élargi est descriptif et complémentaire : il ne modifie pas la sélection de RON-X.</p>
+<div id="modelZooChart"></div><p class="section-note">Le benchmark élargi est descriptif et complémentaire : il ne modifie pas la sélection de RON-X.</p>
 <div class="tablewrap"><table><thead><tr><th>Modèle</th><th>RMSE</th><th>MAE</th><th>R²</th><th>R</th><th>Biais prédiction − vérité</th><th>Train (s)</th><th>Inférence (s)</th></tr></thead><tbody id="modelZooRows"></tbody></table></div>
 <div class="note" id="modelZooStatus">Benchmark Model Zoo non chargé.</div><p class="section-note" id="modelZooDetails"></p><p class="section-note" id="modelZooFailures"></p></div>
-<div class="panneau"><h2>Référence distincte — démonstration RON du professeur</h2><p class="section-note">Graine 0 · 2 744 points contrôle. Ces nombres sont ceux de demonstration.html ; comme le découpage et la graine diffèrent de notre contrôle, ils servent de repère et ne sont pas une comparaison directe.</p><div class="tablewrap"><table><thead><tr><th>Modèle du professeur</th><th>R</th><th>R²</th><th>RMSE</th><th>MAE</th><th>Biais</th><th>Paramètres</th></tr></thead><tbody>
-<tr><td>Linéaire global</td><td class="n">0.93452</td><td class="n">0.86824</td><td class="n">0.50898</td><td class="n">0.38262</td><td class="n">0.06942</td><td class="n">15</td></tr>
-<tr><td>Linéaires locaux + flou</td><td class="n">0.95046</td><td class="n">0.89058</td><td class="n">0.46381</td><td class="n">0.33650</td><td class="n">0.10807</td><td class="n">32</td></tr>
-<tr><td>MLP global (13 neurones)</td><td class="n">0.97550</td><td class="n">0.93607</td><td class="n">0.35452</td><td class="n">0.15979</td><td class="n">-0.08531</td><td class="n">209</td></tr>
-<tr><td>MLP locaux, commutation franche</td><td class="n">0.95961</td><td class="n">0.91812</td><td class="n">0.40123</td><td class="n">0.21088</td><td class="n">-0.01773</td><td class="n">404</td></tr>
-<tr><td>MLP locaux + agrégation floue</td><td class="n">0.96008</td><td class="n">0.91879</td><td class="n">0.39959</td><td class="n">0.20980</td><td class="n">-0.01894</td><td class="n">404</td></tr>
-</tbody></table></div></div></section>
+</section>
 
 <section class="page" id="page-guardian"><div class="head"><div><div class="eyebrow">RELIABILITY GUARDIAN</div><h1>Surveillance intelligente</h1><p>Détection indicative des entrées atypiques, des résidus CSO et des intervalles élargis.</p></div><span class="pill" id="guardianOverall">STATUT —</span></div>
 <div class="grid kpis"><div class="card"><div class="kt">Points normaux</div><div class="val" id="gNormal">—</div><div class="sub">Aucun signal de surveillance</div></div><div class="card"><div class="kt">Points à surveiller</div><div class="val" id="gWarning">—</div><div class="sub">Au moins un indicateur dégradé</div></div><div class="card"><div class="kt">Points critiques</div><div class="val" id="gCritical">—</div><div class="sub">Écart robuste très élevé</div></div><div class="card"><div class="kt">Score moyen indicatif</div><div class="val" id="gAverage">—</div><div class="sub">Indice de supervision sur 100</div></div></div>
@@ -127,7 +121,6 @@ footer{text-align:center;color:var(--m);font-size:11px;margin:24px 0 0;padding:1
 <div class="head"><div><div class="eyebrow">RESIDUAL ANALYSIS · OFFLINE</div><h1>Diagnostic 4-plot</h1><p>Quatre vues pour étudier la structure des erreurs après le contrôle indépendant.</p></div></div>
 <div class="grid kpis"><div class="card"><div class="kt">Autocorrélation retard 1</div><div class="val" id="diagLag1">—</div><div class="sub">Mémoire temporelle du résidu</div></div><div class="card"><div class="kt">Moyenne résiduelle</div><div class="val" id="diagMean">—</div><div class="sub">Cible proche de zéro</div></div><div class="card"><div class="kt">Asymétrie</div><div class="val" id="diagSkew">—</div><div class="sub">Symétrie de la distribution</div></div><div class="card"><div class="kt">Kurtosis excédentaire</div><div class="val" id="diagKurt">—</div><div class="sub">Poids des queues</div></div></div>
 <div class="panneau"><div class="title"><h2>4-plot RON-X · résidus du modèle du groupe</h2><small>Contrôle final · calculé par notre projet</small></div><img class="diagnostic-image" src="diagnostic_4plot.png" alt="4-plot du résidu calculé par RON-X"><p class="section-note">Diagnostic recalculé à partir de notre sortie de contrôle ; vérité simulée consultée uniquement après le gel du modèle.</p></div>
-<div id="teacherRon4plotPanel">__TEACHER_RON_4PLOT_PANEL__</div>
 </section>
 <section class="page" id="page-supervision">
 <div class="head"><div><div class="eyebrow">ANALYZER SUPERVISION · FAULT INJECTION</div><h1>Essais de panne de l'analyseur</h1><p>Défauts ajoutés artificiellement à la mesure nettoyée pour tester le basculement vers le Soft Sensor.</p></div></div>
@@ -135,16 +128,14 @@ footer{text-align:center;color:var(--m);font-size:11px;margin:24px 0 0;padding:1
 <div class="panneau"><h2>Résultats des scénarios</h2><div class="tablewrap"><table><thead><tr><th>Défaut injecté</th><th>Détecté</th><th>Délai (min)</th><th>Fausses alarmes avant défaut</th><th>Continuité</th><th>RMSE analyseur</th><th>RMSE publiée</th></tr></thead><tbody id="faultRows"></tbody></table></div><p class="section-note" id="faultNote"></p></div><div class="notice">Ces scénarios sont des tests logiciels artificiels. Ils ne prouvent pas la détection de toutes les pannes réelles et ne constituent pas une alarme de sécurité certifiée.</div>
 </section>
 <section class="page" id="page-campaign">
-<div class="head"><div><div class="eyebrow">ROBUSTESSE · VALIDATION MULTI-GRAINES</div><h1>Le résultat tient-il sur d'autres données ?</h1><p>Deux campagnes affichées séparément : référence du professeur et confirmation RON-X.</p></div></div>
-<div class="panneau"><h2>Campagne RON du professeur · graines 100–119</h2><p class="section-note">Issue de la démonstration fournie. 20 graines simulées, 16 qui valident l'ensemble des critères.</p>
-<div class="grid kpis"><div class="card"><div class="kt">Graines validées</div><div class="val">16 / 20</div></div><div class="card"><div class="kt">R moyen</div><div class="val">0.98013</div></div><div class="card"><div class="kt">RMSE moyen</div><div class="val">0.30057</div></div><div class="card"><div class="kt">RMSE linéaire moyen</div><div class="val">0.63704</div></div></div>
-<div class="two"><div class="statusrow"><span>Fausses alarmes sur les 20 graines</span><b>3</b></div><div class="statusrow"><span>Délai médian de détection du biais</span><b>163.5 min</b></div></div>
-<div class="section-note">Modèles retenus : MLP global (13) 14 fois ; MLP locaux à commutation franche 3 fois ; MLP locaux + flou 2 fois ; linéaires locaux + flou 1 fois.</div></div>
+<div class="head"><div><div class="eyebrow">ROBUSTESSE · VALIDATION MULTI-GRAINES</div><h1>Le résultat tient-il sur d'autres données ?</h1><p>Deux campagnes de notre capteur RON-X, calculées sur des données simulées.</p></div></div>
+<div class="panneau"><div class="title"><div><h2>Robustesse · graines 100–119</h2><small>Une paire de colonnes par graine : modèle retenu sur la validation et meilleure référence.</small></div><div class="metric-tools"><label for="seedMetric">Indicateur</label><select class="select" id="seedMetric"><option value="RMSE">RMSE ↓</option><option value="MAE">MAE ↓</option><option value="R2">Coefficient R² ↑</option></select></div></div>
+<div id="seedChart"></div><div class="section-note" id="seedSummary"></div></div>
+<div class="panneau"><h2>Statistiques par modèle · graines 100–119</h2><div class="tablewrap"><table><thead><tr><th>Modèle</th><th>RMSE moy. ± é.-t.</th><th>MAE moy. ± é.-t.</th><th>R² moyen</th><th>Retenu</th></tr></thead><tbody id="seedModelRows"></tbody></table></div></div>
 <div class="panneau"><h2>Campagne RON-X · graines 500–519</h2><p class="section-note">Confirmation déjà archivée pour mesurer le gain du modèle sélectionné face à la meilleure référence sur 20 simulations.</p>
 <div class="grid kpis"><div class="card"><div class="kt">Graines testées</div><div class="val" id="campN">—</div></div><div class="card"><div class="kt">CSO sélectionné</div><div class="val" id="campCso">—</div></div><div class="card"><div class="kt">Gain moyen RMSE</div><div class="val" id="campGain">—</div></div><div class="card"><div class="kt">Couverture moyenne</div><div class="val" id="campCoverage">—</div></div></div>
 <div class="two"><div><div class="statusrow"><span>RMSE meilleure référence</span><b id="campRef">—</b></div><div class="statusrow"><span>RMSE modèle sélectionné</span><b id="campSelected">—</b></div><div class="statusrow"><span>MAE référence / sélectionné</span><b id="campMae">—</b></div></div><div><div class="statusrow"><span>Gains / pertes / égalités</span><b id="campWins">—</b></div><div class="statusrow"><span>Graines sous 90 % couverture</span><b id="campLowCoverage">—</b></div><div class="statusrow"><span>IC bootstrap 95 % du gain</span><b id="campCI">—</b></div><div class="statusrow"><span>Wilcoxon apparié</span><b id="campP">—</b></div></div></div>
 <div class="notice">Résultat connu à surveiller : la couverture moyenne des intervalles RON-X est sous la cible nominale de 90 %. Les données restent celles du simulateur pédagogique.</div></div>
-<p class="section-note">Les deux campagnes n'utilisent pas le même protocole : elles ne doivent pas être interprétées comme une comparaison statistique directe professeur contre RON-X.</p>
 </section>
 <section class="page" id="page-uncertainty"><div class="head"><div><div class="eyebrow">UNCERTAINTY & RELIABILITY</div><h1>Fiabilité & incertitude</h1><p>Couverture empirique des intervalles par régime de débit.</p></div></div>
 <div class="grid kpis"><div class="card"><div class="kt">Cible nominale</div><div class="val">90%</div><div class="sub">Alpha = 0.10</div></div><div class="card"><div class="kt">Couverture vérité simulée</div><div class="val" id="uTruth">—</div><div class="sub">Diagnostic hors ligne</div></div><div class="card"><div class="kt">Couverture analyseur</div><div class="val" id="uAnalyzer">—</div><div class="sub">Mesure nettoyée</div></div><div class="card"><div class="kt">Quantile global</div><div class="val" id="uQuantile">—</div><div class="sub">Split conformal empirique</div></div></div>
@@ -164,7 +155,10 @@ footer{text-align:center;color:var(--m);font-size:11px;margin:24px 0 0;padding:1
 <footer>RON-X · Powerforming Intelligence Platform · Simulation pédagogique · Pas de connexion à une unité industrielle réelle</footer>
 </main></div>
 <script>
-const APP=__RONX_DATA__,R=APP.results,D=APP.sequence,G=R.guardian,GA=R.guardian_alerts||[],C=APP.confirmation||null,$=id=>document.getElementById(id);
+__CHARTS_JS__
+</script>
+<script>
+const APP=__RONX_DATA__,R=APP.results,D=APP.sequence,G=R.guardian,GA=R.guardian_alerts||[],C=APP.confirmation||null,K=APP.campaign||null,$=id=>document.getElementById(id);
 const safe=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt=(v,n=3)=>v===null||v===undefined||v===''?'—':Number.isFinite(Number(v))?Number(v).toFixed(n):'—',pct=v=>v===null||v===undefined||v===''?'n/d':Number.isFinite(Number(v))?(100*Number(v)).toFixed(1)+'%':'n/d';
 const labels={rx1:'RX1',rx2:'RX2',rx3:'RX3',rx4:'RX4',debit:'Débit',pressure:'P_debut'};
@@ -241,7 +235,7 @@ function bindRonChartTooltip(canvasId,tipId){
 function stopRonReplay(){if(timer!==null){clearInterval(timer);timer=null;}playing=false;const button=$('playBtn');if(button)button.textContent='▶ Rejouer'}
 function updateRonPlayback(){$('timeLabel').textContent=(Number($('slider').value)+1)+' / '+D.length;updatePoint();updatePrediction();updateCatalyst();drawAll()}
 
-function drawAll(){
+function drawAll(){drawSeedRobustness();
  const mark=Number($('slider').value);
  const core=[{values:values('ron_truth'),color:'#88929b',width:1.7},{values:values('ron_analyzer'),color:'#f5bd63',width:1.5,clip:true},{values:values('ron_estimate'),color:'#68a9ff',width:2.2}];
  if(page==='overview')plot('overviewChart',core,mark,true);
@@ -257,26 +251,35 @@ function updatePrediction(){let d=point();$('pred').textContent=fmt(d.ron_estima
 function updateCatalyst(){let d=point();$('catMode').textContent=d.regen_observer?'Régénération estimée':'État stable estimé';$('catAge').textContent=fmt(d.cat_age_log,3);$('catResidual').textContent=fmt(d.common_mode_ewma,3)}
 function drawProcess(){let k=$('metric').value,d=point(),v=values(k),f=v.filter(Number.isFinite),avg=f.reduce((a,b)=>a+b,0)/Math.max(1,f.length);$('processTitle').textContent='Tendance — '+labels[k];plot('processChart',[{values:v,color:'#2a78d6',width:2}],Number($('slider').value));$('sensorCards').innerHTML=[['Dernière valeur',fmt(d[k],3)],['Moyenne contrôle',fmt(avg,3)],['Étendue',fmt(Math.min(...f),3)+' → '+fmt(Math.max(...f),3)]].map(a=>'<div class="sensor"><label>'+a[0]+'</label><b>'+a[1]+'</b></div>').join('')}
 function modelLabel(name){return ({'Global linear':'Linéaire global','Local linear + fuzzy':'Linéaires locaux + flou','Global MLP (13)':'MLP global (13 neurones)','Local MLP (hard switch)':'MLP locaux, commutation franche','Local MLP + fuzzy':'MLP locaux + agrégation floue','CSO + MLP (13)':'CSO + MLP (13)'})[name]||name}
-function drawBenchmarkComparison(canvasId,sourceRows,metric,selectedFn,referenceFn,labelFn,emptyMessage){
- const s=setup(canvasId);if(!s)return;const ctx=s.ctx,w=s.w,h=s.h;ctx.clearRect(0,0,w,h);
- const lower=metric==="RMSE"||metric==="MAE",style=getComputedStyle(document.documentElement),css=(n,f)=>style.getPropertyValue(n).trim()||f;
- const rows=(sourceRows||[]).filter(([name,m])=>m&&m[metric]!==null&&m[metric]!==undefined&&Number.isFinite(Number(m[metric])));
- rows.sort((a,b)=>lower?Number(a[1][metric])-Number(b[1][metric]):Number(b[1][metric])-Number(a[1][metric]));
- if(!rows.length){ctx.fillStyle=css("--m","#68727b");ctx.font='12px "IBM Plex Sans",sans-serif';ctx.fillText(emptyMessage||"Aucun résultat disponible.",14,28);return}
- const values=rows.map(([,m])=>Number(m[metric])),min=Math.min(...values),max=Math.max(...values),span=max-min,left=Math.min(340,Math.max(170,w*.35)),right=86,top=42,bottom=17,barX=left,barW=Math.max(55,w-left-right),rowH=(h-top-bottom)/rows.length;
- const shorten=(v,maxWidth)=>{let t=String(v??"");while(t.length>3&&ctx.measureText(t+"…").width>maxWidth)t=t.slice(0,-1);return t===String(v??"")?t:t+"…"};
- ctx.font='600 9px "IBM Plex Mono",monospace';ctx.fillStyle=css("--m","#68727b");ctx.textAlign="left";ctx.fillText("MODÈLE",4,18);ctx.fillText("SCORE RELATIF · PLUS LONG = MIEUX",barX,18);ctx.textAlign="right";ctx.fillText(metric.toUpperCase(),w-4,18);
- ctx.textAlign="center";ctx.font='9px "IBM Plex Mono",monospace';
- for(let g=0;g<=4;g++){const xx=barX+barW*g/4;ctx.strokeStyle=css("--grid","#dde0e2");ctx.beginPath();ctx.moveTo(xx,top-7);ctx.lineTo(xx,h-bottom);ctx.stroke();ctx.fillStyle=css("--m","#68727b");ctx.fillText(g*25+"%",xx,top-14)}
- rows.forEach(([name,m],i)=>{const y=top+i*rowH,value=Number(m[metric]),selected=!!selectedFn(name,m),reference=!selected&&!!referenceFn(name,m);let score=span<1e-12?1:(lower?(max-value)/span:(value-min)/span);score=Math.max(.035,Math.min(1,score));
-  if(selected){ctx.fillStyle="rgba(42,120,214,.09)";ctx.fillRect(0,y+1,w,rowH-2)}else if(i%2===0){ctx.fillStyle="rgba(130,145,158,.055)";ctx.fillRect(0,y+1,w,rowH-2)}
-  ctx.strokeStyle=css("--grid","#dde0e2");ctx.beginPath();ctx.moveTo(0,y+rowH);ctx.lineTo(w,y+rowH);ctx.stroke();
-  ctx.textAlign="left";ctx.font='500 9px "IBM Plex Mono",monospace';ctx.fillStyle=css("--m","#68727b");ctx.fillText(String(i+1).padStart(2,"0"),4,y+rowH*.57);
-  ctx.font='600 11px "IBM Plex Sans",sans-serif';ctx.fillStyle=selected?css("--b","#2a78d6"):css("--t","#15191d");ctx.fillText(shorten(labelFn?labelFn(name):name,left-48),31,y+rowH*.48);
-  if(selected&&rowH>29){ctx.font='500 8px "IBM Plex Mono",monospace';ctx.fillStyle=css("--b","#2a78d6");ctx.fillText("RETENU SUR VALIDATION",31,y+rowH*.76)}
-  const ty=y+rowH*.34,th=Math.min(14,Math.max(8,rowH*.30));ctx.fillStyle=css("--grid","#dde0e2");ctx.fillRect(barX,ty,barW,th);const fill=Math.max(2,barW*score),c1=selected?css("--b","#2a78d6"):(reference?css("--a","#eb6834"):"#82909c"),c2=selected?"#75b7f5":(reference?"#f2a071":"#b6c0c8"),grad=ctx.createLinearGradient(barX,0,barX+Math.max(2,fill),0);grad.addColorStop(0,c1);grad.addColorStop(1,c2);ctx.fillStyle=grad;ctx.fillRect(barX,ty,Math.min(barW,fill),th);
-  ctx.textAlign="right";ctx.font='600 10px "IBM Plex Mono",monospace';ctx.fillStyle=css("--t","#15191d");ctx.fillText(fmt(value,4),w-4,y+rowH*.58)
- })
+const ROLE_LEGEND=[{name:'Modèle retenu sur la validation',color:'var(--c-selected)'},{name:'Meilleure référence',color:'var(--c-ref)'},{name:'Autres modèles',color:'var(--c-ours)'}];
+const METRIC_INFO={RMSE:['RMSE (points RON)','low'],MAE:['MAE (points RON)','low'],R:['Corrélation R','high'],R2:['Coefficient R²','high']};
+function drawBenchmarkComparison(hostId,sourceRows,metric,selectedFn,referenceFn,labelFn,emptyMessage){
+ const host=$(hostId);if(!host)return;
+ const rows=(sourceRows||[]).filter(([,m])=>m);
+ if(!rows.length){host.textContent=emptyMessage||'Aucun résultat disponible.';return}
+ const role=([name,m])=>selectedFn(name,m)?'var(--c-selected)':referenceFn(name,m)?'var(--c-ref)':'var(--c-ours)';
+ const [label,better]=METRIC_INFO[metric];
+ RIChart.columns(host,{categories:rows.map(([name])=>labelFn?labelFn(name):name),series:[{name:label,values:rows.map(([,m])=>m[metric]),colors:rows.map(role)}],yLabel:label,better:better,digits:4,floor:better==='high'?-1:undefined,legendItems:ROLE_LEGEND,highlight:rows.findIndex(([name,m])=>selectedFn(name,m))});
+}
+function drawSeedRobustness(){
+ const host=$('seedChart');if(!host)return;
+ if(!K){host.textContent='Campagne non calculée : lancez python scripts/run_units.py.';return}
+ const metric=$('seedMetric').value,[label,better]=METRIC_INFO[metric],runs=K.runs;
+ RIChart.columns(host,{categories:runs.map(r=>String(r.seed)),series:[
+   {name:'Modèle retenu sur la validation',color:'var(--c-selected)',values:runs.map(r=>r.control[metric]),notes:runs.map(r=>modelLabel(r.selected))},
+   {name:'Meilleure référence',color:'var(--c-ref)',values:runs.map(r=>r.reference_control[metric]),notes:runs.map(r=>modelLabel(r.reference))}],
+  yLabel:label,better:better,digits:3,floor:better==='high'?-1:undefined,slot:48,height:360});
+}
+function fillSeedCampaign(){
+ if(!K){$('seedSummary').textContent='';return}
+ const runs=K.runs,n=runs.length,mean=a=>a.reduce((x,y)=>x+y,0)/a.length,std=a=>Math.sqrt(a.reduce((x,y)=>x+(y-mean(a))**2,0)/(a.length-1));
+ const diff=runs.map(r=>r.control.RMSE-r.reference_control.RMSE),half=2.093*std(diff)/Math.sqrt(n);
+ const count=f=>diff.filter(f).length,detected=runs.reduce((x,r)=>x+r.faults_detected,0),alarms=runs.filter(r=>r.nominal_false_alarms>0).length;
+ $('seedSummary').textContent='Victoires / défaites / égalités contre la meilleure référence : '+count(d=>d<-1e-9)+' / '+count(d=>d>1e-9)+' / '+count(d=>Math.abs(d)<=1e-9)+
+  '. RMSE moyenne : '+fmt(mean(runs.map(r=>r.control.RMSE)),4)+' ± '+fmt(std(runs.map(r=>r.control.RMSE)),4)+' contre '+fmt(mean(runs.map(r=>r.reference_control.RMSE)),4)+' ± '+fmt(std(runs.map(r=>r.reference_control.RMSE)),4)+
+  '. Différence appariée : '+fmt(mean(diff),4)+' ± '+fmt(half,4)+' (IC 95 %). Pannes détectées : '+detected+' / '+(4*n)+' ; graines avec fausse alarme nominale : '+alarms+'. Couverture moyenne de l’intervalle : '+pct(mean(runs.map(r=>r.coverage)))+'.';
+ $('seedModelRows').innerHTML=Object.keys(runs[0].models).map(name=>{const col=key=>runs.map(r=>r.models[name][key]);
+  return '<tr><td>'+safe(modelLabel(name))+'</td><td class="n">'+fmt(mean(col('RMSE')),4)+' ± '+fmt(std(col('RMSE')),4)+'</td><td class="n">'+fmt(mean(col('MAE')),4)+' ± '+fmt(std(col('MAE')),4)+'</td><td class="n">'+fmt(mean(col('R2')),4)+'</td><td class="n">'+runs.filter(r=>r.selected===name).length+' / '+n+'</td></tr>'}).join('');
 }
 function drawModelComparison(){
  const metric=$("modelMetric").value;
@@ -318,5 +321,5 @@ function fillDiagnostics(){let d=R.residual_diagnostics||{};$('diagLag1').textCo
 function fillFaultCampaign(){let f=R.fault_campaign||{};$('faultNominal').textContent=f.nominal_false_alarms??'—';$('faultSamples').textContent=f.n??'—';let sc=f.scenarios||[];$('faultDetected').textContent=sc.filter(v=>v.detected).length+' / '+sc.length;$('faultContinuity').textContent=pct(sc.length?sc.reduce((a,v)=>a+v.service_continuity,0)/sc.length:null);$('faultRows').innerHTML=sc.map(v=>'<tr><td>'+safe(v.label)+'</td><td><span class="sev '+(v.detected?'normal':'warning')+'">'+(v.detected?'Oui':'Non')+'</span></td><td class="n">'+(v.detection_delay_minutes===null?'n/d':fmt(v.detection_delay_minutes,1))+'</td><td class="n">'+v.false_alarms_before_fault+'</td><td class="n">'+pct(v.service_continuity)+'</td><td class="n">'+(v.rmse_analyzer_only===null?'n/d':fmt(v.rmse_analyzer_only,4))+'</td><td class="n">'+fmt(v.rmse_published,4)+'</td></tr>').join('');$('faultNote').textContent=f.note||'Scénarios non disponibles.'}
 function fillCampaign(){if(!C){$('campN').textContent='n/d';$('campCoverage').textContent='n/d';return}$('campN').textContent=C.n;$('campCso').textContent=C.cso_selected_count+'/'+C.n;$('campGain').textContent=fmt(C.mean_rmse_gain_percent,1)+'%';$('campCoverage').textContent=pct(C.mean_interval_coverage);$('campRef').textContent=fmt(C.mean_rmse_reference,4);$('campSelected').textContent=fmt(C.mean_rmse_selected,4);$('campMae').textContent=fmt(C.mean_mae_reference,4)+' / '+fmt(C.mean_mae_selected,4);$('campWins').textContent=(C.wins??'—')+' / '+(C.losses??'—')+' / '+(C.ties??'—');$('campLowCoverage').textContent=(C.coverage_below_90_count??'—')+'/'+C.n;$('campCI').textContent=Array.isArray(C.bootstrap_95_percentile_ci_gain_percent)?fmt(C.bootstrap_95_percentile_ci_gain_percent[0],2)+'% → '+fmt(C.bootstrap_95_percentile_ci_gain_percent[1],2)+'%':'n/d';$('campP').textContent=fmt(C.wilcoxon_one_sided_pvalue,5)}
 function fillGuardian(){let s=G||{};$('gNormal').textContent=(s.normal_points||0).toLocaleString('fr-FR');$('gWarning').textContent=(s.warning_points||0).toLocaleString('fr-FR');$('gCritical').textContent=(s.critical_points||0).toLocaleString('fr-FR');$('gAverage').textContent=fmt(s.average_score,1)+'/100';let overall=s.overall_status||'normal';$('guardianOverall').textContent='STATUT '+({normal:'NORMAL',warning:'À SURVEILLER',critical:'CRITIQUE'}[overall]||overall.toUpperCase());$('guardianOverall').style.borderColor=overall==='critical'?'#82434b':overall==='warning'?'#735a31':'#2f665a';let rows=GA.slice(-15).reverse();$('guardianEvents').innerHTML=rows.length?rows.map(e=>'<tr class="alert-row"><td>'+safe(e.index)+'</td><td><span class="sev '+safe(e.severity)+'">'+safe(e.severity)+'</span></td><td>'+safe((e.reasons||[]).join(' · '))+'</td><td>'+fmt(e.score,1)+'</td></tr>').join(''):'<tr><td colspan="4">Aucun événement Guardian sur cette séquence.</td></tr>'}
-fillTables();fillGuardian();fillDiagnostics();fillFaultCampaign();fillCampaign();bindRonChartTooltip('overviewChart','overviewTip');bindRonChartTooltip('predictionChart','predictionTip');updatePoint();updatePrediction();updateCatalyst();drawAll();window.addEventListener('resize',drawAll);
+fillTables();fillGuardian();fillDiagnostics();fillFaultCampaign();fillCampaign();fillSeedCampaign();$('seedMetric').addEventListener('change',drawSeedRobustness);bindRonChartTooltip('overviewChart','overviewTip');bindRonChartTooltip('predictionChart','predictionTip');updatePoint();updatePrediction();updateCatalyst();drawAll();window.addEventListener('resize',drawAll);
 </script></body></html>

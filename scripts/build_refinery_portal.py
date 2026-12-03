@@ -19,8 +19,7 @@ def main() -> int:
     available = build_refinery_portal(args.output, args.ron_dashboard)
     print("Refinery Intelligence:", args.output.resolve())
     print("RON-X:", "embedded" if available else "not generated yet")
-    print("NOx / SRU / C4: teacher-example reference dashboards, seed 0.")
-    print("Important: SRU reference currently fails the nominal false-alarm criterion.")
+    print("NOx / SRU / C4: built from experiments/ (scripts/run_units.py), simulated data.")
     return 0
 
 

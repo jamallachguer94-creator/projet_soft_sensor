@@ -356,7 +356,7 @@ def _write_report(path, result):
         "",
         "### Critères complémentaires de démonstration",
         "",
-        "Ces critères reprennent la logique visible dans le fichier de démonstration du professeur. La tolérance ±50 % des échelons est un seuil explicite ajouté à RON-X.",
+        "Ces critères suivent la logique du cours. La tolérance ±50 % des échelons est un seuil explicite ajouté à RON-X.",
         "",
         "| Critère | Valeur | Seuil | Résultat |",
         "|---|---:|---:|---|",

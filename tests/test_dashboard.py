@@ -5,12 +5,9 @@ import ronx.dashboard as dashboard_module
 from ronx.dashboard import write_dashboard
 
 
-def test_dashboard_embeds_data_and_exposes_main_sections(tmp_path: Path, monkeypatch):
+def test_dashboard_embeds_data_and_exposes_main_sections(tmp_path: Path):
     destination = tmp_path / "dashboard.html"
     diagnostic = tmp_path / "diagnostic_4plot.png"
-    teacher_plot = tmp_path / "teacher_4plot_ron.png"
-    teacher_plot.write_bytes(base64.b64decode("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+a1WQAAAAASUVORK5CYII="))
-    monkeypatch.setattr(dashboard_module, "_TEACHER_RON_4PLOT", teacher_plot)
     diagnostic.write_bytes(base64.b64decode("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+a1WQAAAAASUVORK5CYII="))
     write_dashboard(destination, {"seed": 107094}, [{"index": 0, "ron_estimate": 98.1}])
 
@@ -30,9 +27,10 @@ def test_dashboard_embeds_data_and_exposes_main_sections(tmp_path: Path, monkeyp
     assert "modelComparisonChart" in html
     assert "MLP locaux + agrégation floue" in html
     assert "diagnostic_4plot.png" in html
-    assert "4-plot original du professeur · RON" in html
     assert "data:image/png;base64," in html
-    assert "__TEACHER_RON_4PLOT_PANEL__" not in html
+    assert "du professeur" not in html
+    assert "__CHARTS_JS__" not in html and "__CHARTS_CSS__" not in html
+    assert "window.RIChart" in html
     assert "function bindRonChartTooltip(canvasId,tipId)" in html
     assert "function plot(id,series,marker,showState=false)" in html
     assert "const values=const values=" not in html
@@ -42,13 +40,11 @@ def test_dashboard_embeds_data_and_exposes_main_sections(tmp_path: Path, monkeyp
     assert "ron_truth" in html
     assert 'src="data:image/png;base64,' in html
     assert 'data-source="diagnostic_4plot.png"' in html
-    assert "0.98013" in html
     assert "prefers-reduced-motion:reduce" in html
     assert "Mode sombre" in html
 
-def test_dashboard_renders_optional_model_zoo_comparison_and_report_controls(tmp_path: Path, monkeypatch):
+def test_dashboard_renders_optional_model_zoo_comparison_and_report_controls(tmp_path: Path):
     destination = tmp_path / "dashboard.html"
-    monkeypatch.setattr(dashboard_module, "_TEACHER_RON_4PLOT", tmp_path / "missing.png")
     benchmark = {
         "comparison": {
             "unit": "RON",
@@ -95,14 +91,16 @@ def test_dashboard_renders_optional_model_zoo_comparison_and_report_controls(tmp
     assert "modelZooMetric" in html
 
 
-def test_dashboard_uses_progressive_traces_and_ranked_model_comparisons(tmp_path: Path, monkeypatch):
+def test_dashboard_uses_progressive_traces_and_column_comparisons(tmp_path: Path, monkeypatch):
     destination = tmp_path / "dashboard.html"
-    monkeypatch.setattr(dashboard_module, "_TEACHER_RON_4PLOT", tmp_path / "missing.png")
+    monkeypatch.setattr(dashboard_module, "_RON_CAMPAIGN", tmp_path / "missing.json")
     write_dashboard(destination, {"seed": 107094}, [{"index": 0, "ron_estimate": 98.1}])
     html = destination.read_text(encoding="utf-8")
 
     assert "function drawBenchmarkComparison(" in html
-    assert "SCORE RELATIF · PLUS LONG = MIEUX" in html
+    assert "RIChart.columns(" in html
+    assert "SCORE RELATIF" not in html
+    assert "function drawSeedRobustness()" in html
+    assert '"campaign":null' in html
     assert "const limit=Math.min(a.values.length-1,last)" in html
-    assert ".chartbox.model{height:470px}" in html
     assert "},180);" in html
