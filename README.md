@@ -79,3 +79,12 @@ Puis ouvrir `results/refinery_intelligence/index.html`. Les trois nouveaux espac
 ## Dossier original `resultats/` du professeur
 
 Le dossier pédagogique `resultats/` est fourni dans l'archive téléchargeable `resultats_professeur_et_4plots.zip`. Décompresse cette archive à la racine du dépôt avant de reconstruire le portail. Elle contient `graine_0/metriques.json`, le rapport, les quatre PNG originaux 4-plot, les figures de suivi/corrélation/supervision et la campagne complète `campagne/campagne.json` (graines 100–119). Les PNG ne sont ni convertis en WebP ni recompressés. Le code privilégie le dossier original et prévoit des chemins de repli dans `src/ronx/data/`.
+
+
+## Socle scientifique partagé
+
+Une première bibliothèque commune de préparation des séries temporelles, de
+comparaison appariée sur les mêmes échantillons et de traçabilité des expériences
+est disponible dans `src/refinery_intelligence/`. Elle ne modifie pas le pipeline
+RON-X existant et n'invente aucun résultat pour NOx, SRU ou C4. Voir
+[`docs/SHARED_ENGINE.md`](docs/SHARED_ENGINE.md) pour le contrat et les limites.
