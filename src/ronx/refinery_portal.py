@@ -23,7 +23,7 @@ def _teacher_asset(result_path: str, fallback_name: str) -> Path:
 
 
 _TEACHER_CAMPAIGN = _teacher_asset(
-    "campagne/campagne.json", "teacher_campaign_100_119.json"
+    "campagne/campagne.json", "teacher_campaign_100_119.compact.json.gz.b64"
 )
 _TEACHER_4PLOTS = {
     "nox": _teacher_asset("graine_0/figures/nox_4plot.png", "teacher_4plot_nox.png"),
@@ -31,6 +31,22 @@ _TEACHER_4PLOTS = {
     "sulfur": _teacher_asset("graine_0/figures/sru_4plot.png", "teacher_4plot_sulfur.png"),
     "c4": _teacher_asset("graine_0/figures/c4_4plot.png", "teacher_4plot_c4.png"),
 }
+
+
+def _load_teacher_campaign(path: Path) -> dict:
+    """Load the teacher's campaign JSON or its bundled gzip/base64 text copy."""
+    path = Path(path)
+    if path.suffix == ".b64":
+        encoded = path.read_text(encoding="ascii").strip()
+        compressed = base64.b64decode(encoded, validate=True)
+        payload = gzip.decompress(compressed).decode("utf-8")
+        campaign = json.loads(payload)
+    else:
+        campaign = json.loads(path.read_text(encoding="utf-8"))
+
+    if not isinstance(campaign, dict):
+        raise ValueError(f"Invalid teacher campaign payload: {path}")
+    return campaign
 
 
 def build_refinery_portal(output: Path, ron_dashboard: Path) -> bool:
@@ -61,7 +77,7 @@ def build_refinery_portal(output: Path, ron_dashboard: Path) -> bool:
 
     teacher_campaign = None
     if _TEACHER_CAMPAIGN.is_file():
-        teacher_campaign = json.loads(_TEACHER_CAMPAIGN.read_text(encoding="utf-8"))
+        teacher_campaign = _load_teacher_campaign(_TEACHER_CAMPAIGN)
 
     payload = json.dumps(
         {
