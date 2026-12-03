@@ -791,12 +791,13 @@ function replayQuantile(values,q){
  const p=(sorted.length-1)*q,lo=Math.floor(p),fraction=p-lo;
  return sorted[lo]+(sorted[Math.min(lo+1,sorted.length-1)]-sorted[lo])*fraction;
 }
-function unitReplaySvg(key,d,index){
+function unitReplaySvg(key,d,index,progressive=false){
  const replay=d.rejeu||{},time=replay.t_h||[];
  const truth=unitReplaySeries(d,"vrai"),analyzer=unitReplaySeries(d,"analyseur"),published=unitReplaySeries(d,"publie");
  const count=Math.max(time.length,truth.length,analyzer.length,published.length);
  if(count<2)return '<div class="dash-note warning">Les séries temporelles de cet exemple ne sont pas disponibles.</div>';
- const last=Math.max(0,Math.min(count-1,Math.round(Number(index)||0)));
+ const selected=Math.max(0,Math.min(count-1,Math.round(Number(index)||0)));
+ const last=progressive?selected:count-1;
  const core=[...replayFinite(truth),...replayFinite(published)],anSorted=replayFinite(analyzer).sort((a,b)=>a-b);
  let lo=Math.min(...core,anSorted.length?anSorted[Math.floor((anSorted.length-1)*.005)]:Infinity);
  let hi=Math.max(...core,anSorted.length?anSorted[Math.ceil((anSorted.length-1)*.995)]:-Infinity);
@@ -834,9 +835,9 @@ function unitReplaySvg(key,d,index){
   bands+='<rect x="'+X(start).toFixed(2)+'" y="'+(top+plotH+16)+'" width="'+Math.max(1,X(end)-X(start)).toFixed(2)+'" height="10" fill="'+color+'" opacity=".85"/>';
   start=end;
  }
- const xx=X(last),state=states[last]||"NOMINAL";
+ const xx=X(selected),state=states[selected]||"NOMINAL";
  const dot=(values,clip,cls)=>{
-  const raw=values[last];if(raw===null||raw===undefined||raw===""||!Number.isFinite(Number(raw)))return "";
+  const raw=values[selected];if(raw===null||raw===undefined||raw===""||!Number.isFinite(Number(raw)))return "";
   const v=clip?Math.max(lo,Math.min(hi,Number(raw))):Number(raw);
   return '<circle class="replay-current '+cls+'" cx="'+xx.toFixed(2)+'" cy="'+Y(v).toFixed(2)+'" r="5"/>';
  };
@@ -848,7 +849,7 @@ function unitReplaySvg(key,d,index){
   dot(truth,false,"truth-dot")+dot(analyzer,true,"analyzer-dot")+dot(published,false,"published-dot")+'</g>'+bands+
   '<text class="replay-axis-label" x="'+(left+plotW/2)+'" y="'+(H-8)+'" text-anchor="middle">TEMPS · HEURES</text>'+
   '<text class="replay-axis" x="'+left+'" y="'+(H-22)+'">ÉTAT : '+esc(state)+'</text>'+
-  '<text class="replay-axis" x="'+(W-right)+'" y="'+(H-22)+'" text-anchor="end">POINT '+(last+1)+' / '+count+'</text></svg>';
+  '<text class="replay-axis" x="'+(W-right)+'" y="'+(H-22)+'" text-anchor="end">POINT '+(selected+1)+' / '+count+'</text></svg>';
 }
 function unitReplayPanel(key,d,info){
  const published=unitReplaySeries(d,"publie"),analyzer=unitReplaySeries(d,"analyseur"),truth=unitReplaySeries(d,"vrai");
@@ -885,11 +886,11 @@ function startUnitReplay(key){
  if(state.timer){stopUnitReplay(key);return;}
  if(state.index>=count-1)drawUnitSample(key,0);
  document.querySelectorAll('[data-unit-replay-toggle="'+key+'"]').forEach(button=>{button.textContent="Ⅱ Pause";button.setAttribute("aria-label","Mettre en pause la séquence "+key);});
- const step=2;
+ const step=1;
  state.timer=setInterval(()=>{
-  state.index=Math.min(count-1,state.index+step);drawUnitSample(key,state.index);
+  state.index=Math.min(count-1,state.index+step);drawUnitSample(key,state.index,true);
   if(state.index>=count-1)stopUnitReplay(key);
- },40);
+ },120);
 }
 function showUnitReplayTooltip(key,event,wrap){
  const d=PORTAL.refineryExamples.units[unitMap[key]];if(!d)return;
@@ -916,7 +917,7 @@ function bindUnitReplayPanels(root,key){
   wrap.addEventListener("pointerleave",()=>{const tip=wrap.querySelector('[data-unit-replay-tooltip="'+key+'"]');if(tip)tip.hidden=true;});
  });
 }
-function drawUnitSample(key,index){
+function drawUnitSample(key,index,progressive=false){
  const d=PORTAL.refineryExamples.units[unitMap[key]],root=document.querySelector('[data-unit-dashboard="'+key+'"]');
  if(!d||!root)return;
  const published=unitReplaySeries(d,"publie"),analyzer=unitReplaySeries(d,"analyseur"),truth=unitReplaySeries(d,"vrai");
@@ -929,7 +930,7 @@ function drawUnitSample(key,index){
  }));
  root.querySelectorAll('[data-unit-scrubber="'+key+'"]').forEach(slider=>{slider.value=String(i);});
  root.querySelectorAll('[data-unit-scrubber-label="'+key+'"]').forEach(label=>{label.textContent=(i+1)+" / "+count;});
- root.querySelectorAll('[data-unit-replay-svg="'+key+'"]').forEach(svg=>{svg.outerHTML=unitReplaySvg(key,d,i);});
+ root.querySelectorAll('[data-unit-replay-svg="'+key+'"]').forEach(svg=>{svg.outerHTML=unitReplaySvg(key,d,i,progressive);});
  const state=unitReplayState[key]||(unitReplayState[key]={index:i,timer:null});state.index=i;
 }
 function buildUnitOverview(key,d,info,m,passed,total){
