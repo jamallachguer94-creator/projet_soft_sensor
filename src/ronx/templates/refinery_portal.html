@@ -794,7 +794,8 @@ function replayQuantile(values,q){
  const p=(sorted.length-1)*q,lo=Math.floor(p),fraction=p-lo;
  return sorted[lo]+(sorted[Math.min(lo+1,sorted.length-1)]-sorted[lo])*fraction;
 }
-function unitReplaySvg(key,d,index,progressive=false){
+function unitReplaySvg(key,d,index){
+ const progressive=Boolean(arguments[3]);
  const replay=d.rejeu||{},time=replay.t_h||[];
  const truth=unitReplaySeries(d,"vrai"),analyzer=unitReplaySeries(d,"analyseur"),published=unitReplaySeries(d,"publie");
  const count=Math.max(time.length,truth.length,analyzer.length,published.length);
@@ -889,11 +890,11 @@ function startUnitReplay(key){
  if(state.timer){stopUnitReplay(key);return;}
  if(state.index>=count-1){state.index=0;drawUnitSample(key,0,true);}
  document.querySelectorAll('[data-unit-replay-toggle="'+key+'"]').forEach(button=>{button.textContent="Ⅱ Pause";button.setAttribute("aria-label","Mettre en pause la séquence "+key);});
- const step=1;
+ const step=2;
  state.timer=setInterval(()=>{
   state.index=Math.min(count-1,state.index+step);drawUnitSample(key,state.index,true);
   if(state.index>=count-1)stopUnitReplay(key);
- },120);
+ },240);
 }
 function showUnitReplayTooltip(key,event,wrap){
  const d=PORTAL.refineryExamples.units[unitMap[key]];if(!d)return;
@@ -1054,7 +1055,7 @@ function teacher4PlotPanel(key,d){
  }[key]||{title:"Diagnostic des résidus",caption:"Archive pédagogique"};
  const diagnostic=src
   ? '<img class="teacher-4plot-image" src="'+src+'" alt="4-plot original '+esc(config.title)+'"><div class="dash-note">Figure originale de référence, affichée sans reconstruction. Les courbes ci-dessous sont conservées comme diagnostic indépendant lorsqu’elles sont disponibles.</div>'
-  : buildResidual4plot(d,meta[key],key);
+  : '<div class="dash-note warning">Le PNG original est absent : les quatre graphiques sont reconstruits à partir des séries de rejeu disponibles, sans inventer de mesures.</div>'+buildResidual4plot(d,meta[key],key);
  const replay=d.rejeu||{},count=Math.max(
   (replay.vrai||[]).length||0,
   (replay.publie||[]).length||0,
