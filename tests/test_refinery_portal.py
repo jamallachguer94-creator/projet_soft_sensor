@@ -230,3 +230,49 @@ def test_other_units_get_the_same_process_explorer_as_ron(tmp_path: Path, monkey
     for tag in ("FO1", "FO6", "FG1", "FG12", "MEA_GAS", "AIR_MEA_2", "u1_T_tete", "u9_T_eau"):
         assert tag in html
     assert "Les séries temporelles des tags d’entrée ne sont pas présentes" in html
+
+
+def test_bundled_teacher_campaign_has_all_twenty_seeds_for_nox_sru_and_c4():
+    import ronx.refinery_portal as portal_module
+
+    campaign = portal_module._load_teacher_campaign(portal_module._TEACHER_CAMPAIGN)
+
+    assert campaign["graines"] == list(range(100, 120))
+    summaries = {row["nom"]: row for row in campaign["synthese"]}
+    assert summaries["nox"]["valides"] == 15
+    assert summaries["sru"]["valides"] == 7
+    assert summaries["c4"]["valides"] == 15
+
+    for unit in ("nox", "sru", "c4"):
+        detail = campaign["detail"][unit]
+        rows = detail["lignes"]
+        assert len(rows) == 20
+        assert [row["graine"] for row in rows] == list(range(100, 120))
+        assert all("criteres" in row and isinstance(row["criteres"], dict) for row in rows)
+        assert all("duree_s" in row for row in rows)
+        assert all("delais" in row and "detectees" in row for row in rows)
+
+
+def test_portal_embeds_and_labels_the_three_original_20_seed_campaigns(tmp_path: Path, monkeypatch):
+    import ronx.refinery_portal as portal_module
+
+    destination = tmp_path / "refinery" / "index.html"
+    missing_dashboard = tmp_path / "ronx" / "dashboard_ronx.html"
+    monkeypatch.setattr(portal_module, "_TEACHER_4PLOTS", {})
+    monkeypatch.setattr(portal_module, "_TEACHER_CAMPAIGN", portal_module._TEACHER_CAMPAIGN)
+
+    assert build_refinery_portal(destination, missing_dashboard) is False
+    html = destination.read_text(encoding="utf-8")
+
+    assert '"teacherCampaign":{' in html
+    assert '"graines":[100,101,102,103,104,105,106,107,108,109,110,111,112,113,114,115,116,117,118,119]' in html
+    assert '"nom":"nox"' in html
+    assert '"nom":"sru"' in html
+    assert '"nom":"c4"' in html
+    assert '"valides":15' in html
+    assert '"valides":7' in html
+    assert "function campaignRmseChart(rows)" in html
+    assert "function applyCampaignFilter(key)" in html
+    assert 'data-campaign-filter="valid"' in html
+    assert 'data-campaign-filter="failed"' in html
+    assert 'campaignKey=key==="sulfur"?"sru":key' in html
