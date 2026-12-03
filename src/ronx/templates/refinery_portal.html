@@ -219,6 +219,45 @@ body.ron-mode{overflow:hidden}
 .export-actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:12px}
 @media(max-width:760px){.unit-subnav{top:var(--head-h,120px)}.dash-4plots{grid-template-columns:1fr}}
 
+
+/* RON-X-style process explorer for the three additional refinery units */
+.unit-process-workspace{display:grid;gap:12px}
+.unit-process-explorer{padding:15px;background:var(--panel);border:1px solid var(--line);border-radius:4px;min-width:0}
+.unit-process-explorer-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+.unit-process-explorer-head h2{font-size:16px;margin:0 0 3px}
+.unit-process-explorer-head p{font-size:11px;color:var(--muted);margin:0}
+.unit-process-select{display:grid;gap:4px;min-width:min(100%,250px)}
+.unit-process-select label{font-size:10px;color:var(--muted)}
+.unit-process-select select{width:100%;min-height:36px;background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:3px;padding:7px 9px;font:500 11px "IBM Plex Sans",sans-serif}
+.unit-process-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:12px}
+.unit-process-kpi{padding:10px 12px;background:var(--bg);border:1px solid var(--line);border-radius:3px;min-width:0}
+.unit-process-kpi label{display:block;color:var(--muted);font-size:10px}
+.unit-process-kpi b{display:block;font:500 18px "IBM Plex Mono",monospace;margin:5px 0 2px;overflow-wrap:anywhere}
+.unit-process-kpi small{font-size:9px;color:var(--muted)}
+.unit-process-chart-wrap{position:relative;min-width:0}
+.unit-process-chart{display:block;width:100%;height:auto;min-height:245px;background:var(--bg);border:1px solid var(--line);border-radius:3px}
+.unit-process-chart text{fill:var(--muted);font:10px "IBM Plex Mono",monospace}
+.unit-process-chart .process-grid{stroke:var(--line);stroke-width:1}
+.unit-process-chart .process-truth{fill:none;stroke:var(--text);stroke-width:1.8}
+.unit-process-chart .process-analyzer{fill:none;stroke:var(--orange);stroke-width:1.6}
+.unit-process-chart .process-published{fill:none;stroke:var(--blue);stroke-width:2.2}
+.unit-process-chart .process-input{fill:none;stroke:var(--blue);stroke-width:2}
+.unit-process-chart .process-cursor{stroke:var(--text);stroke-width:1.2;stroke-dasharray:5 4;opacity:.8}
+.unit-process-legend{display:flex;gap:13px;flex-wrap:wrap;margin:8px 0 0;color:var(--muted);font-size:10px}
+.unit-process-legend span{display:inline-flex;align-items:center;gap:6px}
+.unit-process-legend i{width:15px;height:3px;display:inline-block;border-radius:2px}
+.unit-process-play{display:flex;gap:10px;align-items:center;padding:9px 10px;margin-top:10px;background:var(--bg);border:1px solid var(--line);border-radius:3px}
+.unit-process-play input{flex:1;min-width:40px;accent-color:var(--blue)}
+.unit-process-play small{font:500 10px "IBM Plex Mono",monospace;color:var(--muted);white-space:nowrap}
+.unit-process-source{margin-top:9px;padding:9px 11px;background:var(--bg);border:1px solid var(--line);color:var(--muted);font-size:10px}
+.unit-process-source.warning{border-color:var(--orange);background:color-mix(in srgb,var(--orange) 7%,var(--panel))}
+.unit-process-flow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.unit-process-flow .dash-flow-step{min-height:86px;transition:transform .18s,border-color .18s}
+.unit-process-flow .dash-flow-step:hover{transform:translateY(-2px);border-color:var(--blue)}
+.unit-process-svg{height:auto;min-height:210px}
+@media(max-width:900px){.unit-process-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.unit-process-flow{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.unit-process-explorer{padding:10px}.unit-process-explorer-head{display:grid}.unit-process-select{min-width:0}.unit-process-kpi{padding:8px}.unit-process-kpi b{font-size:15px}.unit-process-flow{grid-template-columns:1fr}.unit-process-play{gap:6px}}
+
 </style>
 </head>
 <body>
@@ -494,6 +533,188 @@ function residualQQSvg(v,unit){
  content+='<line x1="'+mx(xmin)+'" y1="'+my(intercept+slope*xmin)+'" x2="'+mx(xmax)+'" y2="'+my(intercept+slope*xmax)+'" stroke="var(--orange)" stroke-width="1.7"/>';
  for(const p of pts)content+='<circle cx="'+mx(p[0]).toFixed(2)+'" cy="'+my(p[1]).toFixed(2)+'" r="2" fill="var(--blue)" opacity=".65"/>';
  return residualFrame(content,"Diagramme de probabilité normale","Quantiles théoriques","Quantiles observés ("+unit+")");
+}
+
+ 
+const unitProcessTagSpecs={
+ nox:[
+  ...Array.from({length:6},(_,i)=>({tag:"FO"+(i+1),label:"Fuel oil · ligne "+(i+1),unit:"débit"})),
+  ...Array.from({length:12},(_,i)=>({tag:"FG"+(i+1),label:"Fuel gas · ligne "+(i+1),unit:"débit"}))
+ ],
+ sulfur:[
+  {tag:"MEA_GAS",label:"Débit de gaz amine",unit:"débit"},
+  {tag:"AIR_MEA",label:"Débit d’air principal amine",unit:"débit"},
+  {tag:"AIR_MEA_2",label:"Débit d’air de trim",unit:"débit"},
+  {tag:"SWS_GAS_TOT",label:"Débit total gaz SWS",unit:"débit"},
+  {tag:"AIR_SWS_TOT",label:"Débit total air SWS",unit:"débit"}
+ ],
+ c4:[
+  {tag:"u1_T_tete",label:"Température de tête",unit:"°C"},
+  {tag:"u2_P_tete",label:"Pression de tête",unit:"pression"},
+  {tag:"u3_reflux",label:"Débit de reflux",unit:"débit"},
+  {tag:"u4_vers_aval",label:"Débit vers l’aval",unit:"débit"},
+  {tag:"u5_T_plateau6",label:"Température du plateau 6",unit:"°C"},
+  {tag:"u6_T_pied",label:"Température de pied 1",unit:"°C"},
+  {tag:"u7_T_pied",label:"Température de pied 2",unit:"°C"},
+  {tag:"u8_charge",label:"Débit de charge",unit:"débit"},
+  {tag:"u9_T_eau",label:"Température d’eau",unit:"°C"}
+ ]
+};
+function processNormalizeTag(value){return String(value||"").toLowerCase().replace(/[^a-z0-9]/g,"");}
+function processNumericSeries(value,depth=0){
+ if(depth>5||value===null||value===undefined)return null;
+ if(Array.isArray(value)){
+  if(value.length>1&&value.every(v=>v===null||v===undefined||v===""||Number.isFinite(Number(v))))return value.map(v=>v===null||v===undefined||v===""?null:Number(v));
+  if(value.length>1&&value.every(v=>v&&typeof v==="object"&&!Array.isArray(v))){
+   for(const key of ["value","valeur","measurement","mesure","y","reading"]){
+    const series=value.map(row=>row[key]??null);
+    if(series.filter(v=>v!==null&&v!==undefined&&v!==""&&Number.isFinite(Number(v))).length>1)return series.map(v=>v===null||v===undefined||v===""?null:Number(v));
+   }
+  }
+  return null;
+ }
+ if(typeof value==="object"){
+  for(const key of ["values","valeurs","serie","series","data","signal","samples","historique","history","y","measurements"]){
+   if(value[key]!==undefined){const found=processNumericSeries(value[key],depth+1);if(found)return found;}
+  }
+ }
+ return null;
+}
+function findUnitProcessTagSeries(root,tag){
+ const wanted=processNormalizeTag(tag),seen=new Set();
+ function walk(node,depth=0){
+  if(depth>10||node===null||node===undefined||typeof node!=="object"||seen.has(node))return null;
+  seen.add(node);
+  if(Array.isArray(node)){
+   if(node.length>1&&node.every(row=>row&&typeof row==="object"&&!Array.isArray(row))){
+    const direct=node.map(row=>row[tag]??row.tags?.[tag]??row.variables?.[tag]??null);
+    if(direct.filter(v=>v!==null&&v!==undefined&&v!==""&&Number.isFinite(Number(v))).length>1)return direct.map(v=>v===null||v===undefined||v===""?null:Number(v));
+   }
+   for(const item of node){const found=walk(item,depth+1);if(found)return found;}
+   return null;
+  }
+  for(const [name,value] of Object.entries(node)){
+   if(processNormalizeTag(name)===wanted){
+    const series=processNumericSeries(value);
+    if(series&&series.length>1)return series;
+   }
+  }
+  for(const [name,value] of Object.entries(node)){
+   if(name==="rejeu"||name==="tableau"||name==="criteres")continue;
+   if(value&&typeof value==="object"){const found=walk(value,depth+1);if(found)return found;}
+  }
+  return null;
+ }
+ return walk(root);
+}
+function processSameSeries(a,b){
+ if(a===b)return true;
+ if(!Array.isArray(a)||!Array.isArray(b)||a.length!==b.length)return false;
+ for(let i=0;i<a.length;i++){
+  const x=a[i],y=b[i];
+  if(x===y)continue;
+  if(x===null||x===undefined||y===null||y===undefined||Number(x)!==Number(y))return false;
+ }
+ return true;
+}
+function unitProcessCatalog(key,d,info){
+ const available=[];
+ for(const spec of unitProcessTagSpecs[key]||[]){
+  const values=findUnitProcessTagSeries(d,spec.tag);
+  if(values)available.push({id:"tag:"+spec.tag,kind:"tag",label:spec.tag+" · "+spec.label,tag:spec.tag,unit:spec.unit,values:values});
+ }
+ if(available.length)return available;
+ const outputs=Array.isArray(d.sorties)&&d.sorties.length?d.sorties:[info.target||info.code],catalog=[],seen=[];
+ for(let i=0;i<outputs.length;i++){
+  const truth=unitReplaySeries(d,"vrai",i),analyzer=unitReplaySeries(d,"analyseur",i),published=unitReplaySeries(d,"publie",i);
+  if(!truth.length&&!analyzer.length&&!published.length)continue;
+  if(seen.some(item=>processSameSeries(item.truth,truth)&&processSameSeries(item.analyzer,analyzer)&&processSameSeries(item.published,published)))continue;
+  seen.push({truth:truth,analyzer:analyzer,published:published});
+  catalog.push({id:"replay:"+i,kind:"replay",label:String(outputs[i]||info.target)+" · sortie suivie",outputIndex:i,truth:truth,analyzer:analyzer,published:published,unit:d.unite||info.unit});
+ }
+ return catalog;
+}
+function unitProcessPath(values,left,top,plotW,plotH,min,max){
+ let path="",drawing=false,n=values.length;
+ for(let i=0;i<n;i++){
+  const raw=values[i];
+  if(raw===null||raw===undefined||raw===""||!Number.isFinite(Number(raw))){drawing=false;continue;}
+  const x=left+(i/Math.max(1,n-1))*plotW,y=top+(1-(Number(raw)-min)/(max-min))*plotH;
+  path+=(drawing?"L":"M")+x.toFixed(2)+" "+y.toFixed(2);drawing=true;
+ }
+ return path;
+}
+function unitProcessChartSvg(option,replayIndex,replayCount){
+ const replay=option.kind==="replay",series=replay?[
+  {values:option.truth||[],cls:"process-truth"},
+  {values:option.analyzer||[],cls:"process-analyzer"},
+  {values:option.published||[],cls:"process-published"}
+ ]:[{values:option.values||[],cls:"process-input"}];
+ const all=series.flatMap(item=>(item.values||[]).filter(v=>v!==null&&v!==undefined&&v!==""&&Number.isFinite(Number(v))).map(Number));
+ if(!all.length)return '<div class="dash-note warning">Aucune série numérique disponible pour cette sélection.</div>';
+ let min=Math.min(...all),max=Math.max(...all);if(max-min<1e-10){min-=.5;max+=.5;}const pad=(max-min)*.08;min-=pad;max+=pad;
+ const W=1000,H=320,left=74,right=24,top=20,bottom=55,plotW=W-left-right,plotH=H-top-bottom;
+ const count=Math.max(1,...series.map(item=>item.values.length));
+ const selected=Math.max(0,Math.min(count-1,Math.round((Number(replayIndex)||0)/Math.max(1,replayCount-1)*(count-1))));
+ const x=i=>left+i/Math.max(1,count-1)*plotW,y=v=>top+(1-(Number(v)-min)/(max-min))*plotH;
+ let grid="";
+ for(let i=0;i<=4;i++){const value=min+(max-min)*i/4,yy=y(value);grid+='<line class="process-grid" x1="'+left+'" x2="'+(W-right)+'" y1="'+yy+'" y2="'+yy+'"/><text x="'+(left-10)+'" y="'+(yy+4)+'" text-anchor="end">'+fmt(value,3)+'</text>';}
+ for(let i=0;i<=4;i++){const xx=left+plotW*i/4;grid+='<line class="process-grid" x1="'+xx+'" x2="'+xx+'" y1="'+top+'" y2="'+(top+plotH)+'"/><text x="'+xx+'" y="'+(H-28)+'" text-anchor="middle">'+Math.round((count-1)*i/4)+'</text>';}
+ const paths=series.map(item=>'<path class="'+item.cls+'" d="'+unitProcessPath(item.values,left,top,plotW,plotH,min,max)+'"/>').join("");
+ const xx=left+selected/Math.max(1,count-1)*plotW;
+ return '<svg class="unit-process-chart" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Tendance temporelle du procédé '+esc(option.label)+'">'+grid+paths+
+  '<line class="process-cursor" x1="'+xx+'" x2="'+xx+'" y1="'+top+'" y2="'+(top+plotH)+'"/>'+
+  '<text x="'+(left+plotW/2)+'" y="'+(H-7)+'" text-anchor="middle">ÉCHANTILLON / TEMPS</text><text x="'+(W-right)+'" y="'+(H-28)+'" text-anchor="end">POINT '+(selected+1)+' / '+count+'</text></svg>';
+}
+function unitProcessMonitor(key,d,info){
+ const catalog=unitProcessCatalog(key,d,info),count=Math.max(1,...catalog.map(item=>item.kind==="replay"?Math.max(item.truth.length,item.analyzer.length,item.published.length):(item.values||[]).length));
+ const options=catalog.map(item=>'<option value="'+esc(item.id)+'">'+esc(item.label)+'</option>').join("");
+ const actualInputs=catalog.some(item=>item.kind==="tag");
+ const note=actualInputs
+  ?"Séries numériques trouvées dans l’archive pour les tags sélectionnables. Le curseur suit le point choisi."
+  :"Les séries temporelles des tags d’entrée ne sont pas présentes dans l’archive publiée. Pour éviter d’inventer des mesures, le graphique suit la sortie disponible dans le rejeu (analyseur, Soft Sensor et vérité simulée hors ligne).";
+ return '<div class="unit-process-workspace" data-unit-process-workspace="'+key+'">'+
+  '<div class="unit-process-explorer"><div class="unit-process-explorer-head"><div><div class="eyebrow">'+esc(info.code)+' · PROCESS DATA EXPLORER</div><h2>Surveillance des signaux du procédé</h2><p>Choisir une variable, lire ses statistiques et suivre son évolution.</p></div>'+
+  '<div class="unit-process-select"><label for="unitProcessSelect-'+key+'">Variable suivie</label><select id="unitProcessSelect-'+key+'" data-unit-process-select="'+key+'" '+(catalog.length?"":"disabled")+'>'+options+'</select></div></div>'+
+  '<div class="unit-process-kpis">'+
+  '<div class="unit-process-kpi"><label>Valeur au point sélectionné</label><b data-process-kpi="current">—</b><small data-process-kpi-label="current">Point temporel actif</small></div>'+
+  '<div class="unit-process-kpi"><label>Moyenne de la séquence</label><b data-process-kpi="mean">—</b><small>Sur les valeurs disponibles</small></div>'+
+  '<div class="unit-process-kpi"><label>Minimum / maximum</label><b data-process-kpi="range">—</b><small>Étendue observée</small></div>'+
+  '<div class="unit-process-kpi"><label>Échantillons exploitables</label><b data-process-kpi="count">—</b><small data-process-kpi-label="count">Valeurs numériques</small></div></div>'+
+  '<div class="unit-process-chart-wrap"><div data-unit-process-chart="'+key+'">'+(catalog.length?"":"<div class=\"dash-note warning\">Aucune série temporelle de référence n’est disponible pour cette unité.</div>")+'</div></div>'+
+  '<div class="unit-process-legend" data-unit-process-legend="'+key+'"></div>'+
+  '<div class="unit-process-play"><span class="pill">POINT TEMPOREL</span><input type="range" min="0" max="'+Math.max(0,count-1)+'" value="0" data-unit-process-scrubber="'+key+'" aria-label="Point temporel du procédé '+esc(info.code)+'"><small data-unit-process-position="'+key+'">1 / '+count+'</small></div>'+
+  '<div class="unit-process-source '+(actualInputs?"":"warning")+'">'+esc(note)+'</div></div></div>';
+}
+function drawUnitProcess(key){
+ const d=PORTAL.refineryExamples.units[unitMap[key]],info=meta[key],root=document.querySelector('[data-unit-process-workspace="'+key+'"]');
+ if(!d||!info||!root)return;
+ const catalog=unitProcessCatalog(key,d,info),select=root.querySelector('[data-unit-process-select="'+key+'"]');
+ if(!catalog.length)return;
+ let option=catalog.find(item=>item.id===(select?.value||catalog[0].id))||catalog[0];
+ if(select&&select.value!==option.id)select.value=option.id;
+ const replay=option.kind==="replay",primary=replay?(option.published.length?option.published:(option.analyzer.length?option.analyzer:option.truth)):option.values;
+ const values=(primary||[]).map(v=>v===null||v===undefined||v===""?null:Number(v));
+ const finite=values.filter(v=>v!==null&&Number.isFinite(v));
+ const replayCount=Math.max(1,...catalog.map(item=>item.kind==="replay"?Math.max(item.truth.length,item.analyzer.length,item.published.length):(item.values||[]).length));
+ const timelineIndex=Math.max(0,Math.min(replayCount-1,unitReplayState[key]?.index??replayCount-1));
+ const signalIndex=Math.round(timelineIndex/Math.max(1,replayCount-1)*Math.max(0,values.length-1));
+ const current=values[signalIndex],mean=finite.length?finite.reduce((a,b)=>a+b,0)/finite.length:null,min=finite.length?Math.min(...finite):null,max=finite.length?Math.max(...finite):null;
+ const put=(name,value)=>{const node=root.querySelector('[data-process-kpi="'+name+'"]');if(node)node.textContent=value;};
+ put("current",fmt(current,4)+(current===null||current===undefined?"":(option.unit?" "+option.unit:"")));
+ put("mean",fmt(mean,4));
+ put("range",fmt(min,3)+" → "+fmt(max,3));
+ put("count",fmt(finite.length,0));
+ const currentLabel=root.querySelector('[data-process-kpi-label="current"]');if(currentLabel)currentLabel.textContent=replay?"Sortie publiée / mesure sélectionnée":"Tag "+option.tag;
+ const countLabel=root.querySelector('[data-process-kpi-label="count"]');if(countLabel)countLabel.textContent=values.length+" points dans la série";
+ const chart=root.querySelector('[data-unit-process-chart="'+key+'"]');
+ if(chart)chart.innerHTML=unitProcessChartSvg(option,timelineIndex,replayCount);
+ const legend=root.querySelector('[data-unit-process-legend="'+key+'"]');
+ if(legend)legend.innerHTML=replay?
+  '<span><i style="background:var(--text)"></i>Vérité simulée · offline</span><span><i style="background:var(--orange)"></i>Analyseur</span><span><i style="background:var(--blue)"></i>Soft Sensor publié</span>':
+  '<span><i style="background:var(--blue)"></i>'+esc(option.tag+" · "+option.label)+'</span>';
+ root.querySelectorAll('[data-unit-process-scrubber="'+key+'"]').forEach(slider=>{slider.max=String(replayCount-1);slider.value=String(timelineIndex);});
+ root.querySelectorAll('[data-unit-process-position="'+key+'"]').forEach(label=>{label.textContent=(timelineIndex+1)+" / "+replayCount;});
 }
 
 function processDiagram(key){
@@ -941,6 +1162,7 @@ function drawUnitSample(key,index,progressive=false){
  root.querySelectorAll('[data-unit-scrubber-label="'+key+'"]').forEach(label=>{label.textContent=(i+1)+" / "+count;});
  root.querySelectorAll('[data-unit-replay-svg="'+key+'"]').forEach(svg=>{svg.outerHTML=unitReplaySvg(key,d,i,progressive);});
  const state=unitReplayState[key]||(unitReplayState[key]={index:i,timer:null});state.index=i;
+ drawUnitProcess(key);
 }
 function buildUnitOverview(key,d,info,m,passed,total){
  const published=unitReplaySeries(d,"publie"),latest=unitLastFinite(published),alarms=d.supervision&&d.supervision.alarmes_nominal;
@@ -970,9 +1192,11 @@ function buildUnitView(key){
  if(key==="nox"){
   const rows=[["Fuel oil","FO1–FO6","6 débits de combustible liquide"],["Fuel gas","FG1–FG12","12 débits de combustible gazeux"],["Combustion","Air + combustibles","Réaction thermique dans le four"],["Cheminée","NOx · mg/Nm³","Sortie estimée par le MLP 18-11-1"]];
   c='<div class="dash-grid"><div class="panel"><h2>Schéma du procédé · combustibles vers cheminée</h2><p>Les deux familles de débits alimentent les brûleurs, puis les gaz de combustion passent vers la cheminée.</p>'+processDiagram(key)+'</div><div class="panel"><h2>Étapes et entrées NOx</h2>'+unitTable(["Étape","Tags / grandeurs","Rôle"],rows)+'<div class="dash-note">Le jeu pédagogique comprend 18 débits de combustible, échantillonnés toutes les 60 minutes. Le schéma est conceptuel.</div></div></div>';
+  c+=unitProcessMonitor(key,d,info);
  }else if(key==="sulfur"){
   const rows=[["MEA_GAS","Débit de gaz vers la section amine"],["AIR_MEA","Débit d’air principal amine"],["AIR_MEA_2","Débit d’air de trim corrigé par la boucle"],["SWS_GAS_TOT","Débit total de gaz SWS"],["AIR_SWS_TOT","Débit total d’air SWS"]];
   c='<div class="dash-grid"><div class="panel"><h2>Schéma de la récupération du soufre</h2><p>Gaz, air, réaction, deux sorties et retour de la mesure vers la commande d’air.</p>'+processDiagram(key)+'</div><div class="panel"><h2>Les cinq entrées SRU</h2>'+unitTable(["Tag exact","Grandeur"],rows)+'<h2 style="margin-top:13px">Deux sorties prédites</h2>'+unitTable(["Sortie","Unité"],[["H₂S","% mol"],["SO₂","% mol"]])+'<div class="dash-note">AIR_MEA_2 est l’entrée de trim de la boucle de régulation. Ts = 1 minute.</div></div></div>';
+  c+=unitProcessMonitor(key,d,info);
  }else{
   c='<div class="dash-grid"><div class="panel"><h2>Schéma fonctionnel du procédé</h2><p>Vue conceptuelle des entrées, de l’équipement et des sorties.</p>'+processDiagram(key)+'</div><div class="panel"><h2>Chaîne de traitement</h2><div class="dash-flow">'+info.flow.map((v,i)=>'<div class="dash-flow-step"><b>0'+(i+1)+' · '+["DATA","PROCESS","SOFT SENSOR","OUTPUT"][i]+'</b><span>'+esc(v)+'</span></div>').join('')+'</div><div class="dash-note">Schéma conceptuel ; il ne remplace pas un P&amp;ID.</div></div></div>';
  };
@@ -1189,7 +1413,7 @@ function c4ExportsPanel(){
 function buildC4UnitView(d,info,m,passed,total){
  let out='<div class="unit-dashboard" data-unit-dashboard="c4">'+unitGuideCard("c4","overview");
  out+=unitPageSection("c4","overview",buildUnitOverview("c4",d,info,m,passed,total),true);
- out+=unitPageSection("c4","process",c4ProcessPanel(d,info));
+ out+=unitPageSection("c4","process",c4ProcessPanel(d,info)+unitProcessMonitor("c4",d,info));
  out+=unitPageSection("c4","prediction",c4PredictionPanel(d));
  out+=unitPageSection("c4","variables",c4VariablesPanel(d));
  out+=unitPageSection("c4","models",c4ModelsPanel(d));
@@ -1214,6 +1438,7 @@ function initUnitDashboards(){
   mount.innerHTML=key==="c4"?buildC4UnitView(d,meta[key],model,passed,total):buildUnitView(key);
   bindUnitReplayPanels(mount,key);
   drawUnitSample(key,0);
+  drawUnitProcess(key);
   drawModelBars(key);
   updateUnitGuide(key,"overview");
   const sampleCount=unitReplaySeries(d,"publie").length;
@@ -1320,6 +1545,14 @@ document.addEventListener("change",event=>{
 document.addEventListener("input",event=>{
  const slider=event.target.closest("[data-unit-scrubber]");
  if(slider){stopUnitReplay(slider.dataset.unitScrubber);drawUnitSample(slider.dataset.unitScrubber,Number(slider.value));}
+});
+document.addEventListener("change",event=>{
+ const select=event.target.closest("[data-unit-process-select]");
+ if(select)drawUnitProcess(select.dataset.unitProcessSelect);
+});
+document.addEventListener("input",event=>{
+ const slider=event.target.closest("[data-unit-process-scrubber]");
+ if(slider){stopUnitReplay(slider.dataset.unitProcessScrubber);drawUnitSample(slider.dataset.unitProcessScrubber,Number(slider.value));}
 });
 document.addEventListener("click",event=>{
  const play=event.target.closest("[data-unit-replay-toggle]");
