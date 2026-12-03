@@ -63,8 +63,8 @@ Ils couvrent le MAE, deux essais en échelon, quatre pannes injectées, les faus
 Le portail commun regroupe **RON**, **NOx**, **H₂S / SO₂** et **C4**. Les résultats viennent de nos propres expériences sur le simulateur du cours (données simulées).
 
 ```powershell
-python scripts/run_units.py --seed 107094
-python scripts/run_ronx.py --seed 107094 --output results/ronx --with-model-zoo
+python scripts/run_units.py --seed 26519546
+python scripts/run_ronx.py --seed 26519546 --output results/ronx --with-model-zoo
 python scripts/build_refinery_portal.py
 ```
 
@@ -72,7 +72,8 @@ Puis ouvrir `results/refinery_intelligence/index.html`. Protocole, résultats et
 
 ## TP
 
-Le dossier `tp/` contient `mon_softsensor.py` (les fonctions du TP), le simulateur, le test d'autocorrection et le notebook du cours.
+Le dossier `tp/` contient `mon_softsensor.py` (les fonctions du TP), le simulateur, le test d'autocorrection, les critères fixés à l'avance (`criteres.py`), le notebook exécuté et ses résultats.
+Le rapport est dans `rapport/` : `python rapport/generer_rapport.py` réécrit `rapport.tex` à partir des résultats, puis compiler avec `pdflatex` (deux fois).
 
 ```powershell
 cd tp

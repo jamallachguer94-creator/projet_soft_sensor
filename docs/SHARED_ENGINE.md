@@ -76,7 +76,7 @@ La commande standard RON-X ne change pas. Pour lancer en plus le Model Zoo
 partagé sur le même seed et le même bloc contrôle final :
 
 ```powershell
-python scripts/run_ronx.py --seed 107094 --output results/ronx --with-model-zoo
+python scripts/run_ronx.py --seed 26519546 --output results/ronx --with-model-zoo
 ```
 
 Cette option entraîne les sept candidats génériques sur le bloc train existant,

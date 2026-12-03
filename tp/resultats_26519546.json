@@ -1,0 +1,596 @@
+{
+ "graine": 26519546,
+ "donnees": {
+  "nox": {
+   "n": 4300,
+   "Ts_min": 60.0,
+   "entrees": 18,
+   "tags_invalides": 106
+  },
+  "ron": {
+   "n": 8000,
+   "Ts_min": 3.0,
+   "entrees": 6,
+   "tags_invalides": 123
+  },
+  "sru": {
+   "n": 8000,
+   "Ts_min": 1.0,
+   "entrees": 5,
+   "tags_invalides": 13
+  },
+  "c4": {
+   "n": 4000,
+   "Ts_min": 6.0,
+   "entrees": 9,
+   "tags_invalides": 68
+  }
+ },
+ "sorties": {
+  "NOx": {
+   "retenu": "MLP (16)",
+   "validation": {
+    "linéaire": 16.412704857510164,
+    "MLP (5)": 9.222021637214276,
+    "MLP (11)": 9.453449895619341,
+    "MLP (16)": 8.69304608047726
+   },
+   "controle": {
+    "R": 0.9965209343896712,
+    "RMSE": 5.757998303070591,
+    "MAE": 4.225064077896044,
+    "biais": 2.7385529904772734
+   },
+   "lineaire": {
+    "R": 0.968137384700004,
+    "RMSE": 16.140587256900307,
+    "MAE": 12.200576996914412,
+    "biais": 4.7145209224524836
+   },
+   "reference": {
+    "R": 0.968137384700004,
+    "RMSE": 16.140587256900307,
+    "MAE": 12.200576996914412,
+    "biais": 4.7145209224524836
+   },
+   "gain": 2.803159432730807,
+   "biais_relatif": 0.045264140523455974,
+   "echelon": {
+    "échelon": "+10 % sur les 18 débits",
+    "gain réel": 63.047231247832144,
+    "gain modèle": 68.00153971026793,
+    "modèle testé": "MLP (16)"
+   },
+   "rapport_echelon": 1.0785809045755066,
+   "autocorr": [
+    0.8595151693126862,
+    0.6242511171923797,
+    0.24026057759994005
+   ],
+   "retires": 6,
+   "n_controle": 1471,
+   "rmse_partiel": 5.768629740685307,
+   "moy_retires": 132.95657095056043,
+   "moy_vrai": 202.29122673846103,
+   "tailles": [
+    1882,
+    836,
+    1471
+   ],
+   "criteres": [
+    {
+     "sortie": "NOx",
+     "critère": "R",
+     "valeur": 0.9965,
+     "exigence": ">= 0.9",
+     "ok": true
+    },
+    {
+     "sortie": "NOx",
+     "critère": "RMSE",
+     "valeur": 5.758,
+     "exigence": "<= 15.0",
+     "ok": true
+    },
+    {
+     "sortie": "NOx",
+     "critère": "gain vs linéaire",
+     "valeur": 2.8032,
+     "exigence": ">= 1.05",
+     "ok": true
+    },
+    {
+     "sortie": "NOx",
+     "critère": "|biais|/écart-type",
+     "valeur": 0.0453,
+     "exigence": "<= 0.2",
+     "ok": true
+    },
+    {
+     "sortie": "NOx",
+     "critère": "échelon modèle/réel",
+     "valeur": 1.0786,
+     "exigence": "entre 0,5 et 1,5",
+     "ok": true
+    }
+   ]
+  },
+  "RON": {
+   "retenu": "MLP (13)",
+   "validation": {
+    "linéaire": 0.5935939456829273,
+    "MLP (5)": 0.3881708436926017,
+    "MLP (13)": 0.3762984901594808,
+    "MLP (16)": 0.38910805734246706,
+    "2 MLP flous": 0.4652678876818589
+   },
+   "controle": {
+    "R": 0.9884104334782268,
+    "RMSE": 0.18996462124937386,
+    "MAE": 0.1333026630716932,
+    "biais": -0.05988981312299889
+   },
+   "lineaire": {
+    "R": 0.8806609610142736,
+    "RMSE": 0.6030850630215097,
+    "MAE": 0.43101321237486107,
+    "biais": -0.18865905856130177
+   },
+   "reference": {
+    "R": 0.8806609610142736,
+    "RMSE": 0.6030850630215097,
+    "MAE": 0.43101321237486107,
+    "biais": -0.18865905856130177
+   },
+   "gain": 3.1747230566149303,
+   "biais_relatif": 0.050661730951469225,
+   "echelon": {
+    "échelon": "+4 °C sur les 4 réacteurs",
+    "gain réel": 0.6886663278163496,
+    "gain modèle": 0.7194815084721853,
+    "modèle testé": "MLP (13)"
+   },
+   "rapport_echelon": 1.0447461701133924,
+   "autocorr": [
+    0.8931213084067463,
+    0.6737502178672472,
+    0.31774619855307074
+   ],
+   "retires": 24,
+   "n_controle": 2773,
+   "rmse_partiel": 0.19069854600624733,
+   "moy_retires": 97.84659563971547,
+   "moy_vrai": 97.62952872859155,
+   "tailles": [
+    3926,
+    1177,
+    2773
+   ],
+   "criteres": [
+    {
+     "sortie": "RON",
+     "critère": "R",
+     "valeur": 0.9884,
+     "exigence": ">= 0.9",
+     "ok": true
+    },
+    {
+     "sortie": "RON",
+     "critère": "RMSE",
+     "valeur": 0.19,
+     "exigence": "<= 0.45",
+     "ok": true
+    },
+    {
+     "sortie": "RON",
+     "critère": "gain vs linéaire",
+     "valeur": 3.1747,
+     "exigence": ">= 1.05",
+     "ok": true
+    },
+    {
+     "sortie": "RON",
+     "critère": "|biais|/écart-type",
+     "valeur": 0.0507,
+     "exigence": "<= 0.2",
+     "ok": true
+    },
+    {
+     "sortie": "RON",
+     "critère": "échelon modèle/réel",
+     "valeur": 1.0447,
+     "exigence": "entre 0,5 et 1,5",
+     "ok": true
+    }
+   ]
+  },
+  "H2S": {
+   "retenu": "MLP (5)",
+   "validation": {
+    "linéaire": 0.05032329635638765,
+    "MLP (5)": 0.04695104283457989,
+    "MLP (8)": 0.04791615137498559,
+    "MLP (16)": 0.054164834609581
+   },
+   "controle": {
+    "R": 0.9145548994579001,
+    "RMSE": 0.13743902711976178,
+    "MAE": 0.05351797854971795,
+    "biais": 0.013219488787940967
+   },
+   "lineaire": {
+    "R": 0.857237697477491,
+    "RMSE": 0.16460249411679043,
+    "MAE": 0.0666402663094842,
+    "biais": 0.031882028524124965
+   },
+   "reference": {
+    "R": 0.857237697477491,
+    "RMSE": 0.16460249411679043,
+    "MAE": 0.0666402663094842,
+    "biais": 0.031882028524124965
+   },
+   "gain": 1.1976401286176082,
+   "biais_relatif": 0.04377793052754713,
+   "echelon": {
+    "échelon": "+3 % sur l'air MEA",
+    "gain réel": -0.17595727521975446,
+    "gain modèle": -0.18054362694295278,
+    "modèle testé": "MLP (5)"
+   },
+   "rapport_echelon": 1.026065144038349,
+   "autocorr": [
+    0.9008282135988038,
+    0.6314241192287673,
+    0.03588611626548515
+   ],
+   "retires": 69,
+   "n_controle": 3816,
+   "rmse_partiel": 0.07471535983714511,
+   "moy_retires": 2.115174443970532,
+   "moy_vrai": 0.6625676487139487,
+   "tailles": [
+    2958,
+    986,
+    3816
+   ],
+   "criteres": [
+    {
+     "sortie": "H2S",
+     "critère": "R",
+     "valeur": 0.9146,
+     "exigence": ">= 0.9",
+     "ok": true
+    },
+    {
+     "sortie": "H2S",
+     "critère": "RMSE",
+     "valeur": 0.1374,
+     "exigence": "<= 0.08",
+     "ok": false
+    },
+    {
+     "sortie": "H2S",
+     "critère": "gain vs linéaire",
+     "valeur": 1.1976,
+     "exigence": ">= 1.05",
+     "ok": true
+    },
+    {
+     "sortie": "H2S",
+     "critère": "|biais|/écart-type",
+     "valeur": 0.0438,
+     "exigence": "<= 0.2",
+     "ok": true
+    },
+    {
+     "sortie": "H2S",
+     "critère": "échelon modèle/réel",
+     "valeur": 1.0261,
+     "exigence": "entre 0,5 et 1,5",
+     "ok": true
+    },
+    {
+     "sortie": "H2S",
+     "critère": "rappel des pics",
+     "valeur": 0.9634,
+     "exigence": ">= 0.7",
+     "ok": true
+    }
+   ],
+   "rappel_pics": 0.9633507853403142,
+   "rappel_pics_lineaire": 0.8638743455497382
+  },
+  "C4": {
+   "retenu": "NARX (8)",
+   "validation": {
+    "NARX (8)": 0.06458197062947164,
+    "linéaire": 0.08952086837288424,
+    "MLP (5)": 0.07255982863703074,
+    "MLP (8)": 0.08397180878133283,
+    "MLP (16)": 0.09072197308452361
+   },
+   "controle": {
+    "R": 0.937038007053468,
+    "RMSE": 0.06339660156596336,
+    "MAE": 0.04440077920848725,
+    "biais": 0.00513418222081405
+   },
+   "lineaire": {
+    "R": 0.913774501708568,
+    "RMSE": 0.0764186842718599,
+    "MAE": 0.059377598574499216,
+    "biais": 0.008251020460512744
+   },
+   "reference": {
+    "R": 0.9065040896060934,
+    "RMSE": 0.07859131526069309,
+    "MAE": 0.05494062421328241,
+    "biais": -0.0026504531021188807
+   },
+   "gain": 1.2396771012862546,
+   "biais_relatif": 0.028439891911862886,
+   "echelon": {
+    "échelon": "+2 °C en pied (le plateau 6 suit : +1,1 °C)",
+    "gain réel": -0.08991728820826725,
+    "gain modèle": -0.10775285081096336,
+    "modèle testé": "MLP (5)"
+   },
+   "rapport_echelon": 1.1983552101947872,
+   "autocorr": [
+    0.844110979848076,
+    0.5615385557118612,
+    0.32065860303853955
+   ],
+   "retires": 0,
+   "n_controle": 1153,
+   "rmse_partiel": 0.06339660156596336,
+   "moy_retires": null,
+   "moy_vrai": 0.3679528968602985,
+   "tailles": [
+    1921,
+    756,
+    1153
+   ],
+   "criteres": [
+    {
+     "sortie": "C4",
+     "critère": "R",
+     "valeur": 0.937,
+     "exigence": ">= 0.9",
+     "ok": true
+    },
+    {
+     "sortie": "C4",
+     "critère": "RMSE",
+     "valeur": 0.0634,
+     "exigence": "<= 0.12",
+     "ok": true
+    },
+    {
+     "sortie": "C4",
+     "critère": "gain vs analyseur seul",
+     "valeur": 1.2397,
+     "exigence": ">= 1.2",
+     "ok": true
+    },
+    {
+     "sortie": "C4",
+     "critère": "|biais|/écart-type",
+     "valeur": 0.0284,
+     "exigence": "<= 0.2",
+     "ok": true
+    },
+    {
+     "sortie": "C4",
+     "critère": "échelon modèle/réel",
+     "valeur": 1.1984,
+     "exigence": "entre 0,5 et 1,5",
+     "ok": true
+    }
+   ]
+  },
+  "SO2": {
+   "retenu": "MLP (8)",
+   "validation": {
+    "linéaire": 0.03456914666622688,
+    "MLP (5)": 0.028783987111484007,
+    "MLP (8)": 0.027038577361343245,
+    "MLP (16)": 0.029254784639896416
+   },
+   "controle": {
+    "R": 0.9338248675949894,
+    "RMSE": 0.07392757019850255,
+    "MAE": 0.03115088363754269,
+    "biais": 0.006757951416888412
+   },
+   "lineaire": {
+    "R": 0.8744716608692215,
+    "RMSE": 0.10181668964294689,
+    "MAE": 0.0401442650645298,
+    "biais": 0.016074332157846788
+   },
+   "reference": {
+    "R": 0.8744716608692215,
+    "RMSE": 0.10181668964294689,
+    "MAE": 0.0401442650645298,
+    "biais": 0.016074332157846788
+   },
+   "gain": 1.377249236916071,
+   "biais_relatif": 0.03600898520985425,
+   "echelon": {
+    "échelon": "+3 % sur l'air MEA",
+    "gain réel": 0.1170448481980354,
+    "gain modèle": 0.11333166255826438,
+    "modèle testé": "MLP (8)"
+   },
+   "rapport_echelon": 0.9682755311580357,
+   "autocorr": [
+    0.8943417011306449,
+    0.6208337864402117,
+    0.040658134856791234
+   ],
+   "retires": 111,
+   "n_controle": 3859,
+   "rmse_partiel": 0.06081815862497882,
+   "moy_retires": 0.9417707884853672,
+   "moy_vrai": 0.332803218530437,
+   "tailles": [
+    2958,
+    986,
+    3859
+   ],
+   "criteres": [
+    {
+     "sortie": "SO2",
+     "critère": "R",
+     "valeur": 0.9338,
+     "exigence": ">= 0.9",
+     "ok": true
+    },
+    {
+     "sortie": "SO2",
+     "critère": "RMSE",
+     "valeur": 0.0739,
+     "exigence": "<= 0.08",
+     "ok": true
+    },
+    {
+     "sortie": "SO2",
+     "critère": "gain vs linéaire",
+     "valeur": 1.3772,
+     "exigence": ">= 1.05",
+     "ok": true
+    },
+    {
+     "sortie": "SO2",
+     "critère": "|biais|/écart-type",
+     "valeur": 0.036,
+     "exigence": "<= 0.2",
+     "ok": true
+    },
+    {
+     "sortie": "SO2",
+     "critère": "échelon modèle/réel",
+     "valeur": 0.9683,
+     "exigence": "entre 0,5 et 1,5",
+     "ok": true
+    }
+   ]
+  }
+ },
+ "q1": {
+  "3 sigma": [
+   39,
+   12,
+   12,
+   11,
+   193
+  ],
+  "Hampel": [
+   163,
+   12,
+   12,
+   34,
+   193
+  ]
+ },
+ "q4": {
+  "MLP global": [
+   0.19069854600624733,
+   0.16312280806843538
+  ],
+  "Commutation franche": [
+   0.20235513774491823,
+   0.22778287653158194
+  ],
+  "Agrégation floue": [
+   0.19995825276532156,
+   0.20815014193282402
+  ],
+  "tailles locales": [
+   2083,
+   1843
+  ]
+ },
+ "q5": {
+  "Analyseur seul": {
+   "R": 0.9065040896060934,
+   "RMSE": 0.07859131526069309,
+   "MAE": 0.05494062421328241,
+   "biais": -0.0026504531021188807
+  },
+  "NMA": {
+   "R": 0.9323834714616269,
+   "RMSE": 0.0667097952561311,
+   "MAE": 0.05052910267415636,
+   "biais": -0.006602603786164997
+  },
+  "NARX": {
+   "R": 0.937038007053468,
+   "RMSE": 0.06339660156596336,
+   "MAE": 0.04440077920848725,
+   "biais": 0.00513418222081405
+  }
+ },
+ "q7": {
+  "h": [
+   {
+    "h": 5,
+    "alarme": 402,
+    "délai (h)": 2,
+    "fausse alarme avant la panne": false,
+    "alarme sans aucune panne": 974
+   },
+   {
+    "h": 10,
+    "alarme": 405,
+    "délai (h)": 5,
+    "fausse alarme avant la panne": false,
+    "alarme sans aucune panne": 1007
+   },
+   {
+    "h": 20,
+    "alarme": 410,
+    "délai (h)": 10,
+    "fausse alarme avant la panne": false,
+    "alarme sans aucune panne": null
+   },
+   {
+    "h": 40,
+    "alarme": 420,
+    "délai (h)": 20,
+    "fausse alarme avant la panne": false,
+    "alarme sans aucune panne": null
+   },
+   {
+    "h": 80,
+    "alarme": 440,
+    "délai (h)": 40,
+    "fausse alarme avant la panne": false,
+    "alarme sans aucune panne": null
+   },
+   {
+    "h": 120,
+    "alarme": 460,
+    "délai (h)": 60,
+    "fausse alarme avant la panne": false,
+    "alarme sans aucune panne": null
+   },
+   {
+    "h": 200,
+    "alarme": 506,
+    "délai (h)": 106,
+    "fausse alarme avant la panne": false,
+    "alarme sans aucune panne": null
+   }
+  ],
+  "t0": 400
+ },
+ "q8": {
+  "taux": 0.6819444444444445,
+  "valide_sans": false,
+  "erreur_sans": 3.608968279221771,
+  "erreur_avec": 0.6510289475164743
+ }
+}

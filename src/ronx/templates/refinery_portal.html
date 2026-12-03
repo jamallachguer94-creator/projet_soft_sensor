@@ -471,7 +471,7 @@ const PAGES={
  limits(view,root){
   const t=target(view),d=data(view),x=t.detail,c=campaignStats(view),v=supervisionVerdict(t.faults);
   const items=["Toutes les données sont simulées ; aucun résultat ne vaut pour une installation réelle.",
-   "La graine "+d.seed+" est une graine d’exemple : les résultats du trinôme doivent être refaits avec ses propres codes.",
+   "Résultats détaillés pour une seule graine principale ("+d.seed+") : ils changent d’une graine à l’autre.",
    "Le bloc de contrôle n’est qu’un tirage ; la campagne de "+c.runs.length+" graines mesure la variabilité du simulateur, pas celle d’une usine.",
    "Le nettoyage est hors ligne (fenêtre centrée et interpolation) : en ligne, les performances pourraient être moins bonnes.",
    "Les hyperparamètres sont cherchés sur de petites grilles ; un modèle non retenu pourrait faire mieux avec un autre réglage.",
@@ -639,7 +639,7 @@ function fillHome(){
  if(ronFails)warnings.unshift("RON ("+own.detected+" panne(s) détectée(s) sur "+own.scenarios+")");
  if(!PORTAL.ronDashboardAvailable)setStatus("status-ron","À GÉNÉRER",false);
  else setStatus("status-ron",ronFails?"SUPERVISION À CORRIGER":"RÉSULTATS CALCULÉS",!ronFails);
- $("homeNote").innerHTML="<b>À lire avant d’interpréter.</b> Toutes les données sont simulées (graine d’exemple "+PORTAL.main.seed+"). "+
+ $("homeNote").innerHTML="<b>À lire avant d’interpréter.</b> Toutes les données sont simulées (graine principale "+PORTAL.main.seed+"). "+
   (warnings.length?"Sur cette graine, la supervision de l’analyseur n’est pas fiable pour : "+esc(warnings.join(", "))+". ":"")+
   (ron?"Campagne RON : "+ron.runs.reduce((s,r)=>s+r.faults_detected,0)+" pannes détectées sur "+(4*ron.runs.length)+" au cours des 20 graines.":"");
 }

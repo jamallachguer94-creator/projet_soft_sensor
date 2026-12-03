@@ -13,14 +13,14 @@ Une seule page HTML autonome regroupe les quatre unités. **Toutes les données 
 
 ```bash
 pip install -e '.[dev]'
-python scripts/run_units.py --seed 107094          # experiments/*.json (environ 12 min avec 2 processus)
-python scripts/make_datasets.py --seed 107094      # results/datasets/*.csv + manifest.json (SHA-256)
-python scripts/run_ronx.py --seed 107094 --output results/ronx --with-model-zoo
+python scripts/run_units.py --seed 26519546          # experiments/*.json (environ 12 min avec 2 processus)
+python scripts/make_datasets.py --seed 26519546      # results/datasets/*.csv + manifest.json (SHA-256)
+python scripts/run_ronx.py --seed 26519546 --output results/ronx --with-model-zoo
 python scripts/build_refinery_portal.py            # results/refinery_intelligence/index.html
 python -m pytest
 ```
 
-`107094` est une graine d'exemple : le trinôme doit relancer avec ses propres codes.
+`26519546` est le numéro d'un membre du trinôme (graine principale). Le rapport du TP (`rapport/`) suit le notebook du cours, pas ce portail : les chiffres diffèrent.
 
 ## Protocole NOx, SRU, C4 (`src/refinery_intelligence/units.py`)
 
@@ -34,13 +34,13 @@ Modèles comparés : moyenne, linéaire, Ridge, PLS, Random Forest, Extra Trees,
 
 ## Résultats (RMSE sur le contrôle)
 
-| Cible | Modèle retenu, graine 107094 | Retenu / référence | 20 graines 100–119, moyenne ± é.-t. | V / D / É | Pannes détectées | Graines avec alarme sur rejeu sain |
+| Cible | Modèle retenu, graine 26519546 | Retenu / référence | 20 graines 100–119, moyenne ± é.-t. | V / D / É | Pannes détectées | Graines avec alarme sur rejeu sain |
 |---|---|---|---|---|---|---|
-| RON | CSO + MLP (13) | 0,2385 / 0,2887 | 0,270 ± 0,233 contre 0,332 ± 0,240 | 12 / 1 / 7 | 76 / 80 | 2 / 20 |
-| NOx | MLP | 4,67 / 15,70 | 4,44 ± 1,42 contre 16,56 ± 2,60 | 20 / 0 / 0 | 52 / 80 | 13 / 20 |
-| H₂S | MLP | 0,090 / 0,138 | 0,107 ± 0,026 contre 0,173 ± 0,032 | 20 / 0 / 0 | 32 / 80 | 17 / 20 |
-| SO₂ | MLP | 0,032 / 0,074 | 0,064 ± 0,019 contre 0,095 ± 0,015 | 19 / 1 / 0 | 32 / 80 | 17 / 20 |
-| C4 | MLP · NARX | 0,064 / 0,096 | 0,068 ± 0,030 contre 0,096 ± 0,026 | 19 / 1 / 0 | 64 / 80 | 12 / 20 |
+| RON | MLP global (13), égal à la référence | 0,1985 / 0,1985 | 0,270 ± 0,233 contre 0,332 ± 0,240 | 12 / 1 / 7 | 76 / 80 | 2 / 20 |
+| NOx | MLP | 6,44 / 16,43 | 4,44 ± 1,42 contre 16,56 ± 2,60 | 20 / 0 / 0 | 52 / 80 | 13 / 20 |
+| H₂S | MLP | 0,150 / 0,164 | 0,107 ± 0,026 contre 0,173 ± 0,032 | 20 / 0 / 0 | 32 / 80 | 17 / 20 |
+| SO₂ | MLP | 0,078 / 0,102 | 0,064 ± 0,019 contre 0,095 ± 0,015 | 19 / 1 / 0 | 32 / 80 | 17 / 20 |
+| C4 | Ridge · NARX | 0,055 / 0,079 | 0,068 ± 0,030 contre 0,096 ± 0,026 | 19 / 1 / 0 | 64 / 80 | 12 / 20 |
 
 Référence : meilleure référence RON-X (RON), moindres carrés (NOx, SRU), analyseur seul retardé (C4).
 
@@ -48,10 +48,9 @@ Référence : meilleure référence RON-X (RON), moindres carrés (NOx, SRU), an
 
 - **Supervision SRU** : fausse alarme avant la panne sur 12 graines sur 20. Non utilisable.
 - **Supervision NOx et C4** : le rejeu sain déclenche souvent une alarme (13 et 12 graines sur 20). Les seuils appris sur la validation ne se transportent pas au contrôle quand le modèle dérive hors de son domaine.
-- **Graine 107094** : le rejeu sain est en alarme pour toutes les unités ; RON et SRU ne détectent aucune panne.
+- **Graine 26519546** : rejeu sain en alarme pour H₂S, SO₂ et C4 ; SO₂ et C4 ne détectent aucune panne. RON et NOx détectent les quatre pannes sans fausse alarme.
 - **Seuil CUSUM RON** : il est désormais calibré sur la validation saine (au lieu d'un h = 20 fixe). Cette modification a été faite *après* avoir observé des échecs sur le contrôle : elle doit être confirmée sur des graines jamais regardées.
-- **C4, gain** : sur un échelon de +2 °C, le modèle de supervision réagit dans le bon sens mais 2,7 fois trop fort (graine 107094).
-- **C4, intervalle** : couverture de 83,5 % pour 90 % visés (graine 107094).
+- **C4, gain** : sur un échelon de +2 °C, le modèle de supervision réagit dans le bon sens mais 2,2 fois trop fort (graine 26519546).
 - Les hyperparamètres viennent de petites grilles ; la campagne mesure la variabilité du simulateur, pas celle d'une usine.
 
 ## Fichiers
