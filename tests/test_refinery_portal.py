@@ -121,7 +121,7 @@ def test_portal_embeds_four_unit_reference_dashboards_and_ron(tmp_path: Path, mo
     assert "686" in html
 
     assert "drawUnitSample(key,index)" in html
-    assert "const step=2" in html
+    assert "const step=1" in html
     assert "unitPageSection(key," in html
     assert "quality:{eyebrow:" in html
     assert "exports:{eyebrow:" in html
