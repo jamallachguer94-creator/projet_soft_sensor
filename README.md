@@ -2,11 +2,7 @@
 
 ### Intelligent Soft Sensors — Multi-Unit Refinery Monitoring Platform
 
-<p align="center">
-
-**🚀 [OPEN REFINERY INTELLIGENCE — LIVE DEMO](https://jamallachguer94-creator.github.io/projet_soft_sensor/)**
-
-</p>
+## 🚀 [OPEN REFINERY INTELLIGENCE — LIVE DEMO](https://jamallachguer94-creator.github.io/projet_soft_sensor/)
 
 An integrated intelligent monitoring platform covering four refinery units:
 
