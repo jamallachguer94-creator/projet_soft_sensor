@@ -1,4 +1,25 @@
-# RON-X — Powerforming Intelligence Platform
+# 🏭 REFINERY INTELLIGENCE
+
+### Intelligent Soft Sensors — Multi-Unit Refinery Monitoring Platform
+
+<p align="center">
+
+**🚀 [OPEN REFINERY INTELLIGENCE — LIVE DEMO](https://jamallachguer94-creator.github.io/projet_soft_sensor/)**
+
+</p>
+
+An integrated intelligent monitoring platform covering four refinery units:
+
+- **RON** — Powerforming
+- **NOx** — Refinery Flue Gases
+- **H₂S / SO₂** — Sulfur Recovery Unit
+- **C4** — Debutanization Column
+
+Explore the live platform first, then discover the source code, experiments, scientific methodology and technical documentation below.
+
+---
+
+## RON-X — Powerforming Intelligence Platform
 
 Projet de capteur logiciel RON construit autour du simulateur pédagogique `PowerformerRON`. Le but est de produire une chaîne reproductible, traçable et prudente, plutôt que d'annoncer un meilleur score sans preuve.
 
